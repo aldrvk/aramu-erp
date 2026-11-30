@@ -5,13 +5,13 @@ Target: prototipe yang bisa didemokan ke mitra dan dosen, dengan alur per peran 
 ## Tonggak
 
 ### M1. Fondasi
-- [ ] Laravel Boost dan `CLAUDE.md` digabung (`@AGENTS.md` terbaca)
-- [ ] RBAC: spatie, HasRoles, RolePermissionSeeder, DemoUserSeeder, RolePermissionTest hijau
-- [ ] Layout ERP: sidebar per izin, akun dan peran di kanan atas, komponen `components/erp`
+- [ ] Laravel Boost dan `CLAUDE.md` digabung (`@AGENTS.md` terbaca). AGENTS.md masih berisi instruksi bootstrap, `laravel/boost` belum ada di `composer.json`.
+- [x] RBAC: spatie, HasRoles, RolePermissionSeeder, DemoUserSeeder, RolePermissionTest hijau. Sisa: `DatabaseSeeder` belum memanggil kedua seeder dan masih membuat "Test User".
+- [ ] Layout ERP: sidebar per izin, akun dan peran di kanan atas, komponen `components/erp`. Sudah ada dalam gaya v1 dengan peran dari session, belum dari user login.
 - [ ] Master data: item (35 produk + bahan), satuan, gudang, bets, akun, pemasok, pelanggan (seeder simulasi)
 
 ### M2. Kernel
-- [ ] Kernel dokumen: status, submit, cancel, amend, penomoran seri, document flow
+- [ ] Kernel dokumen: status, submit, cancel, amend, penomoran seri, document flow. Baru ada `DocStatus` dan `PermissionMatrix`.
 - [ ] GeneralLedger: posting seimbang dan pembalik
 - [ ] StockLedger: moving average, stock_balances, tolak stok negatif, FEFO, karantina
 
@@ -44,9 +44,132 @@ Target: prototipe yang bisa didemokan ke mitra dan dosen, dengan alur per peran 
 - [ ] MRP
 - [ ] SDM dan penggajian
 
+## Audit P0 (2026-11-30)
+
+Baseline: `php artisan test` 22/22 lulus, `npx tsc --noEmit` lulus, `npm run build` lulus. MySQL lokal di 127.0.0.1:3306 (database `aramu_erp`) bisa dicapai, migrasi yang ada hanya `users`, `cache`, `jobs`, dan tabel spatie. Tes berjalan di SQLite `:memory:` (`phpunit.xml:26-27`).
+
+### Dokumen dan halaman
+
+Ke-13 jenis dokumen memakai satu pasang halaman generik (`documents/Index.tsx`, `documents/Show.tsx`) lewat `Prototype\DocumentController`. Karena itu kondisinya sama untuk semua jenis.
+
+| Dokumen / halaman | Migrasi / model | Sumber data | Buat / finalkan / batalkan | Stock ledger / GL | Tes |
+|---|---|---|---|---|---|
+| PO, Penerimaan Barang, Tagihan Pemasok, Pembayaran, BoM, Perintah Produksi, Hasil Produksi, Pemeriksaan QC, Sales Order, Surat Jalan, Faktur, Penerimaan Kas, Penyesuaian Stok | Tidak ada | Array `SimulationData::documents()`, dihitung `Simulation` | Tidak. Server memeriksa izin dan status, lalu hanya mengirim flash "Simulasi: ..." (`DocumentController.php:33-52`). Form buat/ubah draf tidak ada. | Tidak ditulis. Jurnal dan mutasi stok hanya dihitung untuk tampilan (`Simulation::journal()`, `stockMoves()`). | Hanya izin dan status di `PrototypeTest`, dan kalkulasi simulasi di `SimulationTest` |
+| Beranda | Tidak ada | `Screens::home()` dari array | Tidak berlaku | Tidak | `PrototypeTest` (menu terbuka per peran) |
+| Stok & Bets | Tidak ada | `Simulation::balances()` dari saldo awal + dokumen final di array | Tidak berlaku | Membaca hasil hitung, bukan ledger | `SimulationTest` (saldo tidak negatif, karantina) |
+| Buku Besar & Laporan | Tidak ada | `Simulation::accountBalances()` | Tidak berlaku | Membaca hasil hitung, bukan `gl_entries` | `SimulationTest` (neraca saldo seimbang) |
+| Item & Produk | Tidak ada | `SimulationData::ITEMS` dan `PRODUCT_LINES` | "Tambah item" hanya flash (`PageController.php:34-39`) | Tidak berlaku | Tidak ada |
+| Pengguna & Hak Akses | Tabel `users` dan spatie ada | Matriks dari config (benar), daftar akun dari `SimulationData::ROLES`, bukan tabel `users` | Tidak ada tambah, ganti peran, nonaktifkan | Tidak berlaku | `RolePermissionTest` (matriks izin) |
+
+### Controller prototipe
+
+Semua controller di `app/Http/Controllers/Prototype` masih memakai data simulasi statis: `DocumentController`, `HomeController`, dan `PageController` membaca `app/Prototype/Screens` dan `Simulation`, sedangkan `DemoLoginController` menyimpan peran di session tanpa sandi (`DemoSession`). Rincian per berkas, mana yang dipakai ulang dan mana yang diganti, ada di `docs/redesign-plan.md` bagian 6.7 dan masih berlaku.
+
+Cara migrasi bertahap tanpa merusak demo:
+1. Login Fortify dulu (P1). `HandleInertiaRequests` mengambil profil dan izin dari `auth()->user()`. `Screens` sementara menerima daftar izin dari user login, sehingga layar prototipe tetap jalan di atas akun sungguhan.
+2. Kernel dan ledger (P1) disertai seeder saldo awal dari `SimulationData::OPENING_STOCK` dan `OPENING_CASH`. Halaman Stok & Bets serta Buku Besar langsung membaca `stock_balances` dan `gl_entries`, supaya angkanya ikut berubah saat modul pertama memfinalkan dokumen.
+3. Per jenis dokumen (P2 sampai P4): route modul baru didaftarkan, `whereIn('type', ...)` di `routes/web.php` dipersempit ke jenis yang belum pindah, dan `Screens::navigation()` mengarahkan menu jenis itu ke route baru. Dokumen contoh di `SimulationData` untuk jenis itu dipindah ke seeder modul.
+4. `PrototypeTest` dan `SimulationTest` dipensiunkan per bagian setelah ekspektasinya diuji ulang pada modul.
+5. Setelah jenis terakhir pindah (P4), `DocumentController`, `Screens::documentList/Show`, dan `Simulation` dihapus. `HomeController`, `PageController`, dan `SimulationData` dihapus di P5.
+
+### Kecocokan dengan rencana lama
+
+- `docs/prompts-claude-code.md`: langkah 1 (kenalan) dan 2 (RBAC) selesai. Langkah 3 (izin ke React, sidebar) selesai di atas session prototipe, belum di atas user login, dan tes "akun demo hanya menerima izinnya" belum ada. Langkah 4 sampai 6 (kernel, ledger, modul) belum.
+- `docs/prompts-redesign.md` dan `docs/redesign-plan.md`: hanya Fase 0 (audit) yang selesai. Q1 sampai Q6 belum dijawab, Q7 sudah tidak relevan karena dokumennya sudah masuk commit `1f721c6`. Checklist Fase 1 sampai 7 seluruhnya belum dicentang. `aramu-theme.css` belum digabung, font masih Inter.
+- Tooling yang dirujuk skill dan rencana tetapi belum terpasang: Laravel Boost, larastan (`phpstan`), ESLint (`npm run lint`), Vitest, sonner, laravel/fortify, barryvdh/laravel-dompdf. Belum ada CI (`.github` tidak ada).
+
+### Skill yang bertentangan dengan aturan umum
+
+| Skill | Baris | Masalah | Usulan |
+|---|---|---|---|
+| `selesai-sesi` | 3 | Deskripsi "lalu membuat commit yang bersih" | "lalu menyiapkan usulan pesan commit" |
+| `selesai-sesi` | 17 | "jangan commit" | "jangan lanjut ke langkah berikutnya" |
+| `selesai-sesi` | 24-28 | Langkah 4 "Buat commit", memecah commit, aturan push dan merge | Ganti menjadi: tulis daftar file yang diubah dan satu usulan pesan Conventional Commits, tanpa menjalankan git |
+| `selesai-sesi` | 32 | Melaporkan "hash commit" | "usulan pesan commit" |
+| `selesai-sesi` | 17 | Mewajibkan `phpstan analyse` dan `npm run lint` yang belum terpasang, sehingga langkah ini selalu gagal | Sesuaikan dengan keputusan tooling (pertanyaan 3) |
+| `mulai-sesi` | 11 | `git branch --show-current` ditolak oleh deny `Bash(git branch:*)` di `.claude/settings.json` | Ganti dengan `git rev-parse --abbrev-ref HEAD` |
+| `mulai-sesi` | 29 | "buat branch-nya dari `main` jika belum ada" | "usulkan nama branch, pemilik yang membuatnya" |
+| `simplify` | 3, 19, 85-86 | Hanya menyebut commit sebagai konteks dan saran, tidak menyuruh menjalankan git. Baris 19 mewajibkan `phpstan` dan `npm run lint` yang belum terpasang. | Baris 19 disesuaikan dengan keputusan tooling |
+| `aramu-doc-module` | 15-16, 18 | Mewajibkan PHPStan, dan merujuk `docs/prototype/Main.dc.html` yang tidak ada di repo (yang ada hanya `Main.v2.dc.html`, fungsi yang sama ada di sana) | Ganti rujukan ke `Main.v2.dc.html` |
+| `aramu-ui` | 13 | Menyebut `Main.dc.html` (v1) sebagai acuan aturan bisnis, berkas tidak ada di repo | Sama seperti di atas |
+| `antislop-pixel` | 26, 35 | Meminta memasang paket Python dan menulis folder debug `.antislop-pixel/` di folder target | Jalankan di scratchpad, bukan di repo, dan minta izin sebelum memasang paket |
+| `antislop` | 47 | Mode global dibaca dari `~/.config/antislop/settings.json` di macOS. Berkas itu belum ada (mode `during` tersimpan di Windows), jadi setiap sesi UI akan bertanya | Pemilik menjalankan `npx antislop-ai --mode during` di Mac |
+
+Rujukan git lain di luar skill: `CLAUDE.md` bagian Git (Definition of Done "CI hijau"), `docs/prompts-claude-code.md:20,44`, dan `docs/redesign-plan.md:39,244` masih menyuruh commit. `docs/business-rules.md:3` juga merujuk `Main.dc.html`.
+
+### Pertentangan antara `docs/prompts-penyelesaian.md` dan dokumen lain
+
+1. Pengelompokan menu P7 (Beranda, Penjualan, Pembelian, Produksi & QC, Gudang, Keuangan, Master Data, Pengaturan) berbeda dengan `design-system.md` bagian 5 (Pembelian, Produksi, Penjualan, Gudang, Keuangan, Data Master, Sistem).
+2. P2 "Faktur dari Surat Jalan/SO", sedangkan config `sales_invoice.source` hanya `delivery_note`.
+3. P2 "Penerimaan Kas melunasi satu atau beberapa faktur", sedangkan business-rules memakai satu `source_type`/`source_id` per dokumen.
+4. P2 "diskon opsional" di SO dan status faktur "Lunas/Sebagian" tidak ada di business-rules.
+5. P4 "QC Gagal, bets ditolak" dan P4 penyesuaian stok lebih (bukan hanya kurang) tidak ada di business-rules bagian 3 dan 4.
+6. P1 menyebut Amend sebagai status, sedangkan business-rules dan `DocStatus` memperlakukan Amend sebagai aksi yang membuat draf baru.
+7. Aturan umum P0 melarang Sail, sedangkan `progress.md` (keputusan 2026-11-30), `compose.yaml`, dan `laravel/sail` di `composer.json` masih ada. `.env` sudah memakai 127.0.0.1 (DBngin).
+8. Login sungguhan (Fortify) tidak disebut di P1 sampai P8, padahal P6 (tes per 8 akun demo) dan P8 (screenshot dengan nama pengguna) membutuhkannya, dan `redesign-plan.md` memasukkannya ke Fase 1.
+
+## Rencana P1 sampai P8
+
+Urutan dari `docs/prompts-penyelesaian.md` dipertahankan, dengan dua penyesuaian: P1 dipecah karena login dan tooling harus ada sebelum Kernel bisa mencatat `created_by` dan diuji per akun, dan bagian tampilan yang dipakai semua halaman (token, font, shell) dikerjakan di P1a supaya halaman modul P2 sampai P5 langsung dibangun dengan komponen v2, tidak dibangun dua kali.
+
+### P1a. Akun, tooling, shell (redesign Fase 1)
+- [ ] Paket yang disetujui (pertanyaan 3): fortify, sonner, larastan, ESLint, Vitest
+- [ ] Tes memakai MySQL database `aramu_erp_testing` (pertanyaan 4)
+- [ ] `DatabaseSeeder` memanggil `RolePermissionSeeder` dan `DemoUserSeeder`, "Test User" dihapus
+- [ ] Login Fortify (email, sandi, throttle), logout, profil, ganti sandi, `users.is_active`
+- [ ] Shared props dari user login: profil, izin, navigasi. `Screens` menerima izin dari user.
+- [ ] Token v2 dan font lokal, `AppSidebar` dan `AppHeader` v2, sonner menggantikan `Notice`
+- [ ] Hapus `DemoLoginController`, `EnsureDemoRole`, `ChooseRoleRequest`, `DemoSession`, `ChooseRole.tsx` setelah tes login hijau
+- Tes: login, gagal, throttle, logout, redirect tanpa login, akun nonaktif, daftar akun demo hanya di local, setiap akun demo hanya menerima izinnya
+
+### P1b. Kernel dan master (M1 master, M2)
+- [ ] Master: item (bahan, kemasan, 35 varian barang jadi), satuan, gudang, bets, akun, pemasok, pelanggan, beserta seeder simulasi
+- [ ] `NamingSeries` atomik, siklus dokumen (simpan, submit, cancel, amend), pencatatan pengguna dan waktu tiap transisi, document flow
+- [ ] `GeneralLedger` dan `StockLedger` sebagai satu-satunya pintu tulis, moving average, FEFO yang melewati bets karantina, PPN dengan bcmath di satu tempat
+- [ ] Policy dasar dari config + status, aksi terkunci dengan alasan dikirim ke React
+- [ ] Saldo awal di-seed lewat ledger. Stok & Bets dan Buku Besar membaca ledger sungguhan.
+- Tes: penomoran tidak ganda, transisi ilegal ditolak, voucher tidak seimbang ditolak, stok negatif ditolak, cancel menulis pembalik, cancel ditolak jika ada turunan final, ekspektasi `SimulationTest` diuji ulang di Kernel
+
+### P2. Penjualan (M3, redesign Fase 3)
+- [ ] SO, Surat Jalan (FEFO, sebagian), Faktur, Penerimaan Kas, sisa qty dan sisa piutang
+- [ ] Route prototipe keempat jenis dihapus, menu diarahkan ke route modul
+- Tes sesuai P2 di `prompts-penyelesaian.md`
+
+### P3. Pembelian (M4, redesign Fase 4)
+- [ ] PO (pembuat bukan penyetuju), Penerimaan Barang (bets, kedaluwarsa, sebagian), Tagihan, Pembayaran
+- Tes sesuai P3
+
+### P4. Produksi, QC, Penyesuaian Stok (M5, redesign Fase 5)
+- [ ] BoM, Perintah Produksi, Hasil Produksi (bets karantina), QC, Penyesuaian Stok
+- [ ] `DocumentController` prototipe dan `Simulation` dihapus
+- Tes sesuai P4
+
+### P5. Keuangan dan laporan (M6, sebagian redesign Fase 6)
+- [ ] Buku besar per akun, neraca saldo, laba rugi, neraca dengan filter periode, umur piutang dan utang, kartu stok
+- [ ] Data Beranda per peran dari ledger dan tabel dokumen
+- [ ] `HomeController`, `PageController`, `Screens`, `SimulationData` dihapus
+- Tes: neraca saldo seimbang setelah skenario lengkap, saldo stok laporan = jumlah ledger
+
+### P6. Skenario demo dan tes end-to-end
+- [ ] `DemoScenarioSeeder` lewat Action, termasuk dokumen draf dan satu yang dibatalkan
+- [ ] Tes per peran untuk 8 akun demo
+- [ ] Langkah demo untuk presentasi dicatat di berkas ini
+
+### P7. Tampilan dashboard admin (redesign Fase 6 sisa dan Fase 7)
+- [ ] Beranda (KpiStrip, FlowMap, TaskInbox), pola daftar, detail, dan form yang seragam, pencarian dokumen di header
+- [ ] Data master dan pengguna untuk Admin, PDF (jika dompdf disetujui)
+- [ ] Screenshot Chrome headless untuk manajer, penjualan, gudang, keuangan
+
+### P8. QA akhir dan bukti
+- [ ] Skenario demo lewat UI per peran, screenshot ke `docs/bukti/`, README, ringkasan risiko
+
+## Menunggu keputusan
+
+Pertanyaan P0 (lihat ringkasan sesi 2026-11-30) dan Q1 sampai Q6 di `docs/redesign-plan.md` bagian 6.8 belum dijawab. P1a dimulai setelah keduanya diputuskan.
+
 ## Berikutnya
 
-Redesign v2 di branch `feat/ui-redesign-v2` mengikuti `docs/redesign-plan.md`. Fase 0 (audit) selesai, dan rencananya menunggu persetujuan beserta jawaban Q1 sampai Q7. Fase 1 dimulai setelah itu.
+Jawab pertanyaan P0 dan Q1 sampai Q6, lalu jalankan P1a.
 
 ## Keputusan
 
@@ -57,6 +180,7 @@ Redesign v2 di branch `feat/ui-redesign-v2` mengikuti `docs/redesign-plan.md`. F
 - 2026-11-30: Redesign v2 dikerjakan per fase menurut `docs/redesign-plan.md`. Aturan di bagian 0 `docs/design-system.md` mengalahkan prototipe. antislop memakai mode during, dan audit after dijalankan di Fase 7.
 - 2026-11-30: Autentikasi memakai laravel/fortify (headless), bukan starter kit. Pemilihan peran lama dihapus setelah tes login hijau.
 - 2026-11-30: Config RBAC, `business-rules.md`, dan `rbac.md` tidak diubah tanpa persetujuan. Layar `app/Prototype` dihapus satu per satu setelah modul penggantinya hijau.
+- 2026-11-30: Pekerjaan dilanjutkan di Mac dengan MySQL lokal (DBngin, 127.0.0.1:3306) dan `composer run dev`, tanpa Sail atau Docker. Git hanya dijalankan pemilik; agen tidak menjalankan perintah git yang mengubah repo.
 
 ## Log
 
@@ -65,3 +189,4 @@ Redesign v2 di branch `feat/ui-redesign-v2` mengikuti `docs/redesign-plan.md`. F
 - 2026-11-30: Redesign anti-slop (antislop, mode during): halaman galat Inertia untuk 403/404/409/419/500/503, menu lipat dan target sentuh 44px di mobile, label tanpa huruf kapital, tanpa em dash, utility `code` untuk nomor dokumen dan bets, keterangan mode simulasi di bar aksi. Click-through Edge 54/54 lulus.
 - 2026-11-30: `RolePermissionTest` hijau setelah `RefreshDatabase` dan `HasRoles` dipasang (22/22 tes lulus). Pekerjaan RBAC, setup, dan prototipe di-commit di `feat/rbac-seed` (5 commit). Paket redesign v2 di-commit di `feat/ui-redesign-v2`.
 - 2026-11-30: Fase 0 redesign v2 selesai. Lima aturan "tanpa penanda prototipe" masuk ke `docs/design-system.md`, dan audit halaman, menu, serta tombol ditulis di `docs/redesign-plan.md`. Belum ada kode yang diubah.
+- 2026-11-30: P0 `prompts-penyelesaian.md` selesai: audit 13 dokumen dan 5 halaman, pemetaan rencana lama, skill yang bertentangan dengan aturan git, dan rencana P1a sampai P8. Tes 22/22, tsc, dan build lulus. Belum ada kode yang diubah. Tertunda: jawaban pertanyaan P0.
