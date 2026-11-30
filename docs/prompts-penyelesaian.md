@@ -26,7 +26,8 @@ Kalau ada skill yang isinya bertentangan dengan file ini (misalnya menyuruh comm
 
 - Awali setiap sesi dengan skill `mulai-sesi` dan akhiri dengan `selesai-sesi`. Baca AGENTS.md, CLAUDE.md, docs/business-rules.md, docs/rbac.md, docs/design-system.md, docs/redesign-plan.md, dan docs/progress.md sebelum mengubah kode.
 - Ikuti skill `aramu-doc-module` untuk setiap modul dokumen dan `aramu-ui` untuk semua tampilan. Acuan perilaku dan tampilan prototipe adalah `docs/prototype/Main.v2.dc.html`.
-- Sumber kebenaran aturan bisnis adalah docs/business-rules.md dan config/aramu_permissions.php. Jangan mengubah aturan bisnis tanpa bertanya. Kalau dokumen saling bertentangan, berhenti dan tanyakan.
+- Sumber kebenaran aturan bisnis adalah docs/business-rules.md dan config/aramu_permissions.php. Jangan mengubah aturan bisnis tanpa bertanya.
+- Pertanyaan aturan bisnis kecil: jangan berhenti. Pilih opsi paling sederhana yang konsisten dengan business-rules.md dan cara kerja ERPNext, catat di bagian Keputusan di docs/progress.md dengan tanda "(diputuskan Claude, perlu ditinjau)", lalu lanjut. Berhenti dan tanyakan hanya untuk perubahan skema database yang besar, penambahan paket, atau hal yang bertentangan langsung dengan business-rules.md.
 - Stack tetap: Laravel + Inertia + React + TypeScript + Tailwind/shadcn, MySQL lokal (DBngin, 127.0.0.1:3306, database `aramu_erp`). Tes memakai database MySQL `aramu_erp_testing` di DBngin, bukan SQLite. Jalankan lokal dengan `composer run dev`. Jangan pakai Sail/Docker.
 - Paket: yang boleh dipasang hanya laravel/fortify, sonner, larastan (dev), dan ESLint (dev). Vitest, barryvdh/laravel-dompdf, dan laravel/boost tidak dipasang. Paket lain harus ditanyakan dulu.
 - Aturan data: uang DECIMAL(18,2), qty DECIMAL(18,4), moving average, stok negatif ditolak, FEFO untuk bets, voucher jurnal harus seimbang, ledger append-only (tidak pernah di-update/delete; pembatalan = entri balik).
@@ -92,9 +93,10 @@ Alur: Sales Order → Surat Jalan → Faktur → Penerimaan Kas.
 - Surat Jalan dari SO: memilih bets otomatis FEFO (yang paling dekat kedaluwarsa dulu, hanya bets berstatus tersedia), boleh kirim sebagian, final → stock ledger keluar (nilai moving average) + GL HPP/Persediaan.
 - Faktur hanya dari Surat Jalan: final → GL Piutang / Pendapatan / PPN Keluaran.
 - Penerimaan Kas: satu Penerimaan Kas untuk satu Faktur, boleh sebagian, nilai tidak melebihi sisa; final → GL Kas-Bank / Piutang. Status pelunasan faktur Belum dibayar/Sebagian/Lunas dihitung dari penerimaan final.
-- Tampilkan sisa qty yang belum dikirim/difakturkan dan sisa piutang.
+- Aturan sisa (business-rules bagian 2, "Pasangan bersisa"): SO → Surat Jalan memakai sisa qty per baris, Faktur → Penerimaan Kas memakai sisa nilai. Sisa = asal dikurangi turunan final dan draf; yang dibatalkan tidak dihitung. Turunan baru ditolak kalau sisa 0. SO ditandai Selesai saat Surat Jalan final menutup semua qty, Faktur ditandai Lunas saat Penerimaan Kas final menutup total. Surat Jalan → Faktur tetap satu-satu.
+- Tampilkan sisa qty yang belum dikirim dan sisa piutang.
 
-Tes: FEFO memilih bets yang benar, bets karantina dan ditolak tidak bisa dikirim, stok negatif ditolak, jurnal tiap dokumen seimbang dan akunnya benar, batal SO ditolak kalau Surat Jalan sudah final, penerimaan melebihi sisa ditolak, status pelunasan benar setelah dua penerimaan sebagian.
+Tes: FEFO memilih bets yang benar, bets karantina dan ditolak tidak bisa dikirim, stok negatif ditolak, jurnal tiap dokumen seimbang dan akunnya benar, batal SO ditolak kalau Surat Jalan sudah final, dua Surat Jalan sebagian menutup SO lalu SO Selesai, Surat Jalan draf ikut mengurangi sisa, Surat Jalan atau Penerimaan Kas melebihi sisa ditolak, Faktur kedua dari Surat Jalan yang sama ditolak, status pelunasan benar setelah dua penerimaan sebagian.
 
 ---
 
@@ -107,19 +109,22 @@ Alur: PO → Penerimaan Barang → Tagihan Pemasok → Pembayaran.
 - Tagihan Pemasok: final → GL Barang Diterima Belum Ditagih + PPN Masukan / Utang.
 - Pembayaran: satu Pembayaran untuk satu Tagihan, boleh sebagian, nilai tidak melebihi sisa; final → GL Utang / Kas-Bank. Status pelunasan tagihan Belum dibayar/Sebagian/Lunas.
 
-Tes: pembuat PO tidak bisa memfinalkan PO-nya sendiri, moving average dihitung benar setelah dua penerimaan dengan harga berbeda, jurnal seimbang, batal ditolak kalau ada turunan final, pembayaran melebihi sisa ditolak.
+- Aturan sisa sama dengan P2: PO → Penerimaan Barang memakai sisa qty per baris, Tagihan → Pembayaran memakai sisa nilai. PO ditandai Selesai, Tagihan ditandai Lunas. Penerimaan Barang → Tagihan tetap satu-satu.
+
+Tes: pembuat PO tidak bisa memfinalkan PO-nya sendiri, moving average dihitung benar setelah dua penerimaan dengan harga berbeda, dua Penerimaan Barang sebagian menutup PO lalu PO Selesai, penerimaan atau pembayaran melebihi sisa ditolak, Tagihan kedua dari Penerimaan Barang yang sama ditolak, jurnal seimbang, batal ditolak kalau ada turunan final.
 
 ---
 
 ## P4. Modul Produksi dan QC (M5) + Penyesuaian Stok
 
 - BoM: produk jadi, komponen bahan + qty per batch; difinalkan Manajer; hanya BoM final yang bisa dipakai.
-- Perintah Produksi dari BoM: qty rencana, kebutuhan bahan dihitung, cek ketersediaan stok.
+- BoM → Perintah Produksi adalah pasangan pakai ulang (business-rules bagian 2): BoM final boleh dipakai untuk Perintah Produksi sebanyak apa pun, tanpa sisa. BoM tidak bisa dibatalkan selama ada Perintah Produksi final yang memakainya. Resep diubah dengan membuat BoM baru untuk produk yang sama; BoM lama tetap Final dan tetap dirujuk Perintah Produksi lamanya, dan Perintah Produksi baru otomatis memakai BoM final terbaru untuk produk itu. Perintah Produksi draf yang BoM-nya sudah dibatalkan ditolak saat difinalkan, dengan tombol Finalkan terkunci dan alasan yang jelas.
+- Perintah Produksi dari BoM: qty rencana, kebutuhan bahan dihitung, cek ketersediaan stok. Perintah Produksi → Hasil Produksi → Pemeriksaan QC tetap satu-satu.
 - Hasil Produksi: final → bahan keluar dari stok (FEFO), produk jadi masuk sebagai bets baru berstatus KARANTINA, nilai = total biaya bahan; GL Persediaan Barang Jadi / Persediaan Bahan.
 - Pemeriksaan QC atas bets karantina: Lolos → bets tersedia; Gagal → bets ditolak (tetap di stok, tidak bisa dikirim, dikeluarkan lewat Penyesuaian Stok). Batal QC mengembalikan bets ke karantina.
 - Penyesuaian Stok: dibuat Gudang, difinalkan Manajer. Kurang: Dr 5201 Selisih Persediaan, Cr 1302/1301. Lebih: Dr 1302/1301, Cr 5201.
 
-Tes: bets hasil produksi tidak bisa dijual sebelum QC final lolos, bets QC gagal tidak bisa dijual, bahan tidak cukup ditolak, nilai bets produk = biaya bahan, penyesuaian butuh Manajer, jurnal penyesuaian lebih dan kurang benar.
+Tes: dua Perintah Produksi final dari BoM yang sama diterima, BoM draf atau dibatalkan tidak bisa dipilih, batal BoM ditolak kalau ada Perintah Produksi final, Perintah Produksi baru memakai BoM final terbaru untuk produknya sementara Perintah Produksi lama tetap merujuk BoM lama, Perintah Produksi draf dengan BoM dibatalkan ditolak saat difinalkan beserta alasannya, Hasil Produksi kedua dari Perintah Produksi yang sama ditolak, bets hasil produksi tidak bisa dijual sebelum QC final lolos, bets QC gagal tidak bisa dijual, bahan tidak cukup ditolak, nilai bets produk = biaya bahan, penyesuaian butuh Manajer, jurnal penyesuaian lebih dan kurang benar.
 
 ---
 

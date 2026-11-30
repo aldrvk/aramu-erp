@@ -34,9 +34,40 @@ Status ini dihitung dari pembayaran final, bukan diketik. Pembayaran yang dibata
 |---|---|---|---|
 | Simpan | Draf | create | Tidak menulis ledger |
 | Finalkan (submit) | Draf | submit | Terkunci, menulis gl_entries dan stock_ledger_entries dalam 1 transaksi |
-| Buat dokumen berikutnya | Final, belum ada turunan aktif. Untuk Penerimaan Kas dan Pembayaran Pemasok: Faktur atau Tagihan masih punya sisa | create pada dokumen berikutnya | Draf baru dengan baris tersalin |
+| Buat dokumen berikutnya | Final. Pasangan bersisa: dokumen asal masih punya sisa. Pasangan pakai ulang: tanpa syarat tambahan. Pasangan satu-satu: belum ada turunan aktif | create pada dokumen berikutnya | Draf baru dengan baris tersalin. Pada pasangan bersisa, qty atau nilainya diisi sebesar sisa |
 | Batalkan (cancel) | Final | cancel | Baris pembalik ditulis. Data asli tetap ada |
 | Amend | Dibatalkan | create | Draf baru bernomor `<nomor>-1` dengan `amended_from_id` |
+
+### Pasangan bersisa
+
+Empat pasangan boleh punya beberapa turunan, selama dokumen asal masih punya sisa:
+
+| Asal → turunan | Sisa dihitung dari |
+|---|---|
+| Sales Order → Surat Jalan | qty per baris |
+| Purchase Order → Penerimaan Barang | qty per baris |
+| Faktur Penjualan → Penerimaan Kas | nilai total |
+| Tagihan Pemasok → Pembayaran Pemasok | nilai total |
+
+- Sisa = nilai asal dikurangi turunan yang final dan turunan yang masih draf. Turunan yang dibatalkan tidak dihitung. Draf ikut mengurangi sisa supaya tidak terjadi kelebihan kirim, terima, atau bayar.
+- Turunan baru dan finalisasi turunan ditolak jika qty atau nilainya melebihi sisa.
+- Jika turunan final sudah menutup seluruh nilai asal, dokumen asal ditandai Selesai (SO dan PO) atau Lunas (Faktur dan Tagihan). Jika sisanya 0 karena masih ada draf, turunan baru tetap ditolak.
+- Aturan batal tidak berubah: dokumen asal tidak bisa dibatalkan selama ada turunan final.
+
+### Pasangan pakai ulang
+
+BoM → Perintah Produksi. BoM adalah resep, bukan pesanan, jadi tidak punya sisa.
+
+- BoM final boleh dipakai berulang untuk Perintah Produksi sebanyak apa pun.
+- Hanya BoM berstatus Final yang bisa dipilih.
+- BoM tidak bisa dibatalkan selama ada Perintah Produksi final yang memakainya (aturan batal umum).
+- Perintah Produksi menyimpan BoM yang dipakai di `source_id`.
+- Resep diubah dengan membuat BoM baru untuk produk yang sama, bukan dengan amend. BoM lama tetap Final dan tetap dirujuk oleh Perintah Produksi lamanya. Perintah Produksi baru otomatis memakai BoM final terbaru untuk produk itu.
+- Perintah Produksi draf yang BoM-nya sudah dibatalkan ditolak saat difinalkan. Tombol Finalkan terkunci dengan alasan bahwa BoM sumbernya sudah dibatalkan.
+
+### Pasangan satu-satu
+
+Surat Jalan → Faktur, Penerimaan Barang → Tagihan, Perintah Produksi → Hasil Produksi, Hasil Produksi → Pemeriksaan QC. Turunan baru ditolak selama sudah ada turunan yang tidak dibatalkan.
 
 Penolakan:
 - Aksi yang tidak sesuai status ditolak. Di prototipe, ini fungsi `act()` dengan pemeriksaan `needStatus`.

@@ -170,7 +170,7 @@ Disetujui pemilik 2026-11-30. P1 dipecah karena login dan tooling harus ada sebe
 
 ## Menunggu keputusan
 
-- Pengiriman dan penerimaan sebagian (P2, P3) membuat satu SO atau PO punya beberapa Surat Jalan atau Penerimaan Barang. Tabel siklus di `business-rules.md` bagian 2 masih mensyaratkan "belum ada turunan aktif" untuk membuat dokumen berikutnya, dan pengecualiannya baru ditulis untuk pembayaran. Perlu diputuskan sebelum P2.
+Tidak ada.
 
 ## Berikutnya
 
@@ -190,6 +190,11 @@ Jalankan P1a dari `docs/prompts-penyelesaian.md`.
 - 2026-11-30: Kelompok menu mengikuti `design-system.md` bagian 5 dengan Beranda paling atas. Faktur hanya dari Surat Jalan. Satu Penerimaan Kas untuk satu Faktur dan satu Pembayaran untuk satu Tagihan, boleh sebagian, tanpa tabel alokasi. SO tanpa diskon. Amend adalah aksi, bukan status.
 - 2026-11-30: Aturan baru di `business-rules.md`: status pelunasan Belum dibayar/Sebagian/Lunas, QC gagal menolak bets, penyesuaian stok lebih (Dr Persediaan, Cr 5201). Alasannya untuk menutup celah yang muncul di P2 sampai P4.
 - 2026-11-30: Q1, Q2, Q4, Q6 redesign mengikuti usulan di `redesign-plan.md` 6.8, dicatat di 6.9.
+- 2026-11-30: Kirim, terima, dan bayar sebagian diizinkan untuk empat pasangan bersisa (SO → Surat Jalan, PO → Penerimaan Barang, Faktur → Penerimaan Kas, Tagihan → Pembayaran). Sisa = asal dikurangi turunan final dan draf, supaya tidak terjadi kelebihan. Sisa 0 menutup pembuatan turunan; asal ditandai Selesai atau Lunas. Pasangan lain tetap satu-satu, aturan batal tidak berubah. Dicatat di `business-rules.md` bagian 2 dan P2, P3.
+- 2026-11-30: Status Selesai atau Lunas hanya dari turunan final; draf hanya menahan pembuatan turunan baru. Alasannya supaya Faktur tidak tampil Lunas sebelum uangnya tercatat.
+- 2026-11-30: BoM → Perintah Produksi menjadi pasangan pakai ulang: BoM final dipakai tanpa batas, hanya BoM Final yang bisa dipilih, dan batal BoM ditolak jika ada Perintah Produksi final. Dicatat di `business-rules.md` bagian 2 dan P4.
+- 2026-11-30: Resep diubah dengan BoM baru untuk produk yang sama, bukan amend, karena amend butuh pembatalan yang terkunci selama ada Perintah Produksi final. BoM lama tetap Final dan dirujuk Perintah Produksi lamanya, Perintah Produksi baru memakai BoM final terbaru per produk. Perintah Produksi draf dengan BoM dibatalkan ditolak saat difinalkan, dengan alasan di tombol. Aturan "Perintah Produksi lama merujuk versi lama setelah amend" dihapus.
+- 2026-11-30: Aturan kerja: pertanyaan aturan bisnis kecil diputuskan sendiri dengan opsi paling sederhana yang konsisten dengan `business-rules.md` dan ERPNext, dicatat di sini dengan tanda "(diputuskan Claude, perlu ditinjau)". Berhenti dan tanya hanya untuk perubahan skema besar, paket baru, atau pertentangan langsung dengan `business-rules.md`. Dicatat juga di aturan umum `prompts-penyelesaian.md`.
 
 ## Log
 
@@ -199,4 +204,7 @@ Jalankan P1a dari `docs/prompts-penyelesaian.md`.
 - 2026-11-30: `RolePermissionTest` hijau setelah `RefreshDatabase` dan `HasRoles` dipasang (22/22 tes lulus). Pekerjaan RBAC, setup, dan prototipe di-commit di `feat/rbac-seed` (5 commit). Paket redesign v2 di-commit di `feat/ui-redesign-v2`.
 - 2026-11-30: Fase 0 redesign v2 selesai. Lima aturan "tanpa penanda prototipe" masuk ke `docs/design-system.md`, dan audit halaman, menu, serta tombol ditulis di `docs/redesign-plan.md`. Belum ada kode yang diubah.
 - 2026-11-30: P0 `prompts-penyelesaian.md` selesai: audit 13 dokumen dan 5 halaman, pemetaan rencana lama, skill yang bertentangan dengan aturan git, dan rencana P1a sampai P8. Tes 22/22, tsc, dan build lulus. Belum ada kode yang diubah.
-- 2026-11-30: Keputusan P0 diterapkan ke dokumen dan skill: `prompts-penyelesaian.md` (P1a dan P1b), `business-rules.md`, `redesign-plan.md` 6.9, skill `mulai-sesi`, `selesai-sesi`, `aramu-ui`, `aramu-doc-module`, AGENTS.md tanpa Boost, Sail dihapus. Tertunda: keputusan pengiriman sebagian, lalu P1a.
+- 2026-11-30: Keputusan P0 diterapkan ke dokumen dan skill: `prompts-penyelesaian.md` (P1a dan P1b), `business-rules.md`, `redesign-plan.md` 6.9, skill `mulai-sesi`, `selesai-sesi`, `aramu-ui`, `aramu-doc-module`, AGENTS.md tanpa Boost, Sail dihapus. Tertunda: P1a.
+- 2026-11-30: Aturan pasangan bersisa dicatat di `business-rules.md`, P2, dan P3. Tertunda: keputusan BoM → Perintah Produksi (sebelum P4), lalu P1a.
+- 2026-11-30: Pasangan pakai ulang BoM → Perintah Produksi dicatat di `business-rules.md` dan P4. Tertunda: keputusan amend BoM yang sudah dipakai (sebelum P4), lalu P1a.
+- 2026-11-30: Keputusan perubahan resep lewat BoM baru dicatat di `business-rules.md` dan P4, aturan kerja keputusan kecil ditambahkan. Tidak ada keputusan yang tertunda. Tertunda: P1a.
