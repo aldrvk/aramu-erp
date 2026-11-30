@@ -1,0 +1,18 @@
+{
+  "attribution": {
+    "commit": "",
+    "pr": "",
+    "sessionUrl": false
+  },
+  "permissions": {
+    "deny": [
+      "Bash(git add:*)", "Bash(git commit:*)", "Bash(git push:*)",
+      "Bash(git reset:*)", "Bash(git restore:*)", "Bash(git checkout:*)",
+      "Bash(git stash:*)", "Bash(git merge:*)", "Bash(git rebase:*)",
+      "Bash(git tag:*)", "Bash(git branch:*)", "Bash(gh:*)",
+      "Bash(git rm:*)", "Bash(git mv:*)", "Bash(git clean:*)", "Bash(git switch:*)", "Bash(git revert:*)", "Bash(git cherry-pick:*)", "Bash(git apply:*)"
+    ]
+  }
+  
+}
+

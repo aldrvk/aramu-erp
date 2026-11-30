@@ -1,9 +1,92 @@
+@import '@fontsource/plus-jakarta-sans/latin-400.css';
+@import '@fontsource/plus-jakarta-sans/latin-500.css';
+@import '@fontsource/plus-jakarta-sans/latin-600.css';
+@import '@fontsource/plus-jakarta-sans/latin-700.css';
+@import '@fontsource/jetbrains-mono/latin-400.css';
+@import '@fontsource/jetbrains-mono/latin-500.css';
+@import '@fontsource/fraunces/latin-600.css';
+@import '@fontsource/fraunces/latin-700.css';
 @import 'tailwindcss';
 
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
-
+/* Token v2, lihat docs/design-system.md bagian 2 dan 3. Jangan menambah warna di luar tabel itu. */
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --font-display: 'Fraunces', Georgia, serif;
+
+    --color-hutan: #173f26;
+    --color-hutan-600: #1f5133;
+    --color-hutan-500: #2a6b43;
+    --color-hutan-teks: #c3d3bc;
+    --color-hutan-redup: #9db394;
+    --color-pucuk: #d7e7a9;
+    --color-pucuk-50: #eef4dc;
+    --color-pucuk-25: #f6f9ec;
+    --color-kanvas: #f5f6f0;
+    --color-muka: #ffffff;
+    --color-muka-2: #fafbf7;
+    --color-garis: #e2e5da;
+    --color-garis-2: #cbd1c2;
+    --color-tinta: #16211a;
+    --color-tinta-2: #3c473f;
+    --color-redup: #5e6a60;
+    --color-kunyit: #8a5a12;
+    --color-kunyit-bg: #fbf0d9;
+    --color-rosela: #a3243b;
+    --color-rosela-bg: #fbe9ec;
+    --color-bata: #a8461b;
+    --color-bata-bg: #fcebe1;
+    --color-biru: #2f5d8a;
+    --color-biru-bg: #e9f0f7;
+    --color-abu-bg: #eceee8;
+}
+
+/* Nomor dokumen, kode bets, dan akun ditulis mono dan tidak pernah dipecah ke baris baru. */
+@utility code {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+}
+
+@utility eyebrow {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-redup);
+}
+
+@layer base {
+    html {
+        font-size: 14px;
+        color-scheme: light;
+    }
+    body {
+        @apply bg-kanvas font-sans text-tinta antialiased;
+        line-height: 1.5;
+    }
+    :focus-visible {
+        @apply outline-2 outline-offset-2 outline-hutan-500;
+    }
+    /* Preflight Tailwind 4 memberi tombol cursor default; kontrol aktif harus terlihat bisa diklik. */
+    a[href],
+    button:not(:disabled),
+    summary,
+    select,
+    label[for] {
+        cursor: pointer;
+    }
+    :disabled {
+        cursor: not-allowed;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0s !important;
+        animation-duration: 0s !important;
+    }
 }
