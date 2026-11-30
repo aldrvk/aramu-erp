@@ -6,8 +6,8 @@ Target: prototipe yang bisa didemokan ke mitra dan dosen, dengan alur per peran 
 
 ### M1. Fondasi
 - [x] ~~Laravel Boost dan `CLAUDE.md` digabung~~ Boost tidak dipakai (keputusan 2026-11-30). Instruksi pemasangannya dihapus dari AGENTS.md.
-- [x] RBAC: spatie, HasRoles, RolePermissionSeeder, DemoUserSeeder, RolePermissionTest hijau. Sisa: `DatabaseSeeder` belum memanggil kedua seeder dan masih membuat "Test User".
-- [ ] Layout ERP: sidebar per izin, akun dan peran di kanan atas, komponen `components/erp`. Sudah ada dalam gaya v1 dengan peran dari session, belum dari user login.
+- [x] RBAC: spatie, HasRoles, RolePermissionSeeder, DemoUserSeeder, RolePermissionTest hijau. `DatabaseSeeder` memanggil kedua seeder (P1a).
+- [x] Layout ERP: sidebar per izin, akun dan peran di kanan atas, komponen `components/erp` dalam gaya v2, dari user login (P1a).
 - [ ] Master data: item (35 produk + bahan), satuan, gudang, bets, akun, pemasok, pelanggan (seeder simulasi)
 
 ### M2. Kernel
@@ -117,15 +117,15 @@ Semua butir di bawah sudah diputuskan pemilik (lihat Keputusan 2026-11-30) dan `
 Disetujui pemilik 2026-11-30. P1 dipecah karena login dan tooling harus ada sebelum Kernel bisa mencatat `created_by` dan diuji per akun, dan bagian tampilan yang dipakai semua halaman (token, font, shell) dikerjakan di P1a supaya halaman modul P2 sampai P5 langsung dibangun dengan komponen v2. Rincian tiap prompt ada di `docs/prompts-penyelesaian.md`.
 
 ### P1a. Akun, tooling, shell (redesign Fase 1)
-- [ ] Paket: laravel/fortify, sonner, larastan, ESLint
-- [ ] Tes memakai MySQL database `aramu_erp_testing`
-- [ ] Profil tampilan peran ke `lang/id/roles.php`, deskripsi PO, BoM, dan Penyesuaian Stok di config jadi satu kalimat
-- [ ] `DatabaseSeeder` memanggil `RolePermissionSeeder` dan `DemoUserSeeder`, "Test User" dihapus
-- [ ] Login Fortify (email, sandi, throttle), logout, profil, ganti sandi, `users.is_active`
-- [ ] Shared props dari user login: profil, izin, navigasi. `Screens` menerima izin dari user.
-- [ ] Token v2 dan font lokal, `AppSidebar` dan `AppHeader` v2, sonner menggantikan `Notice`
-- [ ] Hapus `DemoLoginController`, `EnsureDemoRole`, `ChooseRoleRequest`, `DemoSession`, `ChooseRole.tsx` setelah tes login hijau
-- Tes: login, gagal, throttle, logout, redirect tanpa login, akun nonaktif, daftar akun demo hanya di local, setiap akun demo hanya menerima izinnya
+- [x] Paket: laravel/fortify, sonner, larastan, ESLint
+- [x] Tes memakai MySQL database `aramu_erp_testing`
+- [x] Profil tampilan peran ke `lang/id/roles.php`, deskripsi PO, BoM, dan Penyesuaian Stok di config jadi satu kalimat
+- [x] `DatabaseSeeder` memanggil `RolePermissionSeeder` dan `DemoUserSeeder`, "Test User" dihapus
+- [x] Login Fortify (email, sandi, throttle), logout, profil, ganti sandi, `users.is_active`
+- [x] Shared props dari user login: profil, izin, navigasi. `Screens` menerima izin dari user.
+- [x] Token v2 dan font lokal, `AppSidebar` dan `AppHeader` v2, sonner menggantikan `Notice`
+- [x] Hapus `DemoLoginController`, `EnsureDemoRole`, `ChooseRoleRequest`, `DemoSession`, `ChooseRole.tsx` setelah tes login hijau
+- Tes: login, gagal, throttle, logout, redirect tanpa login, akun nonaktif, daftar akun demo hanya di local, setiap akun demo hanya menerima izinnya. Selesai 2026-11-30 (`tests/Feature/AuthTest.php`, 15 tes).
 
 ### P1b. Kernel dan master (M1 master, M2)
 - [ ] Master: item (bahan, kemasan, 35 varian barang jadi), satuan, gudang, bets, akun, pemasok, pelanggan, beserta seeder simulasi
@@ -174,7 +174,7 @@ Tidak ada.
 
 ## Berikutnya
 
-Jalankan P1a dari `docs/prompts-penyelesaian.md`.
+Pemilik meng-commit hasil P1a, lalu jalankan P1b dari `docs/prompts-penyelesaian.md`. Database lokal yang masih berisi "Test User" lama dibersihkan dengan `php artisan migrate:fresh --seed`.
 
 ## Keputusan
 
@@ -194,6 +194,12 @@ Jalankan P1a dari `docs/prompts-penyelesaian.md`.
 - 2026-11-30: Status Selesai atau Lunas hanya dari turunan final; draf hanya menahan pembuatan turunan baru. Alasannya supaya Faktur tidak tampil Lunas sebelum uangnya tercatat.
 - 2026-11-30: BoM → Perintah Produksi menjadi pasangan pakai ulang: BoM final dipakai tanpa batas, hanya BoM Final yang bisa dipilih, dan batal BoM ditolak jika ada Perintah Produksi final. Dicatat di `business-rules.md` bagian 2 dan P4.
 - 2026-11-30: Resep diubah dengan BoM baru untuk produk yang sama, bukan amend, karena amend butuh pembatalan yang terkunci selama ada Perintah Produksi final. BoM lama tetap Final dan dirujuk Perintah Produksi lamanya, Perintah Produksi baru memakai BoM final terbaru per produk. Perintah Produksi draf dengan BoM dibatalkan ditolak saat difinalkan, dengan alasan di tombol. Aturan "Perintah Produksi lama merujuk versi lama setelah amend" dihapus.
+- 2026-11-30 (P1a): TypeScript diturunkan dari 7.0 ke 6.0.3 karena typescript-eslint belum mendukung TypeScript 7 (TS 7 tidak punya API JavaScript). `tsc --noEmit` tetap lulus. (diputuskan Claude, perlu ditinjau)
+- 2026-11-30 (P1a): Throttle login memakai `LoginRateLimiter` Fortify (5 percobaan per menit per email dan IP, `limiters.login` null), sehingga pesannya tampil di form login, bukan halaman galat 429. (diputuskan Claude, perlu ditinjau)
+- 2026-11-30 (P1a): Akun nonaktif hanya ditolak saat masuk; sesi yang sudah berjalan tetap sampai keluar. Pemutusan sesi aktif dikerjakan bersama halaman pengguna Admin (P7). (diputuskan Claude, perlu ditinjau)
+- 2026-11-30 (P1a): Tombol "Tambah item" dan aksi "Cetak PDF" dihapus karena belum punya fitur (aturan 0.2 dan keputusan tanpa PDF). Catatan "Mode simulasi" di bar aksi diganti toast info "Perubahan ini belum disimpan." sampai modulnya pindah. (diputuskan Claude, perlu ditinjau)
+- 2026-11-30 (P1a): Panel login memakai tagline dan tiga angka dari config dan data (35 varian, 13 dokumen, 8 peran). Paragraf "setiap dokumen menulis ke stok dan buku besar" dan ilustrasi daun prototipe tidak dipakai karena belum benar dan termasuk aset hias. Header menampilkan nama dan peran; email tampil di halaman Profil. (diputuskan Claude, perlu ditinjau)
+- 2026-11-30 (P1a): Locale aplikasi `id` (`APP_LOCALE=id` di `.env.example` dan `phpunit.xml`), dengan `lang/id/validation.php` hanya berisi aturan yang dipakai form. Kalimat intro per peran di `lang/id/roles.php` dijadikan satu kalimat (aturan 0.4). Penyaringan menu tetap di `Screens::navigation()` sampai `Simulation` dihapus. Pesan 403 dibentuk `PermissionMatrix::denial()`: aksi dalam bahasa bisnis dan peran yang berwenang. (diputuskan Claude, perlu ditinjau)
 - 2026-11-30: Aturan kerja: pertanyaan aturan bisnis kecil diputuskan sendiri dengan opsi paling sederhana yang konsisten dengan `business-rules.md` dan ERPNext, dicatat di sini dengan tanda "(diputuskan Claude, perlu ditinjau)". Berhenti dan tanya hanya untuk perubahan skema besar, paket baru, atau pertentangan langsung dengan `business-rules.md`. Dicatat juga di aturan umum `prompts-penyelesaian.md`.
 
 ## Log
@@ -208,3 +214,4 @@ Jalankan P1a dari `docs/prompts-penyelesaian.md`.
 - 2026-11-30: Aturan pasangan bersisa dicatat di `business-rules.md`, P2, dan P3. Tertunda: keputusan BoM → Perintah Produksi (sebelum P4), lalu P1a.
 - 2026-11-30: Pasangan pakai ulang BoM → Perintah Produksi dicatat di `business-rules.md` dan P4. Tertunda: keputusan amend BoM yang sudah dipakai (sebelum P4), lalu P1a.
 - 2026-11-30: Keputusan perubahan resep lewat BoM baru dicatat di `business-rules.md` dan P4, aturan kerja keputusan kecil ditambahkan. Tidak ada keputusan yang tertunda. Tertunda: P1a.
+- 2026-11-30: P1a selesai. Fortify (login, throttle, logout, profil `/profil`, ganti sandi, `users.is_active`), shared props dari user login, token v2 dan font lokal, `AppSidebar` (bisa diciutkan) dan `AppHeader`, login dua kolom, sonner, komponen `erp/*` v2. Alur pilih peran dan `aramu-theme.css` dihapus. Tes berjalan di MySQL `aramu_erp_testing`. Pint, PHPStan level 5, 33 tes, tsc, ESLint, dan build lulus. Click-through Chrome headless 25/25 (login, akun demo, sidebar, ciutkan menu, aksi terkunci, toast, profil, ganti sandi, keluar, 403, mobile 375px).

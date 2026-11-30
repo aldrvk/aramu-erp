@@ -256,22 +256,22 @@ Urutan fase sekarang mengikuti `docs/prompts-penyelesaian.md`: Fase 1 menjadi P1
 Setiap fase ditutup dengan: pint, phpstan, test, `npm run types`, `npm run lint`, `npm run build`, antislop (Delivery Gate) dan simplify pada diff, centang checklist ini, catat di `docs/progress.md`, lalu laporkan file yang diubah dan usulan pesan commit.
 
 ### Fase 1: token, font, layout, login
-- [ ] Tooling: pasang larastan (`phpstan.neon`), ESLint dengan script `npm run lint`, dan `sonner`
-- [ ] `DatabaseSeeder` memanggil `RolePermissionSeeder` dan `DemoUserSeeder`. "Test User" dihapus.
-- [ ] Token v2 dari `aramu-theme.css` digabung ke `app.css`. Token v1 yang tidak dipakai dihapus.
-- [ ] Font Plus Jakarta Sans, JetBrains Mono, dan Fraunces dipasang lokal lewat npm (tanpa CDN)
-- [ ] `AppSidebar` (latar hutan, ikon, hitungan draf), tanpa menu yang belum dibangun
-- [ ] `AppHeader` (breadcrumb bertingkat, akun, peran, profil, keluar), tanpa badge prototipe dan tanpa kaki halaman
-- [ ] Komponen `erp/*` diberi gaya v2: `PageHeader`, `KpiStrip`, `DocStatusBadge`, `DataTable`, `DocActions`, `LinkedDocs`, `LedgerImpact` dengan label bahasa bisnis, `AuditTrail`
-- [ ] Sonner menggantikan `Notice` untuk flash sukses dan gagal
-- [ ] Halaman galat tanpa kode HTTP dan tanpa kata "simulasi"
-- [ ] laravel/fortify (headless): login email dan sandi dengan throttle, logout, profil (nama, email), dan ganti sandi
-- [ ] Halaman login v2: dua kolom. Daftar akun demo hanya tampil jika `app()->environment('local')` dan hanya mengisi form.
-- [ ] Kolom `is_active` di `users`. Akun nonaktif ditolak saat login.
-- [ ] Shared props dari user login: profil, `getAllPermissions()`, navigasi
-- [ ] Tes: login, login gagal, throttle, logout, akses tanpa login dialihkan ke `/login`, profil, ganti sandi, akun nonaktif ditolak, daftar akun demo tidak tampil di luar local
-- [ ] Setelah tes login hijau: hapus `ChooseRoleRequest`, `EnsureDemoRole`, `DemoLoginController`, `ChooseRole.tsx`, dan tes pilih peran
-- [ ] Teks halaman yang masih memakai `app/Prototype` dirapikan menurut aturan 0.1 sampai 0.4
+- [x] Tooling: pasang larastan (`phpstan.neon`), ESLint dengan script `npm run lint`, dan `sonner`
+- [x] `DatabaseSeeder` memanggil `RolePermissionSeeder` dan `DemoUserSeeder`. "Test User" dihapus.
+- [x] Token v2 dari `aramu-theme.css` digabung ke `app.css`. Token v1 yang tidak dipakai dihapus.
+- [x] Font Plus Jakarta Sans, JetBrains Mono, dan Fraunces dipasang lokal lewat npm (tanpa CDN)
+- [x] `AppSidebar` (latar hutan, ikon, hitungan draf), tanpa menu yang belum dibangun
+- [x] `AppHeader` (breadcrumb bertingkat, akun, peran, profil, keluar), tanpa badge prototipe dan tanpa kaki halaman. Pencarian dokumen menyusul di P7.
+- [x] Komponen `erp/*` diberi gaya v2: `PageHeader`, `KpiStrip`, `DocStatusBadge`, `DataTable`, `DocActions`, `LinkedDocs`, `LedgerImpact` dengan label bahasa bisnis, `AuditTrail`
+- [x] Sonner menggantikan `Notice` untuk flash sukses dan gagal
+- [x] Halaman galat tanpa kode HTTP dan tanpa kata "simulasi"
+- [x] laravel/fortify (headless): login email dan sandi dengan throttle, logout, profil (nama, email), dan ganti sandi
+- [x] Halaman login v2: dua kolom. Daftar akun demo hanya tampil jika `app()->environment('local')` dan hanya mengisi form.
+- [x] Kolom `is_active` di `users`. Akun nonaktif ditolak saat login.
+- [x] Shared props dari user login: profil, `getAllPermissions()`, navigasi
+- [x] Tes: login, login gagal, throttle, logout, akses tanpa login dialihkan ke `/login`, profil, ganti sandi, akun nonaktif ditolak, daftar akun demo tidak tampil di luar local
+- [x] Setelah tes login hijau: hapus `ChooseRoleRequest`, `EnsureDemoRole`, `DemoLoginController`, `ChooseRole.tsx`, dan tes pilih peran
+- [x] Teks halaman yang masih memakai `app/Prototype` dirapikan menurut aturan 0.1 sampai 0.4. Sisa: teks toast aksi dokumen simulasi (`Screens::notice()`) diganti bersama modulnya di P2 sampai P4.
 
 ### Fase 2: kernel dokumen dan ledger
 - [ ] Migrasi master: item (bahan, kemasan, barang jadi, masa simpan), satuan, gudang, bets (kedaluwarsa), akun, pemasok, pelanggan

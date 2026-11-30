@@ -25,7 +25,7 @@ return [
         'purchase_order' => [
             'label' => 'Purchase Order',
             'party' => 'Pemasok',
-            'description' => 'Pesanan pembelian bahan baku dan kemasan ke pemasok. Belum mengubah stok maupun jurnal.',
+            'description' => 'Pesanan pembelian bahan baku dan kemasan ke pemasok, belum mengubah stok maupun jurnal.',
             'prefix' => 'PO',
             'source' => null,
             'next' => 'goods_receipt',
@@ -73,7 +73,7 @@ return [
         'bom' => [
             'label' => 'BoM (Resep Produksi)',
             'party' => 'Produk',
-            'description' => 'Daftar bahan dan kemasan untuk membuat satu produk. Komposisi di prototipe ini contoh, bukan resep mitra.',
+            'description' => 'Daftar bahan dan kemasan untuk membuat satu produk.',
             'prefix' => 'BOM',
             'source' => null,
             'next' => 'work_order',
@@ -169,7 +169,7 @@ return [
         'stock_adjustment' => [
             'label' => 'Penyesuaian Stok',
             'party' => 'Gudang',
-            'description' => 'Koreksi hasil stock opname, misalnya barang rusak. Dibuat Gudang, disetujui Manajer.',
+            'description' => 'Koreksi hasil stock opname, misalnya barang rusak, yang dibuat Gudang dan disetujui Manajer.',
             'prefix' => 'ADJ',
             'source' => null,
             'next' => null,

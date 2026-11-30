@@ -1,32 +1,16 @@
 <?php
 
-use App\Kernel\PermissionMatrix;
+use App\Models\User;
 use App\Prototype\Simulation;
+use Database\Seeders\DemoUserSeeder;
+use Database\Seeders\RolePermissionSeeder;
 use Inertia\Testing\AssertableInertia as Assert;
 
-$asRole = fn (string $role) => test()->withSession(['demo_role' => $role]);
-
-it('mengarahkan pengunjung tanpa peran ke halaman pilih peran', function () {
-    $this->get('/')->assertRedirect('/login');
+beforeEach(function () {
+    $this->seed([RolePermissionSeeder::class, DemoUserSeeder::class]);
 });
 
-it('menampilkan satu kartu untuk setiap peran', function () {
-    $this->get('/login')->assertInertia(fn (Assert $page) => $page
-        ->component('auth/ChooseRole')
-        ->has('roles', count(config('aramu_permissions.roles'))));
-});
-
-it('menyimpan peran yang dipilih lalu membuka beranda', function () {
-    $this->post('/login', ['role' => 'keuangan'])->assertRedirect('/');
-    $this->get('/')->assertInertia(fn (Assert $page) => $page
-        ->component('Home')
-        ->where('auth.user.user', 'demo.keuangan')
-        ->where('auth.permissions', PermissionMatrix::for('keuangan')));
-});
-
-it('menolak peran yang tidak ada di config', function () {
-    $this->post('/login', ['role' => 'direktur'])->assertSessionHasErrors('role');
-});
+$asRole = fn (string $role) => test()->actingAs(User::where('email', "demo.{$role}@aramu.test")->firstOrFail());
 
 it('membuka setiap menu yang terlihat untuk setiap peran', function () use ($asRole) {
     foreach (array_keys(config('aramu_permissions.roles')) as $role) {
@@ -61,7 +45,7 @@ it('menjelaskan simulasi aksi untuk peran yang berwenang', function () use ($asR
     $asRole('penjualan')->from('/documents/sales_order/SO-2026-00032')
         ->post('/documents/sales_order/SO-2026-00032/submit')
         ->assertRedirect('/documents/sales_order/SO-2026-00032')
-        ->assertInertiaFlash('notice');
+        ->assertInertiaFlash('toast.kind', 'info');
 });
 
 it('menolak aksi yang tidak berlaku untuk status dokumen', function () use ($asRole) {
@@ -76,10 +60,13 @@ it('mengunci tombol sesuai izin, bukan menyembunyikannya', function () use ($asR
             ->where('actions.1.lockedHint', 'Butuh peran Manajer'));
 });
 
-it('menampilkan halaman galat yang menjelaskan penolakan, bukan HTML mentah', function () use ($asRole) {
+it('menampilkan halaman galat yang menjelaskan penolakan dalam bahasa bisnis', function () use ($asRole) {
     $asRole('penjualan')->get('/ledger')
         ->assertForbidden()
-        ->assertInertia(fn (Assert $page) => $page->component('Error')->where('status', 403)->where('reason', 'Ditolak: peran ini tidak punya izin ledger_report.view.'));
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Error')
+            ->where('status', 403)
+            ->where('reason', 'Anda tidak memiliki akses untuk membuka Buku Besar & Laporan. Peran yang berwenang: Manajer, Keuangan.'));
 
     $asRole('manajer')->get('/documents/sales_order/SO-0000')
         ->assertNotFound()

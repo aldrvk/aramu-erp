@@ -3,8 +3,8 @@ import { useState } from 'react';
 
 import { DataTable } from '@/components/erp/DataTable';
 import { DocStatusBadge } from '@/components/erp/DocStatusBadge';
-import { FilterPills } from '@/components/erp/FilterPills';
 import { PageHeader } from '@/components/erp/PageHeader';
+import { Segmented } from '@/components/erp/Segmented';
 import { Button } from '@/components/ui/button';
 import { AppLayout } from '@/layouts/AppLayout';
 import { NONE, date, docValue } from '@/lib/format';
@@ -31,7 +31,7 @@ export default function DocumentIndex({ docType, createUrl, hint, documents }: P
 
     return (
         <AppLayout title={docType.label}>
-            <div className="flex max-w-[1180px] flex-col gap-4">
+            <div className="flex flex-col gap-4">
                 <PageHeader
                     title={docType.label}
                     description={docType.description}
@@ -45,10 +45,10 @@ export default function DocumentIndex({ docType, createUrl, hint, documents }: P
                     }
                 />
                 {(hint || !can(`${docType.key}.create`)) && (
-                    <p className="text-[13px] text-ink-soft">{hint ?? 'Peran Anda hanya bisa melihat daftar ini.'}</p>
+                    <p className="rounded-lg border border-garis bg-muka px-3.5 py-[11px] text-[13px] text-tinta-2">{hint ?? 'Peran Anda hanya bisa melihat daftar ini.'}</p>
                 )}
 
-                <FilterPills
+                <Segmented
                     label="Saring menurut status"
                     value={filter}
                     onChange={setFilter}
@@ -69,14 +69,14 @@ export default function DocumentIndex({ docType, createUrl, hint, documents }: P
                         {
                             header: 'Nomor',
                             cell: (d) => (
-                                <Link href={d.href} className="code font-semibold text-ink hover:underline">
+                                <Link href={d.href} className="code font-semibold text-tinta hover:text-hutan-500 hover:underline">
                                     {d.no}
                                 </Link>
                             ),
                         },
                         { header: docType.partyLabel, cell: (d) => d.party },
-                        { header: 'Tanggal', cell: (d) => <span className="text-ink-soft">{date(d.date)}</span> },
-                        { header: 'Sumber', cell: (d) => <span className="code text-ink-soft">{d.sourceNo ?? NONE}</span> },
+                        { header: 'Tanggal', cell: (d) => <span className="text-redup">{date(d.date)}</span> },
+                        { header: 'Sumber', cell: (d) => <span className="code text-redup">{d.sourceNo ?? NONE}</span> },
                         { header: 'Nilai', align: 'right', cell: (d) => docValue(d.value) },
                         { header: 'Status', cell: (d) => <DocStatusBadge status={d.status} /> },
                     ]}

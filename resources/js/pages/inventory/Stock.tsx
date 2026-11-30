@@ -1,9 +1,9 @@
 import { useState } from 'react';
 
 import { DataTable } from '@/components/erp/DataTable';
-import { FilterPills } from '@/components/erp/FilterPills';
+import { KpiStrip } from '@/components/erp/KpiStrip';
 import { PageHeader } from '@/components/erp/PageHeader';
-import { StatTiles } from '@/components/erp/StatTiles';
+import { Segmented } from '@/components/erp/Segmented';
 import { Badge } from '@/components/ui/badge';
 import { AppLayout } from '@/layouts/AppLayout';
 import { NONE, date, qty, rupiah } from '@/lib/format';
@@ -37,13 +37,14 @@ export default function Stock({ tiles, batches }: { tiles: Tile[]; batches: Batc
 
     return (
         <AppLayout title="Stok & Bets">
-            <div className="flex max-w-[1240px] flex-col gap-4">
+            <div className="flex flex-col gap-4">
                 <PageHeader
+                    eyebrow="Gudang"
                     title="Stok & Bets"
-                    description="Saldo per item, gudang, dan bets dihitung dari stock_ledger_entries: saldo awal ditambah semua dokumen final. Tidak ada angka stok yang diketik langsung. Kolom FEFO menunjukkan urutan bets yang akan dikeluarkan lebih dulu."
+                    description="Saldo per item, gudang, dan bets, dengan kolom FEFO yang menunjukkan bets yang keluar lebih dulu."
                 />
-                <StatTiles tiles={tiles} />
-                <FilterPills
+                <KpiStrip tiles={tiles} />
+                <Segmented
                     label="Saring menurut jenis item"
                     value={filter}
                     onChange={setFilter}
@@ -60,14 +61,14 @@ export default function Stock({ tiles, batches }: { tiles: Tile[]; batches: Batc
                     empty="Tidak ada bets dengan saldo di kelompok ini."
                     columns={[
                         { header: 'Item', cell: (b) => <span className="font-semibold">{b.item}</span> },
-                        { header: 'Gudang', cell: (b) => <span className="text-ink-soft">{b.warehouse}</span> },
+                        { header: 'Gudang', cell: (b) => <span className="text-redup">{b.warehouse}</span> },
                         { header: 'Bets', cell: (b) => <span className="code">{b.batch}</span> },
                         { header: 'Kedaluwarsa', cell: (b) => date(b.expiry) },
                         {
                             header: 'Sisa',
                             align: 'right',
                             cell: (b) => (
-                                <span className={cn(b.daysLeft !== null && b.daysLeft <= 60 ? 'font-semibold text-neg' : 'text-ink-soft')}>
+                                <span className={cn(b.daysLeft !== null && b.daysLeft <= 60 ? 'font-semibold text-rosela' : 'text-redup')}>
                                     {b.daysLeft === null ? NONE : `${b.daysLeft} hari`}
                                 </span>
                             ),

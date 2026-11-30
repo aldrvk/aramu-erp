@@ -4,6 +4,7 @@ namespace App\Prototype;
 
 use App\Kernel\Enums\DocStatus;
 use App\Kernel\PermissionMatrix;
+use App\Models\User;
 
 /**
  * Menyusun props Inertia per halaman dari Simulation. Angka dikirim mentah (rupiah dan qty bulat),
@@ -32,24 +33,9 @@ class Screens
     /** @param list<string> $permissions */
     public function __construct(private Simulation $sim, private array $permissions) {}
 
-    public static function roleProfile(string $role): array
+    public static function forUser(User $user, Simulation $sim): self
     {
-        return [
-            'key' => $role,
-            'user' => "demo.{$role}",
-            'label' => config("aramu_permissions.roles.{$role}"),
-        ] + SimulationData::ROLES[$role];
-    }
-
-    public static function roleCards(): array
-    {
-        return array_map(function (string $role) {
-            $visible = (new self(new Simulation, PermissionMatrix::for($role)))->navigation();
-
-            return self::roleProfile($role) + [
-                'menuCount' => array_sum(array_map(fn ($g) => count($g['items']), $visible)),
-            ];
-        }, array_keys(config('aramu_permissions.roles')));
+        return new self($sim, $user->getAllPermissions()->pluck('name')->all());
     }
 
     public function navigation(): array
@@ -63,7 +49,7 @@ class Screens
                 if (str_starts_with($key, '@')) {
                     $page = substr($key, 1);
                     if ($this->can("{$page}.view")) {
-                        $items[] = ['label' => config("aramu_permissions.pages.{$page}.label"), 'href' => route(self::PAGE_ROUTES[$page], [], false), 'badge' => null];
+                        $items[] = ['key' => $page, 'label' => config("aramu_permissions.pages.{$page}.label"), 'href' => route(self::PAGE_ROUTES[$page], [], false), 'badge' => null];
                     }
 
                     continue;
@@ -73,7 +59,7 @@ class Screens
                     $waiting = $this->can("{$key}.submit")
                         ? count(array_filter($this->sim->ofType($key), fn ($d) => $d['status'] === 'draft'))
                         : 0;
-                    $items[] = ['label' => $this->type($key)['label'], 'href' => route('documents.index', $key, false), 'badge' => $waiting ?: null];
+                    $items[] = ['key' => $key, 'label' => $this->type($key)['label'], 'href' => route('documents.index', $key, false), 'badge' => $waiting ?: null];
                 }
             }
 
@@ -85,7 +71,7 @@ class Screens
         return $groups;
     }
 
-    public function home(string $role): array
+    public function home(?string $role): array
     {
         $docs = $this->sim->documents();
         $tasks = [];
@@ -125,11 +111,11 @@ class Screens
             ['label' => 'Bets kedaluwarsa dalam 60 hari', 'kind' => 'count', 'value' => $nearExpiry, 'note' => 'perlu dipakai lebih dulu', 'needs' => ['stock_report.view']],
             ['label' => 'PO menunggu persetujuan', 'kind' => 'count', 'value' => count(array_filter($this->sim->ofType('purchase_order'), fn ($d) => $d['status'] === 'draft')), 'note' => 'status draf', 'needs' => ['purchase_order.create', 'purchase_order.submit']],
             ['label' => 'Sales Order belum dikirim', 'kind' => 'count', 'value' => $unshippedSo, 'note' => 'belum ada surat jalan', 'needs' => ['sales_order.create', 'delivery_note.create', 'sales_order.cancel']],
-            ['label' => 'Akun pengguna', 'kind' => 'count', 'value' => count(config('aramu_permissions.roles')), 'note' => 'satu akun demo per peran', 'needs' => ['users.manage']],
+            ['label' => 'Akun pengguna', 'kind' => 'count', 'value' => User::count(), 'note' => 'akun terdaftar', 'needs' => ['users.manage']],
             ['label' => 'Peran', 'kind' => 'count', 'value' => count(config('aramu_permissions.roles')), 'note' => 'izin per aksi per dokumen', 'needs' => ['users.manage']],
-            ['label' => 'Item produk', 'kind' => 'count', 'value' => $this->productCount(), 'note' => 'lima lini katalog ARAMU', 'needs' => ['users.manage']],
+            ['label' => 'Item produk', 'kind' => 'count', 'value' => SimulationData::productCount(), 'note' => 'lima lini katalog ARAMU', 'needs' => ['users.manage']],
         ];
-        $tiles = array_slice(array_values(array_filter($tiles, fn ($t) => array_filter($t['needs'], $this->can(...)))), 0, 4);
+        $tiles = array_slice(array_values(array_filter($tiles, fn ($t) => count(array_filter($t['needs'], $this->can(...))) > 0)), 0, 4);
 
         $access = [];
         foreach ($this->types() as $key => $def) {
@@ -139,7 +125,7 @@ class Screens
         }
 
         return [
-            'intro' => SimulationData::ROLES[$role]['intro'],
+            'intro' => $role ? __("roles.{$role}.intro") : '',
             'tiles' => array_map(fn ($t) => array_diff_key($t, ['needs' => 1]), $tiles),
             'tasks' => $tasks,
             'noTaskText' => $this->hasAnyTransactionRight()
@@ -160,7 +146,7 @@ class Screens
             'docType' => $this->typeMeta($type),
             'createUrl' => $def['source'] ? null : route('documents.store', $type, false),
             'hint' => $def['source']
-                ? 'Dokumen ini tidak diketik dari nol. Ia dibuat dari '.$this->type($def['source'])['label'].' yang sudah final lewat tombol "Buat '.$def['label'].'" di dokumen sumber.'
+                ? 'Dibuat dari '.$this->type($def['source'])['label'].' yang sudah final lewat tombol "Buat '.$def['label'].'" di dokumen sumber.'
                 : null,
             'documents' => array_map(fn ($d) => [
                 'no' => $d['no'],
@@ -221,10 +207,6 @@ class Screens
                 'cancel' => $this->action('cancel', 'Batalkan', 'danger', "{$type}.cancel", 'Menambah baris pembalik'),
                 'amend' => $this->action('amend', 'Buat revisi (amend)', 'primary', "{$type}.create", 'Draf baru bernomor -1'),
             };
-        }
-
-        if (in_array($type, ['purchase_order', 'delivery_note', 'sales_invoice'], true) && $doc['status'] !== 'draft') {
-            $actions[] = ['key' => 'print', 'label' => 'Cetak PDF', 'variant' => 'default', 'permission' => "{$type}.view", 'hint' => null, 'lockedHint' => null];
         }
 
         return array_values(array_filter($actions));
@@ -355,9 +337,14 @@ class Screens
         }
 
         return [
-            'roles' => array_map(fn ($r) => ['key' => $r, 'short' => SimulationData::ROLES[$r]['short']], $roles),
+            'roles' => array_map(fn ($r) => ['key' => $r, 'short' => __("roles.{$r}.short")], $roles),
             'matrix' => $rows,
-            'users' => array_map(fn ($r) => self::roleProfile($r), $roles),
+            'users' => User::with('roles')->orderBy('id')->get()->map(fn (User $u) => [
+                'email' => $u->email,
+                'active' => $u->is_active,
+                'role' => $u->profile()['roleLabel'],
+                'description' => ($role = $u->getRoleNames()->first()) ? __("roles.{$role}.description") : null,
+            ])->all(),
         ];
     }
 
@@ -373,7 +360,7 @@ class Screens
             'next' => $this->type($type['next'])['label']." akan dibuat dari {$doc['no']} dengan isi baris disalin otomatis.",
             'cancel' => "{$doc['no']} akan dibatalkan. Data asli tetap ada, ledger mendapat baris pembalik.",
             'amend' => "Revisi {$doc['no']}-1 akan dibuat sebagai draf baru.",
-            'print' => "{$doc['no']} akan dicetak sebagai PDF dengan kop perusahaan (DomPDF).",
+            default => throw new \InvalidArgumentException("Aksi tidak dikenal: {$action}"),
         };
     }
 
@@ -589,7 +576,7 @@ class Screens
 
     private function roleNames(array $roles): string
     {
-        return implode(', ', array_map(fn ($r) => SimulationData::ROLES[$r]['short'], $roles));
+        return implode(', ', array_map(fn ($r) => __("roles.{$r}.short"), $roles));
     }
 
     /** @param list<array{debit: int, credit: int}> $rows */
@@ -610,11 +597,6 @@ class Screens
         }
 
         return false;
-    }
-
-    private function productCount(): int
-    {
-        return array_sum(array_map(fn ($l) => count($l['variants']), SimulationData::PRODUCT_LINES));
     }
 
     private function type(string $key): array

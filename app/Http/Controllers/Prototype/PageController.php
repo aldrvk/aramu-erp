@@ -2,46 +2,37 @@
 
 namespace App\Http\Controllers\Prototype;
 
-use App\Http\Controllers\Controller;
-use App\Prototype\DemoSession;
-use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
-class PageController extends Controller
+class PageController extends PrototypeController
 {
-    public function stock(DemoSession $demo): Response
+    public function stock(Request $request): Response
     {
-        $demo->authorize('stock_report.view');
+        $this->authorizePermission($request, 'stock_report.view');
 
-        return Inertia::render('inventory/Stock', $demo->screens()->stock());
+        return Inertia::render('inventory/Stock', $this->screens($request)->stock());
     }
 
-    public function ledger(DemoSession $demo): Response
+    public function ledger(Request $request): Response
     {
-        $demo->authorize('ledger_report.view');
+        $this->authorizePermission($request, 'ledger_report.view');
 
-        return Inertia::render('accounting/Ledger', $demo->screens()->ledger());
+        return Inertia::render('accounting/Ledger', $this->screens($request)->ledger());
     }
 
-    public function items(DemoSession $demo): Response
+    public function items(Request $request): Response
     {
-        $demo->authorize('master_data.view');
+        $this->authorizePermission($request, 'master_data.view');
 
-        return Inertia::render('master/Items', $demo->screens()->items());
+        return Inertia::render('master/Items', $this->screens($request)->items());
     }
 
-    public function storeItem(DemoSession $demo): RedirectResponse
+    public function access(Request $request): Response
     {
-        $demo->authorize('master_data.manage');
+        $this->authorizePermission($request, 'users.view');
 
-        return Inertia::flash('notice', 'Form item baru (kode, nama, lini, satuan, masa simpan, konversi satuan) dibangun bersama master data di M1.')->back();
-    }
-
-    public function access(DemoSession $demo): Response
-    {
-        $demo->authorize('users.view');
-
-        return Inertia::render('system/Access', $demo->screens()->access());
+        return Inertia::render('system/Access', $this->screens($request)->access());
     }
 }

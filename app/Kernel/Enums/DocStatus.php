@@ -36,7 +36,11 @@ enum DocStatus: string
         return $this === self::Draft;
     }
 
-    /** Aksi yang sah per status. Dipakai Policy dan tombol di React. */
+    /**
+     * Aksi yang sah per status. Dipakai Policy dan tombol di React.
+     *
+     * @return list<'create'|'submit'|'cancel'|'next'|'amend'>
+     */
     public function allowedActions(): array
     {
         return match ($this) {

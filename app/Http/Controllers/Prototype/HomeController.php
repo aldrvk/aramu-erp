@@ -2,15 +2,14 @@
 
 namespace App\Http\Controllers\Prototype;
 
-use App\Http\Controllers\Controller;
-use App\Prototype\DemoSession;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
-class HomeController extends Controller
+class HomeController extends PrototypeController
 {
-    public function __invoke(DemoSession $demo): Response
+    public function __invoke(Request $request): Response
     {
-        return Inertia::render('Home', $demo->screens()->home($demo->role()));
+        return Inertia::render('Home', $this->screens($request)->home($request->user()->getRoleNames()->first()));
     }
 }

@@ -99,3 +99,11 @@ To update antislop later: `npx antislop-ai --update`, or run `npx antislop-ai` a
 
 ## Git
 Jangan menjalankan perintah git yang mengubah repo atau riwayat (add, commit, push, reset, restore, checkout, stash, merge, rebase, tag, branch, gh). Hanya status, diff, log, show. Akhiri pekerjaan dengan daftar file yang diubah dan usulan pesan commit Conventional Commits tanpa emoji dan tanpa penyebutan AI. Pemilik repo yang melakukan commit.
+
+## Mode hemat token
+- Baca hanya bagian docs yang relevan dengan tugas, bukan semua dokumen.
+- Jangan jalankan skill antislop, simplify, atau uji Chrome headless kecuali saya minta.
+- Di akhir tugas cukup jalankan `php artisan test`. Lint, tsc, dan build hanya kalau saya minta.
+- Jangan perbarui docs/progress.md kecuali saya minta.
+- Laporan akhir maksimal 10 baris: apa yang selesai, file yang diubah, usulan pesan commit.
+- Jangan bertanya soal aturan kecil; putuskan sendiri yang paling sederhana.

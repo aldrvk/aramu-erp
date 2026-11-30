@@ -1,20 +1,20 @@
 export type DocStatus = 'draft' | 'submitted' | 'cancelled';
 
-export type RoleProfile = {
-    key: string;
-    user: string;
-    label: string;
-    short: string;
+export type UserProfile = {
+    name: string;
+    email: string;
+    role: string | null;
+    roleLabel: string | null;
     initials: string;
-    description: string;
-    intro: string;
 };
 
-export type NavItem = { label: string; href: string; badge: number | null };
+export type NavItem = { key: string; label: string; href: string; badge: number | null };
 export type NavGroup = { title: string; items: NavItem[] };
 
+export type ToastFlash = { kind: 'success' | 'error' | 'info'; message: string };
+
 export type SharedProps = {
-    auth: { user: RoleProfile; permissions: string[] } | null;
+    auth: { user: UserProfile; permissions: string[] } | null;
     navigation: NavGroup[];
 };
 
@@ -62,6 +62,6 @@ export type FlowStep = {
 declare module '@inertiajs/core' {
     export interface InertiaConfig {
         sharedPageProps: SharedProps;
-        flashDataType: { notice?: string };
+        flashDataType: { toast?: ToastFlash };
     }
 }

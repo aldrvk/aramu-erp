@@ -3,19 +3,23 @@ import type { ComponentProps } from 'react';
 
 import { cn } from '@/lib/utils';
 
-const badgeVariants = cva('inline-block justify-self-start whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold', {
-    variants: {
-        tone: {
-            draft: 'bg-draft-bg text-draft-fg',
-            final: 'bg-final-bg text-final-fg',
-            danger: 'bg-danger-bg text-danger-fg',
-            warn: 'bg-warn-bg text-warn-fg',
-            expiring: 'bg-[#fde5cf] text-[#7d3500]',
-            outline: 'border border-dashed border-[#b9c2b7] bg-surface text-[#47524b]',
+// Badge status selalu punya titik dan teks, supaya status tidak dibaca dari warna saja.
+const badgeVariants = cva(
+    'inline-flex h-[22px] items-center gap-1.5 justify-self-start rounded-full px-[9px] text-xs font-semibold whitespace-nowrap before:size-1.5 before:flex-none before:rounded-full before:bg-current',
+    {
+        variants: {
+            tone: {
+                draft: 'bg-abu-bg text-tinta-2',
+                final: 'bg-pucuk-50 text-hutan',
+                danger: 'bg-rosela-bg text-rosela',
+                warn: 'bg-kunyit-bg text-kunyit',
+                expiring: 'bg-bata-bg text-bata',
+                outline: 'border border-dashed border-garis-2 bg-transparent text-redup before:hidden',
+            },
         },
+        defaultVariants: { tone: 'draft' },
     },
-    defaultVariants: { tone: 'draft' },
-});
+);
 
 export function Badge({ className, tone, ...props }: ComponentProps<'span'> & VariantProps<typeof badgeVariants>) {
     return <span className={cn(badgeVariants({ tone }), className)} {...props} />;

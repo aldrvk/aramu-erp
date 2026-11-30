@@ -2,8 +2,8 @@
 
 namespace App\Http\Middleware;
 
-use App\Prototype\DemoSession;
 use App\Prototype\Screens;
+use App\Prototype\Simulation;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -14,16 +14,15 @@ class HandleInertiaRequests extends Middleware
     /** @return array<string, mixed> */
     public function share(Request $request): array
     {
-        $demo = new DemoSession($request);
-        $role = $demo->role();
+        $user = $request->user();
 
         return [
             ...parent::share($request),
-            'auth' => fn () => $role ? [
-                'user' => Screens::roleProfile($role),
-                'permissions' => $demo->permissions(),
+            'auth' => fn () => $user ? [
+                'user' => $user->profile(),
+                'permissions' => $user->getAllPermissions()->pluck('name')->all(),
             ] : null,
-            'navigation' => fn () => $role ? $demo->screens()->navigation() : [],
+            'navigation' => fn () => $user ? Screens::forUser($user, new Simulation)->navigation() : [],
         ];
     }
 }

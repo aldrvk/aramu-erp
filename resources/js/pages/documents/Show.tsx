@@ -1,4 +1,5 @@
 import { Link } from '@inertiajs/react';
+import { ChevronLeft } from 'lucide-react';
 
 import { AuditTrail, type AuditEntry } from '@/components/erp/AuditTrail';
 import { Card } from '@/components/erp/Card';
@@ -32,18 +33,22 @@ type Props = {
 
 export default function DocumentShow({ docType, document: doc, actions, flow, impact, audit }: Props) {
     return (
-        <AppLayout title={doc.no} crumb={`${docType.label} / ${doc.no}`}>
-            <div className="flex max-w-[1240px] flex-col gap-[18px]">
+        <AppLayout title={doc.no} trail={[doc.no]}>
+            <div className="flex flex-col gap-[18px]">
                 <div>
-                    <Link href={docType.indexUrl} className="inline-flex min-h-[44px] items-center font-medium text-accent hover:underline md:min-h-0">
+                    <Link
+                        href={docType.indexUrl}
+                        className="inline-flex min-h-[44px] items-center gap-1 font-semibold text-hutan-500 underline-offset-[3px] hover:text-hutan hover:underline md:min-h-0"
+                    >
+                        <ChevronLeft className="size-4" aria-hidden="true" />
                         Kembali ke {docType.label}
                     </Link>
-                    <div className="mt-2.5 flex flex-wrap items-center gap-3">
+                    <p className="eyebrow mt-3">{docType.label}</p>
+                    <div className="mt-1 flex flex-wrap items-center gap-3">
                         <h1 className="font-mono text-[22px] font-bold">{doc.no}</h1>
                         <DocStatusBadge status={doc.status} />
-                        <span className="text-ink-soft">{docType.label}</span>
                     </div>
-                    <p className="mt-1.5 max-w-[760px] text-ink-soft">{docType.description}</p>
+                    <p className="mt-1.5 max-w-[760px] text-redup">{docType.description}</p>
                 </div>
 
                 <DocActions actions={actions} />
@@ -54,23 +59,30 @@ export default function DocumentShow({ docType, document: doc, actions, flow, im
                             <dl className="grid grid-cols-[repeat(auto-fill,minmax(190px,1fr))] gap-x-5 gap-y-3.5">
                                 {doc.fields.map((f) => (
                                     <div key={f.label}>
-                                        <dt className="text-xs text-ink-soft">{f.label}</dt>
+                                        <dt className="text-xs font-medium text-redup">{f.label}</dt>
                                         <dd className={cn('mt-0.5', f.kind === 'mono' && 'code font-semibold', f.kind === 'strong' && 'font-semibold')}>
                                             {f.kind === 'date' ? date(f.value) : (f.value ?? NONE)}
                                         </dd>
                                     </div>
                                 ))}
                             </dl>
-                            {doc.note && <p className="mt-3.5 rounded-lg bg-subtle px-3 py-2.5">{doc.note}</p>}
+                            {doc.note && <p className="mt-3.5 rounded-lg border border-garis bg-kanvas px-3.5 py-[11px] text-[13px] text-tinta-2">{doc.note}</p>}
                         </Card>
 
                         <DocLines lines={doc.lines} />
 
                         {doc.totals.length > 0 && (
                             <div className="flex justify-end">
-                                <dl className="flex w-full max-w-[400px] flex-col gap-1.5">
+                                <dl className="flex w-full max-w-[400px] flex-col gap-1">
                                     {doc.totals.map((t) => (
-                                        <div key={t.label} className={cn('flex justify-between gap-4', t.tone === 'strong' && 'font-semibold', t.tone === 'muted' && 'text-ink-soft')}>
+                                        <div
+                                            key={t.label}
+                                            className={cn(
+                                                'flex justify-between gap-4 py-1',
+                                                t.tone === 'strong' && 'mt-1 border-t border-garis pt-2.5 text-[15px] font-bold',
+                                                t.tone === 'muted' && 'text-redup',
+                                            )}
+                                        >
                                             <dt>{t.label}</dt>
                                             <dd className="tabular-nums">{rupiah(t.amount)}</dd>
                                         </div>
@@ -113,7 +125,7 @@ function DocLines({ lines }: { lines: Lines }) {
                 rowKey={(r) => r.parameter}
                 columns={[
                     { header: 'Parameter', cell: (r) => r.parameter },
-                    { header: 'Standar (contoh)', cell: (r) => <span className="text-ink-soft">{r.standard}</span> },
+                    { header: 'Standar', cell: (r) => <span className="text-redup">{r.standard}</span> },
                     { header: 'Hasil', cell: (r) => <span className="font-semibold">{r.result}</span> },
                     { header: 'Status', cell: () => <Badge tone="final">Sesuai</Badge> },
                 ]}
@@ -125,7 +137,7 @@ function DocLines({ lines }: { lines: Lines }) {
     if (lines.showDirection) {
         columns.push({
             header: 'Arah',
-            cell: (r) => <span className={cn('font-semibold', r.direction === 'in' ? 'text-pos' : 'text-neg')}>{r.direction === 'in' ? 'Masuk' : 'Keluar'}</span>,
+            cell: (r) => <span className={cn('font-semibold', r.direction === 'in' ? 'text-hutan-500' : 'text-rosela')}>{r.direction === 'in' ? 'Masuk' : 'Keluar'}</span>,
         });
     }
     if (lines.showBatch) {
@@ -135,7 +147,7 @@ function DocLines({ lines }: { lines: Lines }) {
             cell: (r) => (
                 <>
                     <span className="code block">{r.batch ?? NONE}</span>
-                    {r.expiry && <span className="block text-xs text-ink-soft">Kedaluwarsa {date(r.expiry)}</span>}
+                    {r.expiry && <span className="block text-xs text-redup">Kedaluwarsa {date(r.expiry)}</span>}
                 </>
             ),
         });

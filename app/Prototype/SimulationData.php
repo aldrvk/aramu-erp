@@ -12,17 +12,6 @@ class SimulationData
     /** Tanggal "hari ini" di dunia simulasi, supaya sisa umur bets tidak berubah setiap hari. */
     public const TODAY = '2026-11-23';
 
-    public const ROLES = [
-        'manajer' => ['short' => 'Manajer', 'initials' => 'MJ', 'description' => 'Menyetujui dan membatalkan dokumen, melihat semua modul, dashboard, dan laporan.', 'intro' => 'Anda menyetujui dokumen penting dan membatalkan dokumen final bila perlu. Semua modul terbuka untuk dilihat.'],
-        'pengadaan' => ['short' => 'Pengadaan', 'initials' => 'PG', 'description' => 'Membuat Purchase Order bahan baku dan kemasan ke pemasok.', 'intro' => 'Anda menyiapkan Purchase Order. PO baru berlaku setelah disetujui Manajer.'],
-        'gudang' => ['short' => 'Gudang', 'initials' => 'GD', 'description' => 'Mencatat penerimaan barang, surat jalan, stok per bets, dan opname.', 'intro' => 'Anda mencatat barang masuk dan keluar per bets. Surat Jalan memilih bets dengan FEFO.'],
-        'produksi' => ['short' => 'Produksi', 'initials' => 'PR', 'description' => 'Mengelola BoM, perintah produksi, dan hasil produksi per bets.', 'intro' => 'Anda membuat perintah dan hasil produksi. Bets baru berstatus karantina sampai lulus QC.'],
-        'qc' => ['short' => 'QC', 'initials' => 'QC', 'description' => 'Memeriksa bets hasil produksi dan melepasnya dari karantina.', 'intro' => 'Anda memeriksa bets hasil produksi. Bets yang lulus baru boleh dikirim ke pelanggan.'],
-        'penjualan' => ['short' => 'Penjualan', 'initials' => 'PJ', 'description' => 'Membuat Sales Order untuk distributor, toko, dan pelanggan.', 'intro' => 'Anda membuat Sales Order. Pengiriman diurus Gudang, faktur diurus Keuangan.'],
-        'keuangan' => ['short' => 'Keuangan', 'initials' => 'KU', 'description' => 'Tagihan pemasok, pembayaran, faktur, penerimaan kas, dan laporan.', 'intro' => 'Anda mengurus tagihan, pembayaran, faktur, dan laporan. Jurnal terbentuk otomatis dari dokumen.'],
-        'admin' => ['short' => 'Admin', 'initials' => 'AD', 'description' => 'Mengelola pengguna, peran, dan data master. Tidak membuat transaksi.', 'intro' => 'Anda mengelola pengguna, peran, dan data master. Admin tidak membuat transaksi.'],
-    ];
-
     public const ACCOUNTS = [
         '1101' => 'Kas',
         '1102' => 'Bank',
@@ -145,5 +134,10 @@ class SimulationData
             ['type' => 'customer_payment', 'no' => 'RCV-2026-00019', 'date' => '2026-11-23', 'party' => 'Toko Herbal Sehat Medan', 'status' => 'draft', 'source' => 'INV-2026-00024', 'amount' => 4440000],
             ['type' => 'stock_adjustment', 'no' => 'ADJ-2026-00003', 'date' => '2026-11-22', 'party' => 'Gudang Barang Jadi', 'status' => 'draft', 'note' => 'Hasil stock opname 22 November: 2 botol pecah.', 'lines' => [self::line('FG-BRW-SL', 2, null, 'SLB-260912-A', '2028-09-12', -1)]],
         ];
+    }
+
+    public static function productCount(): int
+    {
+        return array_sum(array_map(fn (array $line) => count($line['variants']), self::PRODUCT_LINES));
     }
 }

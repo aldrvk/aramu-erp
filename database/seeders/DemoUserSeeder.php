@@ -12,12 +12,19 @@ use Illuminate\Support\Facades\Hash;
  */
 class DemoUserSeeder extends Seeder
 {
+    public const PASSWORD = 'password';
+
+    public static function email(string $role): string
+    {
+        return "demo.{$role}@aramu.test";
+    }
+
     public function run(): void
     {
         foreach (config('aramu_permissions.roles') as $role => $label) {
             $user = User::updateOrCreate(
-                ['email' => "demo.{$role}@aramu.test"],
-                ['name' => "demo.{$role}", 'password' => Hash::make('password'), 'email_verified_at' => now()],
+                ['email' => self::email($role)],
+                ['name' => "demo.{$role}", 'password' => Hash::make(self::PASSWORD), 'email_verified_at' => now()],
             );
             $user->syncRoles([$role]);
         }

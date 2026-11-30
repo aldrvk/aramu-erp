@@ -23,20 +23,20 @@ type Props<T> = {
 };
 
 export function DataTable<T>({ columns, rows, rowKey, rowHref, empty, footer, minWidth = 0, dense = false }: Props<T>) {
-    const cellPad = dense ? 'px-3 py-2' : 'px-4 py-2.5';
+    const cellPad = dense ? 'px-3 py-2' : 'px-[18px] py-[11px]';
 
     return (
-        <div className="overflow-x-auto rounded-[10px] border border-line bg-surface">
-            <table className="w-full border-collapse text-left" style={{ minWidth }}>
+        <div className="overflow-x-auto rounded-[10px] border border-garis bg-muka">
+            <table className="w-full border-collapse text-left text-[13.5px]" style={{ minWidth }}>
                 <thead>
-                    <tr className="border-b border-line bg-subtle">
+                    <tr className="border-b border-garis bg-muka-2">
                         {columns.map((col, i) => (
                             <th
                                 key={i}
                                 scope="col"
                                 className={cn(
                                     cellPad,
-                                    'text-xs font-semibold whitespace-nowrap text-[#47524b]',
+                                    'text-[11.5px] font-semibold tracking-[0.05em] whitespace-nowrap text-redup uppercase',
                                     col.align === 'right' && 'text-right',
                                     col.className,
                                 )}
@@ -53,7 +53,7 @@ export function DataTable<T>({ columns, rows, rowKey, rowHref, empty, footer, mi
                             <tr
                                 key={rowKey(row)}
                                 onClick={href ? () => router.visit(href) : undefined}
-                                className={cn('border-b border-line-soft last:border-b-0', href && 'cursor-pointer hover:bg-[#f3f8f4]')}
+                                className={cn('border-b border-garis/70 last:border-b-0', href && 'cursor-pointer transition-colors duration-150 hover:bg-pucuk-25')}
                             >
                                 {columns.map((col, i) => (
                                     <td
@@ -68,13 +68,13 @@ export function DataTable<T>({ columns, rows, rowKey, rowHref, empty, footer, mi
                     })}
                     {rows.length === 0 && (
                         <tr>
-                            <td colSpan={columns.length} className="px-4 py-5 text-ink-soft">
+                            <td colSpan={columns.length} className="px-[18px] py-5 text-redup">
                                 {empty ?? 'Belum ada data.'}
                             </td>
                         </tr>
                     )}
                 </tbody>
-                {footer && <tfoot className="bg-subtle font-semibold">{footer}</tfoot>}
+                {footer && <tfoot className="border-t border-garis bg-muka-2 font-bold">{footer}</tfoot>}
             </table>
         </div>
     );

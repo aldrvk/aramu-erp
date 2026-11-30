@@ -1,16 +1,21 @@
-export function Logo({ size = 30 }: { size?: number }) {
+import { cn } from '@/lib/utils';
+
+/** Wordmark ARAMU dalam Fraunces, satu dari dua tempat font display dipakai (lihat design-system bagian 3). */
+export function Wordmark({ className, tagClassName }: { className?: string; tagClassName?: string }) {
     return (
-        <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true">
-            <rect width="40" height="40" rx="10" fill="#2f6b4f" />
-            <path d="M12 27c0-8 6-14 16-15-1 10-7 16-15 16" fill="none" stroke="#fff" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" />
-            <path d="M13 27l8-8" stroke="#fff" strokeWidth="2.3" strokeLinecap="round" />
-        </svg>
+        <span className="inline-flex items-center gap-2">
+            <span className={cn('font-display font-bold tracking-[0.04em] text-pucuk', className)}>ARAMU</span>
+            <span className={cn('text-[10px] font-bold tracking-[0.12em] text-hutan-redup', tagClassName)}>ERP</span>
+        </span>
     );
 }
 
-export function Avatar({ initials }: { initials: string }) {
+export function Avatar({ initials, className }: { initials: string; className?: string }) {
     return (
-        <span className="inline-flex size-9 flex-none items-center justify-center rounded-full bg-accent-soft text-[13px] font-semibold text-final-fg" aria-hidden="true">
+        <span
+            className={cn('inline-flex size-[34px] flex-none items-center justify-center rounded-full bg-pucuk text-xs font-bold tracking-[0.02em] text-hutan', className)}
+            aria-hidden="true"
+        >
             {initials}
         </span>
     );

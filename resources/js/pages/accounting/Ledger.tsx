@@ -16,11 +16,8 @@ export default function Ledger({ trialBalance, totals, profitLoss, balanceSheet 
 
     return (
         <AppLayout title="Buku Besar & Laporan">
-            <div className="flex max-w-[1180px] flex-col gap-[18px]">
-                <PageHeader
-                    title="Buku Besar & Laporan"
-                    description="Semua angka dijumlahkan dari gl_entries yang ditulis oleh dokumen final. Setelah Kernel dokumen (M2) aktif, memfinalkan faktur atau tagihan langsung mengubah angka di halaman ini."
-                />
+            <div className="flex flex-col gap-[18px]">
+                <PageHeader eyebrow="Keuangan" title="Buku Besar & Laporan" description="Neraca saldo, laba rugi, dan neraca ringkas dari jurnal dokumen yang sudah final." />
                 <div className="flex flex-wrap items-start gap-5">
                     <section className="min-w-0 flex-[3_1_520px]">
                         <div className="mb-3 flex items-center justify-between gap-3">
@@ -38,10 +35,10 @@ export default function Ledger({ trialBalance, totals, profitLoss, balanceSheet 
                             ]}
                             footer={
                                 <tr>
-                                    <td className="px-4 py-2.5" />
-                                    <td className="px-4 py-2.5">Total</td>
-                                    <td className="px-4 py-2.5 text-right whitespace-nowrap tabular-nums">{rupiah(totals.debit)}</td>
-                                    <td className="px-4 py-2.5 text-right whitespace-nowrap tabular-nums">{rupiah(totals.credit)}</td>
+                                    <td className="px-[18px] py-[11px]" />
+                                    <td className="px-[18px] py-[11px]">Total</td>
+                                    <td className="px-[18px] py-[11px] text-right whitespace-nowrap tabular-nums">{rupiah(totals.debit)}</td>
+                                    <td className="px-[18px] py-[11px] text-right whitespace-nowrap tabular-nums">{rupiah(totals.credit)}</td>
                                 </tr>
                             }
                         />
@@ -51,7 +48,7 @@ export default function Ledger({ trialBalance, totals, profitLoss, balanceSheet 
                         <Card>
                             <CardTitle>Laba rugi (November 2026)</CardTitle>
                             <Statement lines={profitLoss} />
-                            <p className="mt-3 text-xs text-ink-soft">Biaya tenaga kerja dan overhead produksi belum dihitung pada lingkup awal.</p>
+                            <p className="mt-3 text-xs text-redup">Biaya tenaga kerja dan overhead produksi belum dihitung pada lingkup awal.</p>
                         </Card>
                         <Card>
                             <CardTitle>Neraca ringkas</CardTitle>
