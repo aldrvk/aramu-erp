@@ -1,0 +1,90 @@
+/*
+ * Token tampilan ERP ARAMU v2.
+ * Cara pakai: salin isi blok @theme dan :root di bawah ke resources/css/app.css,
+ * menggantikan nilai :root bawaan starter kit. Blok .dark dihapus karena prototipe
+ * hanya memakai mode terang. Nama variabel shadcn tidak diubah supaya komponen
+ * di resources/js/components/ui tetap bekerja.
+ */
+
+@theme {
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --font-display: 'Fraunces', Georgia, serif;
+
+    --color-hutan: #173f26;
+    --color-hutan-600: #1f5133;
+    --color-hutan-500: #2a6b43;
+    --color-pucuk: #d7e7a9;
+    --color-pucuk-50: #eef4dc;
+    --color-pucuk-25: #f6f9ec;
+    --color-kanvas: #f5f6f0;
+    --color-garis: #e2e5da;
+    --color-garis-2: #cbd1c2;
+    --color-tinta: #16211a;
+    --color-tinta-2: #3c473f;
+    --color-redup: #5e6a60;
+    --color-kunyit: #8a5a12;
+    --color-kunyit-bg: #fbf0d9;
+    --color-rosela: #a3243b;
+    --color-rosela-bg: #fbe9ec;
+    --color-bata: #a8461b;
+    --color-bata-bg: #fcebe1;
+    --color-biru: #2f5d8a;
+    --color-biru-bg: #e9f0f7;
+    --color-abu-bg: #eceee8;
+}
+
+:root {
+    --background: #f5f6f0;
+    --foreground: #16211a;
+    --card: #ffffff;
+    --card-foreground: #16211a;
+    --popover: #ffffff;
+    --popover-foreground: #16211a;
+    --primary: #173f26;
+    --primary-foreground: #ffffff;
+    --secondary: #eceee8;
+    --secondary-foreground: #16211a;
+    --muted: #eceee8;
+    --muted-foreground: #5e6a60;
+    --accent: #eef4dc;
+    --accent-foreground: #173f26;
+    --destructive: #a3243b;
+    --destructive-foreground: #ffffff;
+    --border: #e2e5da;
+    --input: #cbd1c2;
+    --ring: #2a6b43;
+    --chart-1: #173f26;
+    --chart-2: #2a6b43;
+    --chart-3: #d99a1e;
+    --chart-4: #b23a5a;
+    --chart-5: #2f5d8a;
+    --radius: 0.625rem;
+
+    --sidebar: #173f26;
+    --sidebar-foreground: #c3d3bc;
+    --sidebar-primary: #d7e7a9;
+    --sidebar-primary-foreground: #173f26;
+    --sidebar-accent: #d7e7a9;
+    --sidebar-accent-foreground: #173f26;
+    --sidebar-border: #2b5238;
+    --sidebar-ring: #d7e7a9;
+}
+
+@layer base {
+    body {
+        font-size: 14px;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+    }
+    .tabular {
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+        animation: none !important;
+    }
+}

@@ -1,0 +1,1519 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>ERP ARAMU v2: prototipe per peran</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+:root{
+--hutan:#173F26;--hutan-700:#123320;--hutan-600:#1F5133;--hutan-500:#2A6B43;
+--pucuk:#D7E7A9;--pucuk-50:#EEF4DC;--pucuk-25:#F6F9EC;
+--kanvas:#F5F6F0;--muka:#FFFFFF;--garis:#E2E5DA;--garis-2:#CBD1C2;
+--tinta:#16211A;--tinta-2:#3C473F;--redup:#5E6A60;
+--side-tx:#C3D3BC;--side-mut:#9DB394;
+--kunyit:#8A5A12;--kunyit-bg:#FBF0D9;--kunyit-ln:#EBCF96;
+--rosela:#A3243B;--rosela-bg:#FBE9EC;--rosela-ln:#EFC1CA;
+--bata:#A8461B;--bata-bg:#FCEBE1;
+--biru:#2F5D8A;--biru-bg:#E9F0F7;
+--abu-bg:#ECEEE8;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--tinta);background:var(--kanvas);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:var(--hutan-500)}a:hover{color:var(--hutan)}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--hutan-500);outline-offset:2px}
+.mut{color:var(--redup)}
+.b{font-weight:600}
+.sm{font-size:12.5px}
+.mono{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;letter-spacing:-0.01em}
+.r{text-align:right;font-variant-numeric:tabular-nums}
+.num{font-variant-numeric:tabular-nums}
+.pos{color:var(--hutan-500);font-weight:600}
+.neg{color:var(--rosela);font-weight:600}
+.ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ic-s{width:15px;height:15px}
+.eyebrow{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--redup)}
+.h1{margin:0;font-size:24px;line-height:1.25;font-weight:700;letter-spacing:-0.015em}
+.h2{margin:0;font-size:15px;font-weight:600;letter-spacing:-0.005em}
+.card{background:var(--muka);border:1px solid var(--garis);border-radius:10px}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--garis)}
+.card-b{padding:16px 18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:38px;padding:0 14px;border-radius:8px;border:1px solid var(--garis-2);background:var(--muka);color:var(--tinta);font-weight:600;font-size:13.5px;cursor:pointer;white-space:nowrap;transition:background-color .12s,border-color .12s}
+.btn:hover{background:var(--kanvas);border-color:#B7BFAD}
+.btn-p{background:var(--hutan);border-color:var(--hutan);color:#fff}
+.btn-p:hover{background:var(--hutan-600);border-color:var(--hutan-600);color:#fff}
+.btn-d{color:var(--rosela);border-color:var(--rosela-ln)}
+.btn-d:hover{background:var(--rosela-bg);border-color:var(--rosela)}
+.btn:disabled{background:var(--kanvas);color:#6B776C;border-color:var(--garis);cursor:not-allowed}
+.btn-lg{min-height:44px;font-size:14.5px;width:100%}
+.link{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:0;color:var(--hutan-500);cursor:pointer;font-weight:600}
+.link:hover{color:var(--hutan);text-decoration:underline;text-underline-offset:3px}
+.iconbtn{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:8px;border:1px solid var(--garis);background:var(--muka);color:var(--tinta-2);cursor:pointer}
+.iconbtn:hover{background:var(--kanvas)}
+
+/* login */
+.lg{display:flex;flex-wrap:wrap;min-height:100vh;background:var(--muka)}
+.lg-brand{position:relative;overflow:hidden;flex:1 1 440px;background:var(--hutan);color:#fff;padding:40px 48px;display:flex;flex-direction:column;justify-content:space-between;gap:48px}
+.lg-form{flex:1 1 480px;display:flex;justify-content:center;padding:56px 32px}
+.word{font-family:Fraunces,Georgia,serif;font-weight:700;letter-spacing:.04em}
+.fld{display:flex;flex-direction:column;gap:6px}
+.fld label{font-size:13px;font-weight:600;color:var(--tinta-2)}
+.inp{height:42px;padding:0 12px;border:1px solid var(--garis-2);border-radius:8px;background:var(--muka);font-size:14px}
+.inp:hover{border-color:#AEB6A4}
+.inp:focus{outline:none;border-color:var(--hutan-500);box-shadow:0 0 0 3px rgba(42,107,67,.16)}
+.demo{display:flex;align-items:center;gap:12px;width:100%;padding:9px 12px;border:1px solid transparent;border-radius:8px;background:transparent;text-align:left;cursor:pointer}
+.demo:hover{background:var(--kanvas)}
+.demo-on{border-color:var(--hutan-500);background:var(--pucuk-25)}
+.demo-on:hover{background:var(--pucuk-25)}
+.av{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:999px;background:var(--pucuk);color:var(--hutan);font-weight:700;font-size:12px;flex:none;letter-spacing:.02em}
+.av-sm{width:30px;height:30px;font-size:11.5px}
+
+/* shell */
+.shell{display:flex;flex-wrap:wrap;min-height:100vh}
+.side{flex:1 1 256px;max-width:100%;background:var(--hutan);color:var(--side-tx);padding:18px 12px 24px;display:flex;flex-direction:column;gap:2px}
+.side-brand{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 10px 18px;margin-bottom:6px;border-bottom:1px solid rgba(215,231,169,.14)}
+.grp{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--side-mut);padding:16px 10px 6px}
+.nav{display:flex;align-items:center;gap:10px;width:100%;min-height:36px;padding:7px 10px;border:0;border-radius:7px;background:transparent;color:var(--side-tx);text-align:left;cursor:pointer;font-size:13.5px;font-weight:500}
+.nav:hover{background:rgba(215,231,169,.08);color:#fff}
+.nav-on{background:var(--pucuk);color:var(--hutan);font-weight:600}
+.nav-on:hover{background:var(--pucuk);color:var(--hutan)}
+.nav-l{flex:1 1 auto;min-width:0}
+.nav:disabled{cursor:default;color:var(--side-mut)}
+.nav:disabled:hover{background:transparent;color:var(--side-mut)}
+.cnt{min-width:22px;padding:0 7px;height:20px;border-radius:999px;background:rgba(215,231,169,.16);color:var(--pucuk);font-size:11.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.nav-on .cnt{background:var(--hutan);color:var(--pucuk)}
+.soon{font-size:10.5px;font-weight:600;padding:1px 7px;border-radius:999px;border:1px solid rgba(215,231,169,.25);color:var(--side-mut)}
+.mainw{flex:999 1 620px;min-width:0;display:flex;flex-direction:column}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:10px 24px;background:var(--muka);border-bottom:1px solid var(--garis);min-height:60px}
+.crumb{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--redup);min-width:0}
+.crumb b{color:var(--tinta);font-weight:600}
+.srch{position:relative;flex:0 1 340px;min-width:200px}
+.srch .inp{width:100%;height:38px;padding-left:36px;background:var(--kanvas);border-color:var(--garis)}
+.srch .inp:focus{background:var(--muka)}
+.srch-ic{position:absolute;left:11px;top:11px;color:var(--redup)}
+.drop{position:absolute;z-index:20;top:44px;left:0;right:0;background:var(--muka);border:1px solid var(--garis);border-radius:10px;box-shadow:0 12px 32px rgba(23,63,38,.14);padding:6px;display:flex;flex-direction:column}
+.drop-i{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border:0;border-radius:7px;background:transparent;text-align:left;cursor:pointer}
+.drop-i:hover{background:var(--kanvas)}
+.env{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;background:var(--kunyit-bg);color:var(--kunyit);font-size:12px;font-weight:600;white-space:nowrap}
+.me{display:flex;align-items:center;gap:10px;padding-left:14px;border-left:1px solid var(--garis)}
+.content{padding:28px 28px 48px;display:flex;flex-direction:column;gap:22px;width:100%;max-width:1320px}
+
+/* status chips */
+.bd{justify-self:start;display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.bd::before{content:"";width:6px;height:6px;border-radius:999px;background:currentColor;flex:none}
+.bd-dr{background:var(--abu-bg);color:var(--tinta-2)}
+.bd-fi{background:var(--pucuk-50);color:var(--hutan)}
+.bd-ca{background:var(--rosela-bg);color:var(--rosela)}
+.bd-q{background:var(--kunyit-bg);color:var(--kunyit)}
+.bd-w{background:var(--bata-bg);color:var(--bata)}
+.bd-nx{background:transparent;color:var(--redup);border:1px dashed var(--garis-2)}
+.bd-nx::before{display:none}
+
+/* tables */
+.tbl{background:var(--muka)}
+.th{display:grid;gap:14px;padding:10px 18px;background:#FAFBF7;border-bottom:1px solid var(--garis);font-size:11.5px;font-weight:600;color:var(--redup);text-transform:uppercase;letter-spacing:.05em}
+.tr{display:grid;gap:14px;padding:11px 18px;width:100%;text-align:left;border:0;border-bottom:1px solid #EEF0EA;background:transparent;color:inherit;align-items:center;font-size:13.5px}
+.tr:last-child{border-bottom:0}
+.trb{cursor:pointer}
+.trb:hover{background:var(--pucuk-25)}
+.tfoot{background:#FAFBF7;font-weight:700;border-top:1px solid var(--garis)}
+.scroll{overflow-x:auto}
+
+/* tabs and segmented */
+.tabs{display:flex;flex-wrap:wrap;gap:4px 22px;border-bottom:1px solid var(--garis)}
+.tab{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 2px;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;background:none;color:var(--redup);font-weight:600;cursor:pointer}
+.tab:hover{color:var(--tinta)}
+.tab-on{color:var(--hutan);border-bottom-color:var(--hutan)}
+.tab-n{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--abu-bg);color:var(--tinta-2);font-size:11.5px;display:inline-flex;align-items:center;justify-content:center}
+.tab-on .tab-n{background:var(--pucuk);color:var(--hutan)}
+.seg{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border-radius:9px;background:var(--abu-bg)}
+.sg{min-height:32px;padding:0 12px;border:0;border-radius:7px;background:transparent;color:var(--tinta-2);font-weight:600;font-size:13px;cursor:pointer}
+.sg:hover{color:var(--tinta)}
+.sg-on{background:var(--muka);color:var(--hutan);box-shadow:0 1px 2px rgba(22,33,26,.12)}
+
+/* kpi strip */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))}
+.kpi{padding:16px 20px;border-right:1px solid var(--garis)}
+.kpi:last-child{border-right:0}
+.kpi-v{font-size:26px;font-weight:700;letter-spacing:-0.02em;margin-top:4px;font-variant-numeric:tabular-nums;line-height:1.2}
+
+/* flow map */
+.lane{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;padding:14px 18px;border-bottom:1px solid #EEF0EA}
+.lane:last-child{border-bottom:0}
+.lane-h{flex:0 0 190px}
+.lane-steps{flex:1 1 520px;display:flex;flex-wrap:wrap;align-items:stretch;gap:6px}
+.stp{flex:1 1 130px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:68px;padding:10px 12px;border:1px solid var(--garis);border-radius:8px;background:var(--muka);text-align:left;cursor:pointer}
+.stp:hover{border-color:var(--hutan-500);background:var(--pucuk-25)}
+.stp-mine{border-color:var(--kunyit-ln);background:#FFFBF2}
+.stp-mine:hover{border-color:var(--kunyit);background:var(--kunyit-bg)}
+.stp:disabled{cursor:not-allowed;background:var(--kanvas);color:#6B776C}
+.stp:disabled:hover{border-color:var(--garis);background:var(--kanvas)}
+.stp-l{font-weight:600;font-size:13px;display:flex;align-items:center;gap:6px}
+.stp-n{font-size:12px;color:var(--redup);font-variant-numeric:tabular-nums}
+.stp-m{font-size:11.5px;font-weight:700;color:var(--kunyit)}
+.arrow{align-self:center;color:#AEB6A4;flex:none}
+
+/* inbox */
+.task{display:grid;grid-template-columns:28px minmax(120px,auto) 1fr 18px;gap:12px;align-items:center;width:100%;text-align:left;padding:12px 18px;border:0;border-bottom:1px solid #EEF0EA;background:transparent;cursor:pointer}
+.task:last-child{border-bottom:0}
+.task:hover{background:var(--pucuk-25)}
+.tico{width:28px;height:28px;border-radius:7px;background:var(--pucuk-50);color:var(--hutan);display:inline-flex;align-items:center;justify-content:center}
+
+/* doc */
+.lc-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.lc{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--redup)}
+.lc-dot{width:20px;height:20px;border-radius:999px;border:1.5px solid var(--garis-2);display:inline-flex;align-items:center;justify-content:center;background:var(--muka)}
+.lc-done .lc-dot{background:var(--hutan);border-color:var(--hutan);color:#fff}
+.lc-cur{color:var(--hutan)}
+.lc-cur .lc-dot{border-color:var(--hutan);box-shadow:0 0 0 3px var(--pucuk-50)}
+.lc-cur .lc-dot::after{content:"";width:8px;height:8px;border-radius:999px;background:var(--hutan)}
+.lc-x{color:var(--rosela)}
+.lc-x .lc-dot{border-color:var(--rosela);background:var(--rosela);color:#fff}
+.lc-bar{width:28px;height:1.5px;background:var(--garis-2)}
+.actbar{display:flex;flex-wrap:wrap;gap:12px 10px;align-items:flex-start}
+.act{display:inline-flex;flex-direction:column;gap:5px}
+.why{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--redup)}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px 24px}
+.kv-l{font-size:12px;color:var(--redup);font-weight:500}
+.note{display:flex;gap:10px;align-items:flex-start;padding:11px 14px;border-radius:8px;background:var(--kanvas);border:1px solid var(--garis);color:var(--tinta-2);font-size:13px}
+.tot{display:flex;justify-content:space-between;gap:16px;padding:4px 0}
+.tot-b{font-weight:700;font-size:15px;padding-top:10px;margin-top:4px;border-top:1px solid var(--garis)}
+.step{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:8px 10px 8px 26px;border:0;border-radius:7px;background:transparent;cursor:pointer}
+.step::before{content:"";position:absolute;left:9px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:999px;background:var(--garis-2)}
+.step:hover{background:var(--kanvas)}
+.step:disabled{cursor:default}
+.step:disabled:hover{background:transparent}
+.step-on{background:var(--pucuk-25);box-shadow:inset 0 0 0 1px var(--pucuk)}
+.step-on::before{background:var(--hutan);box-shadow:0 0 0 3px var(--pucuk)}
+.step-on:disabled:hover{background:var(--pucuk-25)}
+.aud{display:flex;gap:10px;align-items:flex-start;font-size:13px}
+.aud-d{width:8px;height:8px;border-radius:999px;background:var(--hutan-500);margin-top:6px;flex:none}
+
+/* toast */
+.toast{position:fixed;z-index:50;right:24px;bottom:24px;max-width:440px;width:calc(100% - 48px);display:flex;gap:12px;align-items:flex-start;padding:14px 14px 14px 16px;border-radius:10px;background:var(--muka);border:1px solid var(--garis);box-shadow:0 16px 40px rgba(23,63,38,.18);font-size:13.5px}
+.t-ic{width:26px;height:26px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.toast-ok .t-ic{background:var(--pucuk-50);color:var(--hutan)}
+.toast-err .t-ic{background:var(--rosela-bg);color:var(--rosela)}
+.toast-info .t-ic{background:var(--biru-bg);color:var(--biru)}
+.perm{display:inline-flex;gap:3px}
+.pc{width:20px;height:20px;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;font-family:'JetBrains Mono',ui-monospace,monospace}
+.pc-on{background:var(--pucuk);color:var(--hutan)}
+.pc-off{background:transparent;color:#B5BCAB;border:1px solid #E6E9E0}
+.sw{width:12px;height:12px;border-radius:4px;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.err{display:flex;gap:10px;align-items:flex-start;padding:11px 12px;border-radius:8px;background:var(--rosela-bg);color:var(--rosela);font-size:13px;font-weight:500}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</helmet>
+<div style="min-height:100vh">
+
+<sc-if value="{{ isLogin }}" hint-placeholder-val="{{ false }}">
+<div class="lg">
+  <section class="lg-brand" aria-label="Tentang ERP ARAMU">
+    <svg aria-hidden="true" viewBox="0 0 400 400" style="position:absolute;right:-70px;bottom:-60px;width:420px;height:420px;opacity:.13;fill:none;stroke:#D7E7A9;stroke-width:1.4;stroke-linecap:round">
+      <path d="M60 380C120 260 200 180 340 60"></path>
+      <path d="M140 270c-40-10-70-40-80-90 50 0 85 30 80 90z"></path>
+      <path d="M140 270c-40-10-70-40-80-90M100 225l40 45"></path>
+      <path d="M190 210c10-45 45-75 100-80-5 50-45 85-100 80z"></path>
+      <path d="M190 210l55-50"></path>
+      <path d="M230 160c-35-20-50-55-45-100 40 15 60 55 45 100z"></path>
+      <path d="M230 160l-25-70"></path>
+      <path d="M95 320c-35 5-65-10-85-45 40-10 75 5 85 45z"></path>
+      <path d="M280 110c15-35 45-55 90-55-10 40-45 60-90 55z"></path>
+    </svg>
+    <div style="display:flex;align-items:center;gap:10px;position:relative">
+      <span class="word" style="font-size:26px;color:var(--pucuk)">ARAMU</span>
+      <span style="font-size:11px;font-weight:700;letter-spacing:.12em;padding:3px 8px;border:1px solid rgba(215,231,169,.4);border-radius:999px;color:var(--pucuk)">ERP</span>
+    </div>
+    <div style="position:relative;max-width:520px;display:flex;flex-direction:column;gap:18px">
+      <div style="font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--side-mut)">PT Kebaikan Alam Indonesia</div>
+      <h1 class="word" style="margin:0;font-size:42px;line-height:1.12;letter-spacing:-0.01em;color:#fff;text-wrap:balance">Dari bahan baku sampai faktur, dalam satu catatan.</h1>
+      <p style="margin:0;font-size:15px;line-height:1.65;color:var(--side-tx);max-width:460px">Setiap dokumen yang difinalkan langsung menulis ke stok dan buku besar. Setiap bets bisa ditelusuri dari penerimaan bahan sampai ke pelanggan.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:28px;margin-top:10px">
+        <div><div class="num" style="font-size:26px;font-weight:700;color:var(--pucuk)">35</div><div style="font-size:12.5px;color:var(--side-tx)">varian produk, 5 lini</div></div>
+        <div><div class="num" style="font-size:26px;font-weight:700;color:var(--pucuk)">13</div><div style="font-size:12.5px;color:var(--side-tx)">jenis dokumen</div></div>
+        <div><div class="num" style="font-size:26px;font-weight:700;color:var(--pucuk)">8</div><div style="font-size:12.5px;color:var(--side-tx)">peran dengan hak akses</div></div>
+      </div>
+    </div>
+    <p style="position:relative;margin:0;font-size:12px;line-height:1.6;color:var(--side-mut);max-width:460px">Prototipe tugas besar Enterprise Software Development, Teknologi Informasi USU. Berjalan di localhost dengan data simulasi.</p>
+  </section>
+
+  <section class="lg-form">
+    <div style="width:100%;max-width:400px;display:flex;flex-direction:column;gap:24px">
+      <div>
+        <h2 style="margin:0;font-size:24px;font-weight:700;letter-spacing:-0.015em">Masuk</h2>
+        <p class="mut" style="margin:6px 0 0">Gunakan akun yang diberikan Admin Sistem.</p>
+      </div>
+      <form onSubmit="{{ login.submit }}" style="display:flex;flex-direction:column;gap:16px">
+        <sc-if value="{{ login.hasErr }}" hint-placeholder-val="{{ false }}">
+          <div class="err" role="alert"><svg class="ic ic-s" viewBox="0 0 24 24" aria-hidden="true" style="margin-top:2px"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 8v5M12 16h.01"></path></svg><span>{{ login.err }}</span></div>
+        </sc-if>
+        <div class="fld">
+          <label for="lg-email">Email</label>
+          <input id="lg-email" class="inp" type="email" autocomplete="username" placeholder="nama@aramu.test" value="{{ login.email }}" onChange="{{ login.onEmail }}">
+        </div>
+        <div class="fld">
+          <label for="lg-pw">Kata sandi</label>
+          <input id="lg-pw" class="inp" type="password" autocomplete="current-password" value="{{ login.pw }}" onChange="{{ login.onPw }}">
+        </div>
+        <button class="btn btn-p btn-lg" type="submit">{{ login.cta }}</button>
+      </form>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px">
+          <span class="eyebrow">Akun demo</span>
+          <span class="mut sm">Sandi semua akun: <span class="mono">password</span></span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:2px;border:1px solid var(--garis);border-radius:10px;padding:6px">
+          <sc-for list="{{ login.demos }}" as="dm" hint-placeholder-count="8">
+            <button class="{{ dm.cls }}" type="button" onClick="{{ dm.pick }}">
+              <span class="av av-sm">{{ dm.ini }}</span>
+              <span style="display:block;min-width:0;flex:1 1 auto">
+                <span style="display:block;font-weight:600;font-size:13.5px">{{ dm.label }}</span>
+                <span class="mono mut" style="display:block;font-size:12px">{{ dm.email }}</span>
+              </span>
+              <span class="mut sm">{{ dm.menus }}</span>
+            </button>
+          </sc-for>
+        </div>
+        <p class="mut" style="margin:4px 0 0;font-size:12px;line-height:1.6">Nama jabatan masih rancangan awal dan akan disesuaikan setelah divalidasi bersama mitra.</p>
+      </div>
+    </div>
+  </section>
+</div>
+</sc-if>
+
+<sc-if value="{{ isApp }}" hint-placeholder-val="{{ true }}">
+<div class="shell">
+  <nav class="side" aria-label="Menu utama">
+    <div class="side-brand">
+      <span style="display:flex;align-items:center;gap:8px"><span class="word" style="font-size:19px;color:var(--pucuk)">ARAMU</span><span style="font-size:10px;font-weight:700;letter-spacing:.12em;color:var(--side-mut)">ERP</span></span>
+      <span style="font-size:11px;color:var(--side-mut)">v0.2</span>
+    </div>
+    <button class="{{ homeNav.cls }}" onClick="{{ homeNav.go }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ homeNav.ic }}"></path></svg><span class="nav-l">Beranda</span></button>
+    <sc-for list="{{ menu }}" as="g" hint-placeholder-count="5">
+      <div class="grp">{{ g.title }}</div>
+      <sc-for list="{{ g.items }}" as="it" hint-placeholder-count="3">
+        <button class="{{ it.cls }}" onClick="{{ it.go }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ it.ic }}"></path></svg><span class="nav-l">{{ it.label }}</span><sc-if value="{{ it.hasCnt }}" hint-placeholder-val="{{ false }}"><span class="cnt" title="Draf yang menunggu Anda">{{ it.cnt }}</span></sc-if></button>
+      </sc-for>
+    </sc-for>
+    <div class="grp">Tahap lanjut</div>
+    <button class="nav" disabled="{{ true }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v15H4zM4 10h16M8 3v4M16 3v4"></path></svg><span class="nav-l">MRP</span><span class="soon">Sprint 3</span></button>
+    <button class="nav" disabled="{{ true }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM6 17V10a4 4 0 0 1 4-4h6"></path></svg><span class="nav-l">Penelusuran bets</span><span class="soon">Sprint 3</span></button>
+    <button class="nav" disabled="{{ true }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM3 20a6 6 0 0 1 12 0M16 4a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"></path></svg><span class="nav-l">SDM</span><span class="soon">Sprint 3</span></button>
+  </nav>
+
+  <div class="mainw">
+    <header class="top">
+      <div class="crumb" style="flex:1 1 200px">
+        <sc-for list="{{ crumbs }}" as="cb" hint-placeholder-count="2">
+          <sc-if value="{{ cb.sep }}" hint-placeholder-val="{{ false }}"><svg class="ic ic-s" viewBox="0 0 24 24" aria-hidden="true" style="color:#AEB6A4"><path d="M9 6l6 6-6 6"></path></svg></sc-if>
+          <sc-if value="{{ cb.last }}" hint-placeholder-val="{{ true }}"><b>{{ cb.t }}</b></sc-if>
+          <sc-if value="{{ cb.mid }}" hint-placeholder-val="{{ false }}"><span>{{ cb.t }}</span></sc-if>
+        </sc-for>
+      </div>
+      <div class="srch">
+        <label for="g-search" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Cari dokumen</label>
+        <svg class="ic ic-s srch-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 18a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15zM21 21l-5.2-5.2"></path></svg>
+        <input id="g-search" class="inp" type="search" placeholder="Cari nomor dokumen atau pihak" value="{{ gs.q }}" onChange="{{ gs.onQ }}" onKeyDown="{{ gs.onKey }}" autocomplete="off">
+        <sc-if value="{{ gs.open }}" hint-placeholder-val="{{ false }}">
+          <div class="drop" role="listbox" aria-label="Hasil pencarian">
+            <sc-for list="{{ gs.res }}" as="sr" hint-placeholder-count="3">
+              <button class="drop-i" onClick="{{ sr.open }}"><span style="display:block;min-width:0"><span class="mono b" style="display:block">{{ sr.no }}</span><span class="mut sm" style="display:block">{{ sr.label }} · {{ sr.party }}</span></span><span class="{{ sr.badge }}">{{ sr.sl }}</span></button>
+            </sc-for>
+            <sc-if value="{{ gs.none }}" hint-placeholder-val="{{ false }}"><div class="mut sm" style="padding:10px">Tidak ada dokumen yang cocok dan boleh Anda lihat.</div></sc-if>
+          </div>
+        </sc-if>
+      </div>
+      <span class="env">Data simulasi</span>
+      <div class="me">
+        <span class="av">{{ me.ini }}</span>
+        <span style="display:block;line-height:1.3">
+          <span style="display:block;font-weight:600;font-size:13.5px">{{ me.label }}</span>
+          <span class="mono mut" style="display:block;font-size:11.5px">{{ me.email }}</span>
+        </span>
+        <button class="iconbtn" onClick="{{ me.logout }}" aria-label="Keluar dan ganti akun" title="Keluar dan ganti akun"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"></path></svg></button>
+      </div>
+    </header>
+
+    <main class="content">
+
+    <sc-if value="{{ pg.home }}" hint-placeholder-val="{{ true }}">
+      <div style="display:flex;flex-direction:column;gap:22px">
+        <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px">
+          <div>
+            <div class="eyebrow">Senin, 23 November 2026</div>
+            <h1 class="h1" style="margin-top:6px">Ruang kerja {{ me.short }}</h1>
+            <p class="mut" style="margin:6px 0 0;max-width:680px">{{ home.intro }}</p>
+          </div>
+        </div>
+
+        <sc-if value="{{ home.hasTiles }}" hint-placeholder-val="{{ true }}">
+          <div class="card kpis">
+            <sc-for list="{{ home.tiles }}" as="tl" hint-placeholder-count="4">
+              <div class="kpi">
+                <div class="mut sm" style="font-weight:500">{{ tl.t }}</div>
+                <div class="kpi-v">{{ tl.v }}</div>
+                <div class="mut" style="font-size:12px;margin-top:2px">{{ tl.s }}</div>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ home.hasFlows }}" hint-placeholder-val="{{ true }}">
+          <section class="card" aria-labelledby="flow-h">
+            <div class="card-h">
+              <div>
+                <h2 class="h2" id="flow-h">Alur bisnis</h2>
+                <div class="mut sm">Setiap langkah membuat dokumen turunan dari langkah sebelumnya. Klik langkah untuk membuka daftarnya.</div>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:14px;font-size:12px" class="mut">
+                <span style="display:inline-flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:3px;border:1px solid var(--kunyit-ln);background:#FFFBF2"></span>Ada tugas untuk Anda</span>
+                <span style="display:inline-flex;align-items:center;gap:6px"><svg class="ic ic-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v10H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"></path></svg>Di luar akses peran</span>
+              </div>
+            </div>
+            <sc-for list="{{ home.flows }}" as="fl" hint-placeholder-count="3">
+              <div class="lane">
+                <div class="lane-h">
+                  <div class="b">{{ fl.t }}</div>
+                  <div class="mut" style="font-size:12px">{{ fl.s }}</div>
+                </div>
+                <div class="lane-steps">
+                  <sc-for list="{{ fl.steps }}" as="sp" hint-placeholder-count="4">
+                    <sc-if value="{{ sp.notFirst }}" hint-placeholder-val="{{ true }}"><svg class="ic ic-s arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M14 7l5 5-5 5"></path></svg></sc-if>
+                    <button class="{{ sp.cls }}" disabled="{{ sp.locked }}" onClick="{{ sp.go }}" title="{{ sp.title }}">
+                      <span class="stp-l"><sc-if value="{{ sp.locked }}" hint-placeholder-val="{{ false }}"><svg class="ic ic-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v10H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"></path></svg></sc-if>{{ sp.label }}</span>
+                      <span class="stp-n">{{ sp.counts }}</span>
+                      <sc-if value="{{ sp.hasMine }}" hint-placeholder-val="{{ false }}"><span class="stp-m">{{ sp.mine }}</span></sc-if>
+                    </button>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-for>
+          </section>
+        </sc-if>
+
+        <div style="display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start">
+          <section class="card" style="flex:3 1 480px;min-width:0" aria-labelledby="task-h">
+            <div class="card-h">
+              <h2 class="h2" id="task-h">Perlu tindakan Anda</h2>
+              <span class="tab-n">{{ home.taskCount }}</span>
+            </div>
+            <sc-for list="{{ home.tasks }}" as="tk" hint-placeholder-count="3">
+              <button class="task" onClick="{{ tk.open }}">
+                <span class="tico"><svg class="ic ic-s" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ tk.ic }}"></path></svg></span>
+                <span class="mono b">{{ tk.no }}</span>
+                <span style="min-width:0"><span style="display:block">{{ tk.label }} · {{ tk.party }}</span><span class="mut" style="display:block;font-size:12.5px">{{ tk.what }}</span></span>
+                <svg class="ic ic-s mut" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+              </button>
+            </sc-for>
+            <sc-if value="{{ home.noTask }}" hint-placeholder-val="{{ false }}">
+              <div style="padding:28px 18px;display:flex;flex-direction:column;gap:4px;align-items:flex-start">
+                <span class="b">Tidak ada yang menunggu Anda</span>
+                <span class="mut sm">{{ home.noTaskText }}</span>
+              </div>
+            </sc-if>
+            <sc-if value="{{ home.hasWaiting }}" hint-placeholder-val="{{ false }}">
+              <div style="padding:12px 18px 6px;border-top:1px solid var(--garis);background:#FAFBF7" class="eyebrow">Draf Anda, menunggu persetujuan</div>
+              <sc-for list="{{ home.waiting }}" as="wt" hint-placeholder-count="1">
+                <button class="task" onClick="{{ wt.open }}">
+                  <span class="tico" style="background:var(--abu-bg);color:var(--tinta-2)"><svg class="ic ic-s" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ wt.ic }}"></path></svg></span>
+                  <span class="mono b">{{ wt.no }}</span>
+                  <span style="min-width:0"><span style="display:block">{{ wt.label }} · {{ wt.party }}</span><span class="mut" style="display:block;font-size:12.5px">{{ wt.what }}</span></span>
+                  <svg class="ic ic-s mut" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+                </button>
+              </sc-for>
+            </sc-if>
+          </section>
+
+          <div style="flex:2 1 340px;min-width:0;display:flex;flex-direction:column;gap:22px">
+            <sc-if value="{{ home.hasAttn }}" hint-placeholder-val="{{ false }}">
+              <section class="card" aria-labelledby="attn-h">
+                <div class="card-h">
+                  <h2 class="h2" id="attn-h">Bets perlu perhatian</h2>
+                  <button class="link sm" onClick="{{ home.goStock }}">Lihat stok</button>
+                </div>
+                <sc-for list="{{ home.attn }}" as="at" hint-placeholder-count="3">
+                  <div class="tr" style="grid-template-columns:minmax(0,1fr) auto">
+                    <span style="min-width:0"><span style="display:block;font-weight:600">{{ at.item }}</span><span class="mono mut" style="display:block;font-size:12px">{{ at.batch }} · {{ at.qty }}</span></span>
+                    <span class="{{ at.badge }}">{{ at.st }}</span>
+                  </div>
+                </sc-for>
+                <sc-if value="{{ home.noAttn }}" hint-placeholder-val="{{ false }}"><div class="mut sm" style="padding:16px 18px">Semua bets aman: tidak ada karantina atau kedaluwarsa dalam 60 hari.</div></sc-if>
+              </section>
+            </sc-if>
+            <section class="card" aria-labelledby="perm-h">
+              <div class="card-h">
+                <h2 class="h2" id="perm-h">Hak akses Anda</h2>
+                <span class="mut" style="font-size:11.5px"><span class="mono">L</span> lihat · <span class="mono">B</span> buat · <span class="mono">F</span> final · <span class="mono">C</span> batal</span>
+              </div>
+              <sc-for list="{{ home.perm }}" as="pm" hint-placeholder-count="4">
+                <div class="tr" style="grid-template-columns:minmax(0,1fr) auto;padding:8px 18px">
+                  <span>{{ pm.label }}</span>
+                  <span class="perm"><sc-for list="{{ pm.chips }}" as="ch" hint-placeholder-count="4"><span class="{{ ch.cls }}" title="{{ ch.title }}">{{ ch.t }}</span></sc-for></span>
+                </div>
+              </sc-for>
+              <sc-if value="{{ home.noPerm }}" hint-placeholder-val="{{ false }}"><div class="mut sm" style="padding:16px 18px">Peran ini tidak menangani dokumen transaksi.</div></sc-if>
+            </section>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ pg.list }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column;gap:18px">
+        <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px">
+          <div style="max-width:760px">
+            <div class="eyebrow">{{ list.group }}</div>
+            <h1 class="h1" style="margin-top:6px">{{ list.title }}</h1>
+            <p class="mut" style="margin:6px 0 0">{{ list.what }}</p>
+          </div>
+          <sc-if value="{{ list.canNew }}" hint-placeholder-val="{{ false }}">
+            <button class="btn btn-p" onClick="{{ list.newDoc }}"><svg class="ic ic-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Buat {{ list.title }}</button>
+          </sc-if>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;font-size:12.5px" class="mut">
+          <span style="display:inline-flex;align-items:center;gap:6px">Dibuat oleh <b style="color:var(--tinta)">{{ list.byC }}</b></span>
+          <svg class="ic ic-s" viewBox="0 0 24 24" aria-hidden="true" style="color:#AEB6A4"><path d="M5 12h14M14 7l5 5-5 5"></path></svg>
+          <span>Difinalkan oleh <b style="color:var(--tinta)">{{ list.byF }}</b></span>
+          <svg class="ic ic-s" viewBox="0 0 24 24" aria-hidden="true" style="color:#AEB6A4"><path d="M5 12h14M14 7l5 5-5 5"></path></svg>
+          <span>Dibatalkan oleh <b style="color:var(--tinta)">{{ list.byX }}</b></span>
+        </div>
+        <sc-if value="{{ list.hasHint }}" hint-placeholder-val="{{ false }}">
+          <div class="note"><svg class="ic ic-s" viewBox="0 0 24 24" aria-hidden="true" style="margin-top:2px;color:var(--biru)"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01"></path></svg><span>{{ list.hint }}</span></div>
+        </sc-if>
+        <div class="card" style="overflow:hidden">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:0 18px">
+            <div class="tabs" style="border-bottom:0" role="tablist">
+              <sc-for list="{{ list.filters }}" as="f" hint-placeholder-count="4">
+                <button class="{{ f.cls }}" role="tab" onClick="{{ f.go }}">{{ f.t }}<span class="tab-n">{{ f.n }}</span></button>
+              </sc-for>
+            </div>
+            <div class="srch" style="flex:0 1 280px;padding:8px 0">
+              <label for="l-search" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Saring daftar</label>
+              <svg class="ic ic-s srch-ic" viewBox="0 0 24 24" aria-hidden="true" style="top:19px"><path d="M10.5 18a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15zM21 21l-5.2-5.2"></path></svg>
+              <input id="l-search" class="inp" type="search" placeholder="Saring nomor atau pihak" value="{{ list.q }}" onChange="{{ list.onQ }}">
+            </div>
+          </div>
+          <div class="scroll" style="border-top:1px solid var(--garis)">
+            <div class="tbl" style="min-width:820px">
+              <div class="th" style="grid-template-columns:{{ list.t.cols }}">
+                <sc-for list="{{ list.t.head }}" as="h" hint-placeholder-count="6"><span class="{{ h.c }}">{{ h.t }}</span></sc-for>
+              </div>
+              <sc-for list="{{ list.t.rows }}" as="r" hint-placeholder-count="4">
+                <button class="tr trb" style="grid-template-columns:{{ r.cols }}" onClick="{{ r.open }}">
+                  <sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="6"><span class="{{ c.c }}">{{ c.v }}</span></sc-for>
+                </button>
+              </sc-for>
+              <sc-if value="{{ list.empty }}" hint-placeholder-val="{{ false }}">
+                <div style="padding:36px 18px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center">
+                  <span class="b">{{ list.emptyT }}</span>
+                  <span class="mut sm">{{ list.emptyS }}</span>
+                  <sc-if value="{{ list.canReset }}" hint-placeholder-val="{{ false }}"><button class="link sm" style="margin-top:6px" onClick="{{ list.reset }}">Tampilkan semua dokumen</button></sc-if>
+                </div>
+              </sc-if>
+            </div>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ pg.doc }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column;gap:20px">
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <button class="link sm" onClick="{{ doc.back }}" style="align-self:flex-start"><svg class="ic ic-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>Semua {{ doc.typeLabel }}</button>
+          <div style="display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:16px">
+            <div style="min-width:0;max-width:760px">
+              <div class="eyebrow">{{ doc.typeLabel }}</div>
+              <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:6px">
+                <h1 class="h1 mono" style="font-size:23px;letter-spacing:-0.02em">{{ doc.no }}</h1>
+                <span class="{{ doc.badge }}">{{ doc.statusLabel }}</span>
+              </div>
+              <p class="mut" style="margin:6px 0 0">{{ doc.what }}</p>
+            </div>
+            <div class="lc-row" aria-label="Siklus dokumen">
+              <sc-for list="{{ doc.life }}" as="lf" hint-placeholder-count="2">
+                <sc-if value="{{ lf.bar }}" hint-placeholder-val="{{ false }}"><span class="lc-bar"></span></sc-if>
+                <span class="{{ lf.cls }}"><span class="lc-dot"><sc-if value="{{ lf.done }}" hint-placeholder-val="{{ false }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:12px;height:12px;stroke-width:2.6"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if><sc-if value="{{ lf.x }}" hint-placeholder-val="{{ false }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:11px;height:11px;stroke-width:2.6"><path d="M6 6l12 12M18 6 6 18"></path></svg></sc-if></span>{{ lf.t }}</span>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+
+        <div class="card card-b actbar" role="toolbar" aria-label="Aksi dokumen">
+          <sc-for list="{{ doc.actions }}" as="a" hint-placeholder-count="2">
+            <span class="act">
+              <button class="{{ a.cls }}" disabled="{{ a.locked }}" onClick="{{ a.run }}"><sc-if value="{{ a.locked }}" hint-placeholder-val="{{ false }}"><svg class="ic ic-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v10H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"></path></svg></sc-if><sc-if value="{{ a.isPrint }}" hint-placeholder-val="{{ false }}"><svg class="ic ic-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V3h10v5M7 17H4v-7h16v7h-3M7 14h10v7H7z"></path></svg></sc-if>{{ a.label }}</button>
+              <sc-if value="{{ a.hasWhy }}" hint-placeholder-val="{{ false }}"><span class="why">{{ a.reason }}</span></sc-if>
+            </span>
+          </sc-for>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start">
+          <div style="flex:3 1 560px;min-width:0;display:flex;flex-direction:column;gap:22px">
+            <section class="card" aria-label="Rincian dokumen">
+              <div class="card-b" style="display:flex;flex-direction:column;gap:14px">
+                <div class="kv">
+                  <sc-for list="{{ doc.fields }}" as="f" hint-placeholder-count="5">
+                    <div><div class="kv-l">{{ f.l }}</div><div class="{{ f.c }}" style="margin-top:3px">{{ f.v }}</div></div>
+                  </sc-for>
+                </div>
+                <sc-if value="{{ doc.hasNote }}" hint-placeholder-val="{{ false }}">
+                  <div class="note"><svg class="ic ic-s" viewBox="0 0 24 24" aria-hidden="true" style="margin-top:2px"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"></path></svg><span>{{ doc.note }}</span></div>
+                </sc-if>
+              </div>
+            </section>
+            <section class="card" style="overflow:hidden" aria-labelledby="lines-h">
+              <div class="card-h"><h2 class="h2" id="lines-h">{{ doc.linesTitle }}</h2><span class="mut sm">{{ doc.lineCount }}</span></div>
+              <div class="scroll">
+                <div class="tbl" style="min-width:640px">
+                  <div class="th" style="grid-template-columns:{{ doc.lt.cols }}">
+                    <sc-for list="{{ doc.lt.head }}" as="h" hint-placeholder-count="6"><span class="{{ h.c }}">{{ h.t }}</span></sc-for>
+                  </div>
+                  <sc-for list="{{ doc.lt.rows }}" as="r" hint-placeholder-count="3">
+                    <div class="tr" style="grid-template-columns:{{ r.cols }}">
+                      <sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="6"><span class="{{ c.c }}">{{ c.v }}</span></sc-for>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+              <sc-if value="{{ doc.hasTotals }}" hint-placeholder-val="{{ true }}">
+                <div style="display:flex;justify-content:flex-end;padding:14px 18px 16px;border-top:1px solid var(--garis);background:#FAFBF7">
+                  <div style="width:100%;max-width:380px">
+                    <sc-for list="{{ doc.totals }}" as="t" hint-placeholder-count="3">
+                      <div class="{{ t.c }}"><span>{{ t.l }}</span><span class="r">{{ t.v }}</span></div>
+                    </sc-for>
+                  </div>
+                </div>
+              </sc-if>
+            </section>
+          </div>
+
+          <aside style="flex:2 1 360px;min-width:0;display:flex;flex-direction:column;gap:22px">
+            <section class="card" aria-labelledby="flow2-h">
+              <div class="card-h"><h2 class="h2" id="flow2-h">Alur dokumen</h2></div>
+              <div style="padding:10px 10px 12px;display:flex;flex-direction:column;gap:2px">
+                <sc-for list="{{ doc.flow }}" as="s" hint-placeholder-count="4">
+                  <button class="{{ s.cls }}" style="margin-left:{{ s.ind }}px;width:calc(100% - {{ s.ind }}px)" disabled="{{ s.locked }}" onClick="{{ s.open }}">
+                    <span style="display:block;min-width:0"><span class="mut" style="display:block;font-size:11.5px;font-weight:500">{{ s.lab }}</span><span class="mono" style="display:block;font-weight:500">{{ s.no }}</span></span>
+                    <span class="{{ s.badge }}">{{ s.sl }}</span>
+                  </button>
+                </sc-for>
+              </div>
+            </section>
+            <section class="card" aria-labelledby="imp-h">
+              <div class="card-h">
+                <h2 class="h2" id="imp-h">Dampak ke buku besar dan stok</h2>
+              </div>
+              <div class="card-b" style="display:flex;flex-direction:column;gap:12px">
+                <p class="mut sm" style="margin:0">{{ doc.postNote }}</p>
+                <sc-if value="{{ doc.hasTabs }}" hint-placeholder-val="{{ false }}">
+                  <div class="seg" role="tablist" style="align-self:flex-start">
+                    <sc-for list="{{ doc.impTabs }}" as="itb" hint-placeholder-count="2"><button class="{{ itb.cls }}" role="tab" onClick="{{ itb.go }}">{{ itb.t }}</button></sc-for>
+                  </div>
+                </sc-if>
+                <sc-if value="{{ doc.showGL }}" hint-placeholder-val="{{ false }}">
+                  <div style="border:1px solid var(--garis);border-radius:8px;overflow:hidden">
+                    <div class="th" style="grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr);padding:8px 12px"><span>Akun</span><span class="r">Debit</span><span class="r">Kredit</span></div>
+                    <sc-for list="{{ doc.gl }}" as="r" hint-placeholder-count="2">
+                      <div class="tr" style="grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr);font-size:12.5px;padding:8px 12px">
+                        <sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="3"><span class="{{ c.c }}">{{ c.v }}</span></sc-for>
+                      </div>
+                    </sc-for>
+                  </div>
+                </sc-if>
+                <sc-if value="{{ doc.showSLE }}" hint-placeholder-val="{{ false }}">
+                  <div style="border:1px solid var(--garis);border-radius:8px;overflow:hidden">
+                    <div class="th" style="grid-template-columns:minmax(0,1.5fr) minmax(0,1.1fr) minmax(0,.9fr);padding:8px 12px"><span>Item</span><span>Bets</span><span class="r">Qty</span></div>
+                    <sc-for list="{{ doc.sle }}" as="r" hint-placeholder-count="2">
+                      <div class="tr" style="grid-template-columns:minmax(0,1.5fr) minmax(0,1.1fr) minmax(0,.9fr);font-size:12.5px;padding:8px 12px">
+                        <sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="3"><span class="{{ c.c }}">{{ c.v }}</span></sc-for>
+                      </div>
+                    </sc-for>
+                  </div>
+                </sc-if>
+              </div>
+            </section>
+            <section class="card" aria-labelledby="aud-h">
+              <div class="card-h"><h2 class="h2" id="aud-h">Jejak audit</h2></div>
+              <div class="card-b" style="display:flex;flex-direction:column;gap:10px">
+                <sc-for list="{{ doc.audit }}" as="au" hint-placeholder-count="2">
+                  <div class="aud"><span class="aud-d"></span><span style="flex:1 1 auto">{{ au.t }}</span><span class="mono mut" style="font-size:12px">{{ au.u }}</span></div>
+                </sc-for>
+              </div>
+            </section>
+          </aside>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ pg.stock }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column;gap:20px">
+        <div style="max-width:780px">
+          <div class="eyebrow">Gudang</div>
+          <h1 class="h1" style="margin-top:6px">Stok &amp; Bets</h1>
+          <p class="mut" style="margin:6px 0 0">Saldo per item dan bets dihitung dari stock_ledger_entries: saldo awal ditambah semua dokumen final. Kolom FEFO menunjukkan urutan bets yang keluar lebih dulu.</p>
+        </div>
+        <div class="card kpis">
+          <sc-for list="{{ stock.tiles }}" as="tl" hint-placeholder-count="4">
+            <div class="kpi"><div class="mut sm" style="font-weight:500">{{ tl.t }}</div><div class="kpi-v">{{ tl.v }}</div></div>
+          </sc-for>
+        </div>
+        <div class="card" style="overflow:hidden">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px">
+            <div class="seg" role="tablist">
+              <sc-for list="{{ stock.filters }}" as="f" hint-placeholder-count="3"><button class="{{ f.cls }}" role="tab" onClick="{{ f.go }}">{{ f.t }}</button></sc-for>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px"><span class="bd bd-fi">Tersedia</span><span class="bd bd-q">Karantina QC</span><span class="bd bd-w">Kedaluwarsa ≤ 60 hari</span></div>
+          </div>
+          <div class="scroll" style="border-top:1px solid var(--garis)">
+            <div class="tbl" style="min-width:1000px">
+              <div class="th" style="grid-template-columns:{{ stock.t.cols }}">
+                <sc-for list="{{ stock.t.head }}" as="h" hint-placeholder-count="9"><span class="{{ h.c }}">{{ h.t }}</span></sc-for>
+              </div>
+              <sc-for list="{{ stock.t.rows }}" as="r" hint-placeholder-count="6">
+                <div class="tr" style="grid-template-columns:{{ r.cols }}">
+                  <sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="9"><span class="{{ c.c }}">{{ c.v }}</span></sc-for>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ pg.ledger }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column;gap:20px">
+        <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px">
+          <div style="max-width:760px">
+            <div class="eyebrow">Keuangan · November 2026</div>
+            <h1 class="h1" style="margin-top:6px">Buku Besar &amp; Laporan</h1>
+            <p class="mut" style="margin:6px 0 0">Semua angka dijumlahkan dari gl_entries yang ditulis dokumen final. Finalkan sebuah faktur atau tagihan, lalu kembali ke sini: angkanya ikut berubah.</p>
+          </div>
+          <span class="{{ ledger.balCls }}">{{ ledger.balText }}</span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start">
+          <section class="card" style="flex:3 1 520px;min-width:0;overflow:hidden" aria-labelledby="tb-h">
+            <div class="card-h"><h2 class="h2" id="tb-h">Neraca saldo</h2><span class="mut sm">per 23 November 2026</span></div>
+            <div class="tbl">
+              <div class="th" style="grid-template-columns:64px minmax(0,1.8fr) minmax(0,1fr) minmax(0,1fr)"><span>Kode</span><span>Akun</span><span class="r">Debit</span><span class="r">Kredit</span></div>
+              <sc-for list="{{ ledger.tb }}" as="r" hint-placeholder-count="8">
+                <div class="tr" style="grid-template-columns:64px minmax(0,1.8fr) minmax(0,1fr) minmax(0,1fr)">
+                  <sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="4"><span class="{{ c.c }}">{{ c.v }}</span></sc-for>
+                </div>
+              </sc-for>
+              <div class="tr tfoot" style="grid-template-columns:64px minmax(0,1.8fr) minmax(0,1fr) minmax(0,1fr)"><span></span><span>Total</span><span class="r">{{ ledger.totDr }}</span><span class="r">{{ ledger.totCr }}</span></div>
+            </div>
+          </section>
+          <div style="flex:2 1 340px;min-width:0;display:flex;flex-direction:column;gap:22px">
+            <section class="card" aria-labelledby="pl-h">
+              <div class="card-h"><h2 class="h2" id="pl-h">Laba rugi</h2><span class="mut sm">November 2026</span></div>
+              <div class="card-b">
+                <sc-for list="{{ ledger.pl }}" as="t" hint-placeholder-count="4">
+                  <div class="{{ t.c }}"><span>{{ t.l }}</span><span class="r">{{ t.v }}</span></div>
+                </sc-for>
+                <p class="mut" style="font-size:12px;margin:12px 0 0">Biaya tenaga kerja dan overhead produksi belum masuk lingkup awal.</p>
+              </div>
+            </section>
+            <section class="card" aria-labelledby="bs-h">
+              <div class="card-h"><h2 class="h2" id="bs-h">Neraca ringkas</h2></div>
+              <div class="card-b">
+                <sc-for list="{{ ledger.bs }}" as="t" hint-placeholder-count="5">
+                  <div class="{{ t.c }}"><span>{{ t.l }}</span><span class="r">{{ t.v }}</span></div>
+                </sc-for>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ pg.items }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column;gap:20px">
+        <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px">
+          <div style="max-width:760px">
+            <div class="eyebrow">Data master</div>
+            <h1 class="h1" style="margin-top:6px">Item &amp; Produk</h1>
+            <p class="mut" style="margin:6px 0 0">35 varian dari katalog publik ARAMU dalam 5 lini. Masa simpan menentukan tanggal kedaluwarsa bets saat produksi. Hanya Admin yang dapat mengubah data master.</p>
+          </div>
+          <sc-if value="{{ items.canAdd }}" hint-placeholder-val="{{ false }}">
+            <button class="btn btn-p" onClick="{{ items.add }}"><svg class="ic ic-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Tambah item</button>
+          </sc-if>
+        </div>
+        <div class="card" style="overflow:hidden">
+          <div style="padding:12px 18px">
+            <div class="seg" role="tablist">
+              <sc-for list="{{ items.filters }}" as="f" hint-placeholder-count="6"><button class="{{ f.cls }}" role="tab" onClick="{{ f.go }}">{{ f.t }}</button></sc-for>
+            </div>
+          </div>
+          <div class="scroll" style="border-top:1px solid var(--garis)">
+            <div class="tbl" style="min-width:720px">
+              <div class="th" style="grid-template-columns:120px minmax(0,1.4fr) minmax(0,1fr) minmax(0,1.2fr) 110px"><span>Kode</span><span>Varian</span><span>Lini</span><span>Kemasan</span><span>Masa simpan</span></div>
+              <sc-for list="{{ items.rows }}" as="r" hint-placeholder-count="7">
+                <div class="tr" style="grid-template-columns:120px minmax(0,1.4fr) minmax(0,1fr) minmax(0,1.2fr) 110px">
+                  <span class="mono">{{ r.code }}</span>
+                  <span style="display:flex;align-items:center;gap:10px;font-weight:600"><span class="sw" style="background:{{ r.sw }}"></span>{{ r.name }}</span>
+                  <span>{{ r.line }}</span><span class="mut">{{ r.pack }}</span><span>{{ r.life }}</span>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ pg.access }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column;gap:20px">
+        <div style="max-width:800px">
+          <div class="eyebrow">Sistem</div>
+          <h1 class="h1" style="margin-top:6px">Pengguna &amp; Hak Akses</h1>
+          <p class="mut" style="margin:6px 0 0">Izin diberikan per aksi pada setiap jenis dokumen. Menu yang tidak boleh dilihat tidak muncul, dan setiap aksi diperiksa lagi di server.</p>
+        </div>
+        <section class="card" style="overflow:hidden" aria-labelledby="mx-h">
+          <div class="card-h">
+            <h2 class="h2" id="mx-h">Matriks izin</h2>
+            <span class="mut" style="font-size:12px"><span class="mono">L</span> lihat · <span class="mono">B</span> buat dan ubah draf · <span class="mono">F</span> finalkan · <span class="mono">C</span> batalkan</span>
+          </div>
+          <div class="scroll">
+            <div class="tbl" style="min-width:1080px">
+              <div class="th" style="grid-template-columns:{{ access.cols }}">
+                <sc-for list="{{ access.head }}" as="h" hint-placeholder-count="9"><span>{{ h }}</span></sc-for>
+              </div>
+              <sc-for list="{{ access.rows }}" as="r" hint-placeholder-count="8">
+                <div class="tr" style="grid-template-columns:{{ access.cols }};padding:9px 18px">
+                  <span class="b">{{ r.label }}</span>
+                  <sc-for list="{{ r.roles }}" as="rl" hint-placeholder-count="8">
+                    <span class="perm"><sc-for list="{{ rl.chips }}" as="ch" hint-placeholder-count="4"><span class="{{ ch.cls }}" title="{{ ch.title }}">{{ ch.t }}</span></sc-for></span>
+                  </sc-for>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </section>
+        <div style="display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start">
+          <section class="card" style="flex:1 1 420px;min-width:0" aria-labelledby="sod-h">
+            <div class="card-h"><h2 class="h2" id="sod-h">Aturan pemisahan tugas</h2></div>
+            <ol style="margin:0;padding:16px 18px 18px 38px;display:flex;flex-direction:column;gap:10px;line-height:1.55">
+              <li>Pembuat dan penyetuju dipisah. Pengadaan membuat PO, Manajer yang memfinalkan. Gudang mencatat opname, Manajer yang menyetujui koreksi stok.</li>
+              <li>Hanya Manajer yang boleh membatalkan dokumen final. Pembatalan tidak menghapus data, tetapi menambah baris pembalik.</li>
+              <li>Dokumen yang punya turunan final tidak bisa dibatalkan sebelum turunannya dibatalkan.</li>
+              <li>Admin mengelola pengguna, peran, dan data master, tetapi tidak membuat transaksi.</li>
+              <li>Aksi yang tidak diizinkan ditolak server dengan HTTP 403, walaupun tombolnya dipaksa muncul.</li>
+            </ol>
+          </section>
+          <section class="card" style="flex:1 1 460px;min-width:0" aria-labelledby="usr-h">
+            <div class="card-h"><h2 class="h2" id="usr-h">Akun demo</h2><span class="mut sm">8 akun</span></div>
+            <sc-for list="{{ access.users }}" as="u" hint-placeholder-count="8">
+              <div class="tr" style="grid-template-columns:34px minmax(0,1fr);padding:10px 18px">
+                <span class="av av-sm">{{ u.ini }}</span>
+                <span style="min-width:0"><span style="display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline"><span class="b">{{ u.label }}</span><span class="mono mut" style="font-size:12px">{{ u.email }}</span></span><span class="mut" style="display:block;font-size:12.5px">{{ u.desc }}</span></span>
+              </div>
+            </sc-for>
+          </section>
+        </div>
+      </div>
+    </sc-if>
+
+      <p class="mut" style="font-size:12px;margin:12px 0 0">ERP ARAMU · prototipe Enterprise Software Development, Teknologi Informasi USU · nama pihak, harga, resep, dan hasil uji adalah data simulasi.</p>
+    </main>
+  </div>
+</div>
+
+<sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+  <div class="{{ toast.cls }}" role="status" aria-live="polite">
+    <span class="t-ic">
+      <sc-if value="{{ toast.ok }}" hint-placeholder-val="{{ true }}"><svg class="ic ic-s" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2.2"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if>
+      <sc-if value="{{ toast.err }}" hint-placeholder-val="{{ false }}"><svg class="ic ic-s" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2.2"><path d="M12 7v6M12 16.5h.01"></path></svg></sc-if>
+      <sc-if value="{{ toast.info }}" hint-placeholder-val="{{ false }}"><svg class="ic ic-s" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2.2"><path d="M12 11v6M12 7.5h.01"></path></svg></sc-if>
+    </span>
+    <span style="flex:1 1 auto;padding-top:3px">
+      <span style="display:block;font-weight:700">{{ toast.title }}</span>
+      <span style="display:block;color:var(--tinta-2);margin-top:2px">{{ toast.m }}</span>
+    </span>
+    <button class="iconbtn" style="width:30px;height:30px;border:0" onClick="{{ toast.close }}" aria-label="Tutup pesan"><svg class="ic ic-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+  </div>
+</sc-if>
+</sc-if>
+</div>
+</x-dc>
+
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  D() {
+    if (this._d) return this._d;
+    const ROLES = [
+      { id: 'manajer', label: 'Manajer / Pimpinan', short: 'Manajer', ini: 'MJ', desc: 'Menyetujui dan membatalkan dokumen, melihat semua modul, dashboard, dan laporan.' },
+      { id: 'pengadaan', label: 'Staf Pengadaan', short: 'Pengadaan', ini: 'PG', desc: 'Membuat Purchase Order bahan baku dan kemasan ke pemasok.' },
+      { id: 'gudang', label: 'Staf Gudang', short: 'Gudang', ini: 'GD', desc: 'Mencatat penerimaan barang, surat jalan, stok per bets, dan opname.' },
+      { id: 'produksi', label: 'Staf Produksi', short: 'Produksi', ini: 'PR', desc: 'Mengelola BoM, perintah produksi, dan hasil produksi per bets.' },
+      { id: 'qc', label: 'Quality Control', short: 'QC', ini: 'QC', desc: 'Memeriksa bets hasil produksi dan melepasnya dari karantina.' },
+      { id: 'penjualan', label: 'Staf Penjualan', short: 'Penjualan', ini: 'PJ', desc: 'Membuat Sales Order untuk distributor, toko, dan pelanggan.' },
+      { id: 'keuangan', label: 'Staf Keuangan', short: 'Keuangan', ini: 'KU', desc: 'Tagihan pemasok, pembayaran, faktur, penerimaan kas, dan laporan.' },
+      { id: 'admin', label: 'Admin Sistem', short: 'Admin', ini: 'AD', desc: 'Mengelola pengguna, peran, dan data master. Tidak membuat transaksi.' }
+    ];
+    const RL = {}; ROLES.forEach(r => { RL[r.id] = r; });
+    const ALL = ROLES.map(r => r.id);
+    const DT = {
+      po: { label: 'Purchase Order', prefix: 'PO', party: 'Pemasok', next: 'grn', what: 'Pesanan pembelian bahan baku dan kemasan ke pemasok. Belum mengubah stok maupun jurnal.', view: ['manajer', 'pengadaan', 'gudang', 'keuangan'], create: ['pengadaan'], submit: ['manajer'], cancel: ['manajer'] },
+      grn: { label: 'Penerimaan Barang', prefix: 'GRN', party: 'Pemasok', src: 'po', next: 'pinv', what: 'Barang dari pemasok diterima di gudang dan diberi kode bets serta tanggal kedaluwarsa.', view: ['manajer', 'pengadaan', 'gudang', 'keuangan', 'qc'], create: ['gudang'], submit: ['gudang'], cancel: ['manajer'] },
+      pinv: { label: 'Tagihan Pemasok', prefix: 'PINV', party: 'Pemasok', src: 'grn', next: 'pay', what: 'Tagihan pemasok dicocokkan dengan barang yang sudah diterima, termasuk PPN Masukan.', view: ['manajer', 'pengadaan', 'keuangan'], create: ['keuangan'], submit: ['keuangan'], cancel: ['manajer'] },
+      pay: { label: 'Pembayaran Pemasok', prefix: 'PAY', party: 'Pemasok', src: 'pinv', what: 'Pelunasan hutang ke pemasok dari rekening bank.', view: ['manajer', 'keuangan'], create: ['keuangan'], submit: ['keuangan'], cancel: ['manajer'] },
+      bom: { label: 'BoM (Resep Produksi)', prefix: 'BOM', party: 'Produk', next: 'wo', what: 'Daftar bahan dan kemasan untuk membuat satu produk. Komposisi di prototipe ini contoh, bukan resep mitra.', view: ['manajer', 'produksi', 'qc'], create: ['produksi'], submit: ['manajer'], cancel: ['manajer'] },
+      wo: { label: 'Perintah Produksi', prefix: 'WO', party: 'Produk', src: 'bom', next: 'pe', what: 'Rencana produksi: produk, jumlah, dan kebutuhan bahan menurut BoM.', view: ['manajer', 'produksi', 'gudang', 'qc'], create: ['produksi'], submit: ['produksi'], cancel: ['manajer'] },
+      pe: { label: 'Hasil Produksi', prefix: 'PE', party: 'Produk', src: 'wo', next: 'qc', what: 'Bahan keluar dari gudang dengan urutan FEFO, barang jadi masuk dengan kode bets baru dan berstatus karantina.', view: ['manajer', 'produksi', 'gudang', 'qc'], create: ['produksi'], submit: ['produksi'], cancel: ['manajer'] },
+      qc: { label: 'Pemeriksaan QC', prefix: 'QC', party: 'Produk', src: 'pe', what: 'Pemeriksaan mutu satu bets. Bets yang lulus dilepas dari karantina dan baru boleh dikirim.', view: ['manajer', 'produksi', 'gudang', 'qc'], create: ['qc'], submit: ['qc'], cancel: ['manajer'] },
+      so: { label: 'Sales Order', prefix: 'SO', party: 'Pelanggan', next: 'dn', what: 'Pesanan dari distributor, toko, atau pelanggan langsung.', view: ['manajer', 'penjualan', 'gudang', 'keuangan'], create: ['penjualan'], submit: ['penjualan'], cancel: ['manajer'] },
+      dn: { label: 'Surat Jalan', prefix: 'DN', party: 'Pelanggan', src: 'so', next: 'sinv', what: 'Barang jadi keluar dari gudang. Bets dipilih otomatis dengan FEFO: kedaluwarsa terdekat keluar lebih dulu, bets karantina tidak ikut.', view: ['manajer', 'penjualan', 'gudang', 'keuangan'], create: ['gudang'], submit: ['gudang'], cancel: ['manajer'] },
+      sinv: { label: 'Faktur Penjualan', prefix: 'INV', party: 'Pelanggan', src: 'dn', next: 'rcv', what: 'Tagihan ke pelanggan dengan PPN, dibuat dari barang yang sudah dikirim.', view: ['manajer', 'penjualan', 'keuangan'], create: ['keuangan'], submit: ['keuangan'], cancel: ['manajer'] },
+      rcv: { label: 'Penerimaan Kas', prefix: 'RCV', party: 'Pelanggan', src: 'sinv', what: 'Pembayaran dari pelanggan masuk ke rekening bank dan mengurangi piutang.', view: ['manajer', 'keuangan'], create: ['keuangan'], submit: ['keuangan'], cancel: ['manajer'] },
+      adj: { label: 'Penyesuaian Stok', prefix: 'ADJ', party: 'Gudang', what: 'Koreksi hasil stock opname, misalnya barang rusak. Dibuat Gudang, disetujui Manajer.', view: ['manajer', 'gudang', 'keuangan'], create: ['gudang'], submit: ['manajer'], cancel: ['manajer'] }
+    };
+    const ORDER = ['po', 'grn', 'pinv', 'pay', 'bom', 'wo', 'pe', 'qc', 'so', 'dn', 'sinv', 'rcv', 'adj'];
+    const PAGES = {
+      stock: { label: 'Stok & Bets', view: ['manajer', 'gudang', 'produksi', 'qc', 'penjualan', 'pengadaan'] },
+      ledger: { label: 'Buku Besar & Laporan', view: ['manajer', 'keuangan'] },
+      items: { label: 'Item & Produk', view: ALL },
+      access: { label: 'Pengguna & Hak Akses', view: ['admin', 'manajer'] }
+    };
+    const MENU = [
+      { t: 'Pembelian', k: ['po', 'grn', 'pinv', 'pay'] },
+      { t: 'Produksi', k: ['bom', 'wo', 'pe', 'qc'] },
+      { t: 'Penjualan', k: ['so', 'dn', 'sinv'] },
+      { t: 'Gudang', k: ['@stock', 'adj'] },
+      { t: 'Keuangan', k: ['rcv', '@ledger'] },
+      { t: 'Data Master', k: ['@items'] },
+      { t: 'Sistem', k: ['@access'] }
+    ];
+    const ACC = { '1101': 'Kas', '1102': 'Bank', '1201': 'Piutang Usaha', '1301': 'Persediaan Bahan Baku dan Kemasan', '1302': 'Persediaan Barang Jadi', '1401': 'PPN Masukan', '2101': 'Hutang Usaha', '2102': 'Barang Diterima Belum Ditagih', '2201': 'PPN Keluaran', '3101': 'Modal', '4101': 'Penjualan', '5101': 'Harga Pokok Penjualan', '5201': 'Selisih Persediaan' };
+    const ITEMS = {
+      'RM-JAHE': { n: 'Jahe merah', u: 'kg', w: 'Gudang Bahan', c: 28000 },
+      'RM-SERAI': { n: 'Serai', u: 'kg', w: 'Gudang Bahan', c: 12000 },
+      'RM-KUNYIT': { n: 'Kunyit', u: 'kg', w: 'Gudang Bahan', c: 15000 },
+      'RM-LEMON': { n: 'Lemon', u: 'kg', w: 'Gudang Bahan', c: 25000 },
+      'RM-GULA': { n: 'Gula kelapa', u: 'kg', w: 'Gudang Bahan', c: 32000 },
+      'PK-SACH': { n: 'Sachet 100 ml', u: 'pcs', w: 'Gudang Bahan', c: 350 },
+      'PK-BOX5': { n: 'Kotak isi 5 sachet', u: 'pcs', w: 'Gudang Bahan', c: 1200 },
+      'FG-RTD-WJ': { n: 'Wedang Jahe RTD 5x100 ml', u: 'box', w: 'Gudang Barang Jadi', c: 7090, p: 25000, fg: 1, life: 12 },
+      'FG-BRW-SL': { n: 'Sereh Lemon Brew 250 ml', u: 'botol', w: 'Gudang Barang Jadi', c: 21400, p: 55000, fg: 1, life: 24 },
+      'FG-PST-EE': { n: 'Empon-Empon Pasta 150 g', u: 'jar', w: 'Gudang Barang Jadi', c: 24500, p: 60000, fg: 1, life: 36 },
+      'FG-TSN-RS': { n: 'Rosella Sereh Tisane 20 bags', u: 'box', w: 'Gudang Barang Jadi', c: 17000, p: 40000, fg: 1, life: 36 }
+    };
+    const OPEN = [
+      ['RM-JAHE', 'RM-JM-2610-01', '2027-04-10', 20], ['RM-SERAI', 'RM-SR-2610-01', '2027-01-08', 15],
+      ['RM-LEMON', 'RM-LM-2611-01', '2026-12-20', 12], ['RM-GULA', 'RM-GK-2609-01', '2027-09-01', 10],
+      ['PK-SACH', 'PK-SC-2609-01', '', 6000], ['PK-BOX5', 'PK-BX-2609-01', '', 1200],
+      ['FG-RTD-WJ', 'WJR-260910-A', '2027-09-10', 40], ['FG-RTD-WJ', 'WJR-261015-B', '2027-10-15', 300],
+      ['FG-BRW-SL', 'SLB-260912-A', '2028-09-12', 150], ['FG-PST-EE', 'EEP-260805-A', '2029-08-05', 80],
+      ['FG-TSN-RS', 'RST-260801-A', '2029-08-01', 250]
+    ].map(x => ({ i: x[0], b: x[1], e: x[2], q: x[3] }));
+    let bahan = 0, jadi = 0;
+    OPEN.forEach(o => { const v = o.q * ITEMS[o.i].c; if (ITEMS[o.i].fg) jadi += v; else bahan += v; });
+    const OPEN_GL = [['1101', 2000000, 0], ['1102', 50000000, 0], ['1301', bahan, 0], ['1302', jadi, 0], ['3101', 0, 52000000 + bahan + jadi]];
+    const L = (i, q, r, b, e, dir) => ({ i: i, q: q, r: (r == null ? ITEMS[i].c : r), b: b || '', e: e || '', dir: dir || 0 });
+    const BOML = [L('RM-JAHE', 6), L('RM-SERAI', 3), L('RM-LEMON', 2), L('RM-GULA', 5), L('PK-SACH', 500), L('PK-BOX5', 100)];
+    const scale = (ls, k) => ls.map(l => Object.assign({}, l, { q: l.q * k }));
+    const QCT = [
+      { p: 'pH', s: '3,8 sampai 4,4', h: '4,1' },
+      { p: 'Total padatan terlarut', s: '12 sampai 14 °Brix', h: '13,2' },
+      { p: 'Organoleptik (warna, aroma, rasa)', s: 'Sesuai sampel standar', h: 'Sesuai' },
+      { p: 'Angka lempeng total', s: 'Sesuai batas BPOM', h: 'Memenuhi' },
+      { p: 'Segel dan kode bets di kemasan', s: 'Utuh dan terbaca', h: 'Sesuai' }
+    ];
+    const DOCS = [
+      { id: 'po12', type: 'po', no: 'PO-2026-00012', date: '2026-11-05', party: 'CV Tani Rempah Sumut', status: 'submitted', lines: [L('RM-KUNYIT', 80, 15000), L('RM-LEMON', 40, 25000)] },
+      { id: 'po13', type: 'po', no: 'PO-2026-00013', date: '2026-11-08', party: 'UD Gula Aren Nusantara', status: 'cancelled', note: 'Dibatalkan karena pemasok merevisi harga.', lines: [L('RM-GULA', 30, 33500)] },
+      { id: 'po14', type: 'po', no: 'PO-2026-00014', date: '2026-11-14', party: 'CV Tani Rempah Sumut', status: 'submitted', lines: [L('RM-JAHE', 50, 28000), L('RM-SERAI', 30, 12000), L('RM-GULA', 40, 32000)] },
+      { id: 'po15', type: 'po', no: 'PO-2026-00015', date: '2026-11-21', party: 'PT Kemasan Sumatra', status: 'draft', lines: [L('PK-SACH', 5000, 350), L('PK-BOX5', 1000, 1200)] },
+      { id: 'grn8', type: 'grn', no: 'GRN-2026-00008', date: '2026-11-10', party: 'CV Tani Rempah Sumut', status: 'submitted', src: 'po12', lines: [L('RM-KUNYIT', 80, 15000, 'RM-KN-2611-01', '2027-05-10', 1), L('RM-LEMON', 40, 25000, 'RM-LM-2611-02', '2027-01-10', 1)] },
+      { id: 'grn9', type: 'grn', no: 'GRN-2026-00009', date: '2026-11-18', party: 'CV Tani Rempah Sumut', status: 'submitted', src: 'po14', lines: [L('RM-JAHE', 50, 28000, 'RM-JM-2611-02', '2027-05-18', 1), L('RM-SERAI', 30, 12000, 'RM-SR-2611-01', '2027-02-18', 1), L('RM-GULA', 40, 32000, 'RM-GK-2611-01', '2027-11-18', 1)] },
+      { id: 'pinv5', type: 'pinv', no: 'PINV-2026-00005', date: '2026-11-12', party: 'CV Tani Rempah Sumut', status: 'submitted', src: 'grn8', lines: [L('RM-KUNYIT', 80, 15000), L('RM-LEMON', 40, 25000)] },
+      { id: 'pinv6', type: 'pinv', no: 'PINV-2026-00006', date: '2026-11-19', party: 'CV Tani Rempah Sumut', status: 'draft', src: 'grn9', lines: [L('RM-JAHE', 50, 28000), L('RM-SERAI', 30, 12000), L('RM-GULA', 40, 32000)] },
+      { id: 'pay4', type: 'pay', no: 'PAY-2026-00004', date: '2026-11-15', party: 'CV Tani Rempah Sumut', status: 'submitted', src: 'pinv5', amount: 2442000 },
+      { id: 'bom1', type: 'bom', no: 'BOM-WJR-001', date: '2026-10-01', status: 'submitted', item: 'FG-RTD-WJ', per: 100, lines: BOML },
+      { id: 'bom2', type: 'bom', no: 'BOM-EEP-002', date: '2026-11-20', status: 'draft', item: 'FG-PST-EE', per: 100, note: 'Revisi komposisi, menunggu persetujuan Manajer.', lines: [L('RM-JAHE', 10), L('RM-KUNYIT', 9), L('RM-GULA', 20), L('RM-LEMON', 2)] },
+      { id: 'wo21', type: 'wo', no: 'WO-2026-00021', date: '2026-11-19', status: 'submitted', src: 'bom1', item: 'FG-RTD-WJ', target: 400, lines: scale(BOML, 4) },
+      { id: 'wo22', type: 'wo', no: 'WO-2026-00022', date: '2026-11-22', status: 'draft', src: 'bom1', item: 'FG-RTD-WJ', target: 200, lines: scale(BOML, 2) },
+      { id: 'pe21', type: 'pe', no: 'PE-2026-00021', date: '2026-11-20', status: 'submitted', src: 'wo21', item: 'FG-RTD-WJ', target: 400, lines: [
+        L('RM-JAHE', 20, null, 'RM-JM-2610-01', '2027-04-10', -1), L('RM-JAHE', 4, null, 'RM-JM-2611-02', '2027-05-18', -1),
+        L('RM-SERAI', 12, null, 'RM-SR-2610-01', '2027-01-08', -1), L('RM-LEMON', 8, null, 'RM-LM-2611-01', '2026-12-20', -1),
+        L('RM-GULA', 10, null, 'RM-GK-2609-01', '2027-09-01', -1), L('RM-GULA', 10, null, 'RM-GK-2611-01', '2027-11-18', -1),
+        L('PK-SACH', 2000, null, 'PK-SC-2609-01', '', -1), L('PK-BOX5', 400, null, 'PK-BX-2609-01', '', -1),
+        L('FG-RTD-WJ', 400, 7090, 'WJR-261120-A', '2027-11-20', 1)] },
+      { id: 'qc18', type: 'qc', no: 'QC-2026-00018', date: '2026-11-21', status: 'draft', src: 'pe21', item: 'FG-RTD-WJ', batch: 'WJR-261120-A', checks: QCT },
+      { id: 'so30', type: 'so', no: 'SO-2026-00030', date: '2026-11-10', party: 'Toko Herbal Sehat Medan', status: 'submitted', lines: [L('FG-TSN-RS', 100, 40000)] },
+      { id: 'so31', type: 'so', no: 'SO-2026-00031', date: '2026-11-19', party: 'Distributor Sumut Jaya', status: 'submitted', lines: [L('FG-RTD-WJ', 120, 25000), L('FG-BRW-SL', 60, 55000)] },
+      { id: 'so32', type: 'so', no: 'SO-2026-00032', date: '2026-11-22', party: 'Koperasi Karyawan Mandiri', status: 'draft', lines: [L('FG-PST-EE', 40, 60000)] },
+      { id: 'dn26', type: 'dn', no: 'DN-2026-00026', date: '2026-11-11', party: 'Toko Herbal Sehat Medan', status: 'submitted', src: 'so30', lines: [L('FG-TSN-RS', 100, null, 'RST-260801-A', '2029-08-01', -1)] },
+      { id: 'dn27', type: 'dn', no: 'DN-2026-00027', date: '2026-11-20', party: 'Distributor Sumut Jaya', status: 'submitted', src: 'so31', lines: [L('FG-RTD-WJ', 40, null, 'WJR-260910-A', '2027-09-10', -1), L('FG-RTD-WJ', 80, null, 'WJR-261015-B', '2027-10-15', -1), L('FG-BRW-SL', 60, null, 'SLB-260912-A', '2028-09-12', -1)] },
+      { id: 'inv24', type: 'sinv', no: 'INV-2026-00024', date: '2026-11-12', party: 'Toko Herbal Sehat Medan', status: 'submitted', src: 'dn26', lines: [L('FG-TSN-RS', 100, 40000)] },
+      { id: 'inv25', type: 'sinv', no: 'INV-2026-00025', date: '2026-11-21', party: 'Distributor Sumut Jaya', status: 'draft', src: 'dn27', lines: [L('FG-RTD-WJ', 120, 25000), L('FG-BRW-SL', 60, 55000)] },
+      { id: 'rcv19', type: 'rcv', no: 'RCV-2026-00019', date: '2026-11-23', party: 'Toko Herbal Sehat Medan', status: 'draft', src: 'inv24', amount: 4440000 },
+      { id: 'adj3', type: 'adj', no: 'ADJ-2026-00003', date: '2026-11-22', party: 'Gudang Barang Jadi', status: 'draft', note: 'Hasil stock opname 22 November: 2 botol pecah.', lines: [L('FG-BRW-SL', 2, null, 'SLB-260912-A', '2028-09-12', -1)] }
+    ];
+    const LINES = [
+      { k: 'RTD', n: 'Ready to Drink', pack: '5 sachet @100 ml', life: '1 tahun', v: ['Kunyit Asam', 'Empon-Empon', 'Temulawak', 'Bandrek', 'Rosella Sereh', 'Sereh Lemon', 'Wedang Jahe'] },
+      { k: 'BRW', n: 'Brew', pack: 'Botol 250 ml, 10 saji', life: '2 tahun', v: ['Sereh Lemon', 'Wedang Jahe', 'Empon-Empon', 'Temulawak', 'Rosella Sereh', 'Kunyit Asam', 'Bandrek'] },
+      { k: 'TSN', n: 'Tisane', pack: '20 tea bags', life: '3 tahun', v: ['Teh', 'Kunyit Asam', 'Bandrek', 'Rosella Sereh', 'Wedang Jahe', 'Empon-Empon'] },
+      { k: 'TRV', n: 'Travel Size', pack: '10 sachet @20 ml', life: '2 tahun', v: ['Kunyit Asam', 'Rosella Sereh', 'Empon-Empon', 'Bandrek', 'Sereh Lemon', 'Temulawak', 'Jus Bawang', 'Wedang Jahe'] },
+      { k: 'PST', n: 'Pasta', pack: 'Jar 150 g, 10 saji', life: '3 tahun', v: ['Empon-Empon', 'Bandrek', 'Rosella Sereh', 'Wedang Jahe', 'Temulawak', 'Kunyit Asam', 'Sereh Lemon'] }
+    ];
+    const PRODUCTS = [];
+    LINES.forEach(ln => ln.v.forEach((v, k) => PRODUCTS.push({ code: 'FG-' + ln.k + '-' + String(k + 1).padStart(2, '0'), name: v, line: ln.n, lk: ln.k, pack: ln.pack, life: ln.life })));
+
+    const ppn = v => Math.round(v * 12 / 100 * 11 / 12);
+    const sum = d => (d.lines || []).reduce((a, l) => a + l.q * l.r, 0);
+    const cons = d => (d.lines || []).filter(l => l.dir < 0).reduce((a, l) => a + l.q * l.r, 0);
+    const glOf = d => {
+      const v = sum(d);
+      switch (d.type) {
+        case 'grn': return [['1301', v, 0], ['2102', 0, v]];
+        case 'pinv': { const t = ppn(v); return [['2102', v, 0], ['1401', t, 0], ['2101', 0, v + t]]; }
+        case 'pay': return [['2101', d.amount, 0], ['1102', 0, d.amount]];
+        case 'pe': { const c = cons(d); return [['1302', c, 0], ['1301', 0, c]]; }
+        case 'dn': return [['5101', v, 0], ['1302', 0, v]];
+        case 'adj': return [['5201', v, 0], ['1302', 0, v]];
+        case 'sinv': { const t = ppn(v); return [['1201', v + t, 0], ['4101', 0, v], ['2201', 0, t]]; }
+        case 'rcv': return [['1102', d.amount, 0], ['1201', 0, d.amount]];
+        default: return [];
+      }
+    };
+    const sleOf = d => {
+      if (['grn', 'pe', 'dn', 'adj'].indexOf(d.type) < 0) return [];
+      return d.lines.map(l => ({ i: l.i, b: l.b, e: l.e, q: (d.type === 'grn' ? 1 : (l.dir || -1)) * l.q }));
+    };
+    const balances = docs => {
+      const B = {};
+      const add = (i, b, e, q) => { const k = i + '|' + b; if (!B[k]) B[k] = { i: i, b: b, e: e, q: 0 }; B[k].q += q; };
+      OPEN.forEach(o => add(o.i, o.b, o.e, o.q));
+      docs.filter(d => d.status === 'submitted').forEach(d => sleOf(d).forEach(s => add(s.i, s.b, s.e, s.q)));
+      return B;
+    };
+    const quarantine = docs => {
+      const Q = new Set();
+      docs.filter(d => d.type === 'pe' && d.status === 'submitted').forEach(d => d.lines.filter(l => l.dir > 0).forEach(l => Q.add(l.b)));
+      docs.filter(d => d.type === 'qc' && d.status === 'submitted').forEach(d => Q.delete(d.batch));
+      return Q;
+    };
+    const fefo = (B, Q, item, qty) => {
+      const rows = Object.keys(B).map(k => B[k]).filter(x => x.i === item && x.q > 0 && !Q.has(x.b)).sort((a, b) => (a.e || '9999').localeCompare(b.e || '9999'));
+      const out = []; let need = qty;
+      rows.forEach(r => { if (need <= 0) return; const t = Math.min(need, r.q); out.push({ b: r.b, e: r.e, q: t }); need -= t; });
+      if (need > 0) out.push({ b: 'STOK KURANG', e: '', q: need });
+      return out;
+    };
+    const glAll = docs => {
+      const T = {};
+      const add = (a, dr, cr) => { T[a] = (T[a] || 0) + dr - cr; };
+      OPEN_GL.forEach(x => add(x[0], x[1], x[2]));
+      docs.filter(d => d.status === 'submitted').forEach(d => glOf(d).forEach(x => add(x[0], x[1], x[2])));
+      return T;
+    };
+    this._d = { ROLES, RL, ALL, DT, ORDER, PAGES, MENU, ACC, ITEMS, OPEN, DOCS, PRODUCTS, LINES, QCT, ppn, sum, cons, glOf, sleOf, balances, quarantine, fefo, glAll };
+    return this._d;
+  }
+
+  st() { return Object.assign({ role: null, page: 'home', type: null, docId: null, docs: null, toast: null, sf: 'all', pf: 'all', lf: 'all', lq: '', gq: '', it: null, em: '', pw: '', pick: null, err: null }, this.state || {}); }
+
+  IC() {
+    return {
+      home: 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z',
+      po: 'M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM14 3v5h5M9 13h6M9 17h4',
+      grn: 'M3 7.5 12 3l9 4.5v9L12 21l-9-4.5zM3 7.5 12 12l9-4.5M12 12v9',
+      pinv: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3',
+      pay: 'M3 6h18v12H3zM3 10h18M7 15h4',
+      bom: 'M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3M7.5 14h9',
+      wo: 'M9 3h6v3H9zM7 4.5H5V21h14V4.5h-2M8 11h8M8 15h8M8 19h4',
+      pe: 'M3 21V10l5 3v-3l5 3v-3l5 3V4h3v17zM7 17h2M12 17h2',
+      qc: 'M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6zM8.5 12l2.5 2.5 4.5-5',
+      so: 'M5 8h14l-1 13H6zM9 8V6a3 3 0 0 1 6 0v2',
+      dn: 'M2 6h11v10H2zM13 10h4l4 4v2h-8M5.5 18.5a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0M15.5 18.5a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0',
+      sinv: 'M6 3h12v18H6zM9 7h6M9 11h6M9 15h2M14 15h1',
+      rcv: 'M3 7h15a3 3 0 0 1 3 3v8H3zM3 7l12-4v4M16 13h2',
+      adj: 'M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1M15 4v4M9 10v4M17 16v4',
+      stock: 'M12 3 3 7.5l9 4.5 9-4.5zM3 12l9 4.5 9-4.5M3 16.5 12 21l9-4.5',
+      ledger: 'M4 5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v15a1 1 0 0 0-1-1H4zM20 5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v15a1 1 0 0 1 1-1h7z',
+      items: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
+      access: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 11l2 2 4-4'
+    };
+  }
+
+  SW() {
+    return { 'Kunyit Asam': '#D99A1E', 'Empon-Empon': '#6E8B3D', 'Temulawak': '#E2B93B', 'Bandrek': '#8A5A3B', 'Rosella Sereh': '#B23A5A', 'Sereh Lemon': '#C8D45A', 'Wedang Jahe': '#C27F3A', 'Teh': '#5B4636', 'Jus Bawang': '#7A5C8E' };
+  }
+
+  GROUP(t) {
+    const g = { po: 'Pembelian', grn: 'Pembelian', pinv: 'Pembelian', pay: 'Pembelian', bom: 'Produksi', wo: 'Produksi', pe: 'Produksi', qc: 'Produksi', so: 'Penjualan', dn: 'Penjualan', sinv: 'Penjualan', rcv: 'Keuangan', adj: 'Gudang' };
+    return g[t] || '';
+  }
+
+  go(o) { this.setState(Object.assign({ toast: null, gq: '' }, o)); }
+  msg(k, m) { this.setState({ toast: { k: k, m: m } }); }
+  rp(n) { const s = Math.round(Math.abs(n)).toLocaleString('id-ID'); return (n < 0 ? '-Rp ' : 'Rp ') + s; }
+  qf(n) { return Number(n).toLocaleString('id-ID', { maximumFractionDigits: 2 }); }
+  df(s) { if (!s) return '—'; const B = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des']; const p = s.split('-'); return (+p[2]) + ' ' + B[+p[1] - 1] + ' ' + p[0]; }
+  days(s) { return Math.round((new Date(s + 'T00:00:00') - new Date('2026-11-23T00:00:00')) / 86400000); }
+  names(ids) { const D = this.D(); return ids.map(r => D.RL[r].short).join(', '); }
+  SL(s) { return { draft: 'Draf', submitted: 'Final', cancelled: 'Dibatalkan' }[s]; }
+  BC(s) { return { draft: 'bd bd-dr', submitted: 'bd bd-fi', cancelled: 'bd bd-ca' }[s]; }
+  docsNow() { const st = this.st(); return st.docs || this.D().DOCS; }
+  partyOf(d) { const D = this.D(); return d.item ? D.ITEMS[d.item].n : (d.party || '—'); }
+  totalOf(d) {
+    const D = this.D(); const v = D.sum(d);
+    if (['po', 'so', 'pinv', 'sinv'].indexOf(d.type) >= 0) return v + D.ppn(v);
+    if (d.type === 'pay' || d.type === 'rcv') return d.amount;
+    if (d.type === 'pe') return D.cons(d);
+    return v;
+  }
+  valText(d) {
+    const D = this.D();
+    if (d.type === 'qc') return 'Bets ' + d.batch;
+    if (d.type === 'wo') return this.qf(d.target) + ' ' + D.ITEMS[d.item].u;
+    if (d.type === 'bom') return 'per ' + d.per + ' ' + D.ITEMS[d.item].u;
+    return this.rp(this.totalOf(d));
+  }
+  nextNo(t, docs) {
+    const D = this.D();
+    const nums = docs.filter(x => x.type === t).map(x => { const m = x.no.match(/-(\d{5})/); return m ? +m[1] : 0; });
+    return D.DT[t].prefix + '-2026-' + String(Math.max(0, ...nums) + 1).padStart(5, '0');
+  }
+
+  menusFor(role) {
+    const D = this.D();
+    return D.MENU.map(g => ({ title: g.t, items: g.k.filter(k => k[0] === '@' ? D.PAGES[k.slice(1)].view.indexOf(role) >= 0 : D.DT[k].view.indexOf(role) >= 0) })).filter(g => g.items.length);
+  }
+
+  makeNext(src, docs) {
+    const D = this.D(); const t = D.DT[src.type].next; const I = D.ITEMS;
+    const nd = { id: t + '-' + Date.now(), type: t, no: this.nextNo(t, docs), date: '2026-11-23', party: src.party, status: 'draft', src: src.id, by: this.st().role };
+    const B = D.balances(docs), Q = D.quarantine(docs);
+    if (t === 'grn') nd.lines = src.lines.map((l, k) => Object.assign({}, l, { b: l.i.replace('RM-', '').replace('PK-', '').slice(0, 4) + '-2611-9' + (k + 1), e: I[l.i].fg ? '' : (l.i.indexOf('PK-') === 0 ? '' : '2027-05-23'), dir: 1 }));
+    if (t === 'pinv') nd.lines = src.lines.map(l => ({ i: l.i, q: l.q, r: l.r, b: '', e: '', dir: 0 }));
+    if (t === 'pay' || t === 'rcv') nd.amount = this.totalOf(src);
+    if (t === 'wo') { nd.item = src.item; nd.target = src.per; nd.lines = src.lines.map(l => Object.assign({}, l)); }
+    if (t === 'pe') {
+      nd.item = src.item; nd.target = src.target; const ls = [];
+      src.lines.forEach(l => D.fefo(B, Q, l.i, l.q).forEach(a => ls.push({ i: l.i, q: a.q, r: I[l.i].c, b: a.b, e: a.e, dir: -1 })));
+      const c = ls.reduce((a, l) => a + l.q * l.r, 0);
+      const life = I[src.item].life || 12; const y = 2026 + Math.floor((10 + life) / 12); const m = ((10 + life) % 12) + 1;
+      ls.push({ i: src.item, q: src.target, r: Math.round(c / src.target), b: 'WJR-261123-A', e: y + '-' + String(m).padStart(2, '0') + '-23', dir: 1 });
+      nd.lines = ls;
+    }
+    if (t === 'qc') { nd.item = src.item; nd.batch = (src.lines.find(l => l.dir > 0) || {}).b; nd.checks = D.QCT.map(c => Object.assign({}, c)); }
+    if (t === 'dn') { const ls = []; src.lines.forEach(l => D.fefo(B, Q, l.i, l.q).forEach(a => ls.push({ i: l.i, q: a.q, r: I[l.i].c, b: a.b, e: a.e, dir: -1 }))); nd.lines = ls; }
+    if (t === 'sinv') {
+      const so = docs.find(x => x.id === src.src); const agg = {};
+      src.lines.forEach(l => { agg[l.i] = (agg[l.i] || 0) + l.q; });
+      nd.lines = Object.keys(agg).map(i => { const sl = so ? so.lines.find(x => x.i === i) : null; return { i: i, q: agg[i], r: sl ? sl.r : (I[i].p || 0), b: '', e: '', dir: 0 }; });
+    }
+    return nd;
+  }
+
+  newDoc(t) {
+    const D = this.D(); const st = this.st(); const docs = this.docsNow();
+    if (D.DT[t].create.indexOf(st.role) < 0) return this.msg('err', 'Ditolak (HTTP 403): peran Anda tidak boleh membuat ' + D.DT[t].label + '.');
+    const I = D.ITEMS;
+    const nd = { id: t + '-' + Date.now(), type: t, no: this.nextNo(t, docs), date: '2026-11-23', status: 'draft', by: st.role };
+    if (t === 'po') { nd.party = 'CV Tani Rempah Sumut'; nd.lines = [{ i: 'RM-KUNYIT', q: 50, r: 15000, b: '', e: '', dir: 0 }]; }
+    if (t === 'so') { nd.party = 'Toko Herbal Sehat Medan'; nd.lines = [{ i: 'FG-PST-EE', q: 20, r: 60000, b: '', e: '', dir: 0 }]; }
+    if (t === 'adj') { nd.party = 'Gudang Barang Jadi'; nd.note = 'Koreksi opname (contoh).'; nd.lines = [{ i: 'FG-TSN-RS', q: 1, r: I['FG-TSN-RS'].c, b: 'RST-260801-A', e: '2029-08-01', dir: -1 }]; }
+    if (t === 'bom') { nd.no = 'BOM-2026-00003'; nd.item = 'FG-BRW-SL'; nd.per = 100; nd.lines = [{ i: 'RM-SERAI', q: 8, r: I['RM-SERAI'].c, b: '', e: '', dir: 0 }, { i: 'RM-LEMON', q: 4, r: I['RM-LEMON'].c, b: '', e: '', dir: 0 }, { i: 'RM-GULA', q: 12, r: I['RM-GULA'].c, b: '', e: '', dir: 0 }]; }
+    this.setState({ docs: docs.concat([nd]), page: 'doc', docId: nd.id, toast: { k: 'ok', m: 'Draf ' + nd.no + ' dibuat dengan isian contoh. Nomor diambil dari penomoran seri otomatis.' } });
+  }
+
+  act(a) {
+    const D = this.D(); const st = this.st(); const docs = this.docsNow(); const role = st.role;
+    const d = docs.find(x => x.id === st.docId); if (!d) return;
+    const T = D.DT[d.type];
+    const tt = a === 'next' ? T.next : d.type;
+    const perm = { save: 'create', submit: 'submit', cancel: 'cancel', amend: 'create', next: 'create' }[a];
+    const permName = { create: 'membuat', submit: 'memfinalkan', cancel: 'membatalkan' }[perm];
+    if (perm && D.DT[tt][perm].indexOf(role) < 0) return this.msg('err', 'Ditolak (HTTP 403): peran ' + D.RL[role].short + ' tidak berhak ' + permName + ' ' + D.DT[tt].label + '.');
+    const needStatus = { save: 'draft', submit: 'draft', cancel: 'submitted', next: 'submitted', amend: 'cancelled' }[a];
+    if (needStatus && d.status !== needStatus) return this.msg('err', 'Ditolak: aksi ini hanya untuk dokumen berstatus ' + this.SL(needStatus) + ', sedangkan ' + d.no + ' berstatus ' + this.SL(d.status) + '.');
+    if (a === 'print') return this.msg('info', 'Cetak ' + d.no + ' sebagai PDF dengan kop perusahaan. Fitur ini dibangun di aplikasi (DomPDF), belum ada di prototipe tampilan.');
+    if (a === 'save') return this.msg('ok', 'Draf ' + d.no + ' disimpan. Draf belum menulis apa pun ke buku besar atau stok.');
+    if (a === 'submit') {
+      if (d.status !== 'draft') return;
+      const B = D.balances(docs), Q = D.quarantine(docs); const outs = {};
+      D.sleOf(d).filter(s => s.q < 0).forEach(s => { const k = s.i + '|' + s.b; outs[k] = (outs[k] || 0) - s.q; });
+      for (const k in outs) {
+        const have = B[k] ? B[k].q : 0; const p = k.split('|');
+        if (have < outs[k]) return this.msg('err', 'Ditolak: stok ' + D.ITEMS[p[0]].n + ' bets ' + p[1] + ' tinggal ' + this.qf(have) + ', dibutuhkan ' + this.qf(outs[k]) + '. Stok negatif tidak diizinkan.');
+        if (d.type === 'dn' && Q.has(p[1])) return this.msg('err', 'Ditolak: bets ' + p[1] + ' masih karantina QC dan belum boleh dikirim.');
+      }
+      const gl = D.glOf(d).length, sl = D.sleOf(d).length;
+      let m = d.no + ' difinalkan dan sekarang terkunci. ';
+      if (gl || sl) m += gl + ' baris jurnal dan ' + sl + ' baris stok ditulis dalam satu transaksi database.';
+      else if (d.type === 'qc') m += 'Bets ' + d.batch + ' lulus dan dilepas dari karantina, sekarang bisa dipilih Surat Jalan.';
+      else m += 'Langkah berikutnya: ' + (T.next ? D.DT[T.next].label : 'selesai') + '.';
+      return this.setState({ docs: docs.map(x => x.id === d.id ? Object.assign({}, x, { status: 'submitted', sby: role }) : x), toast: { k: 'ok', m: m } });
+    }
+    if (a === 'cancel') {
+      const kids = docs.filter(x => x.src === d.id && x.status === 'submitted');
+      if (kids.length) return this.msg('err', 'Tidak bisa dibatalkan: masih ada dokumen turunan yang final (' + kids.map(x => x.no).join(', ') + '). Batalkan dokumen itu lebih dulu.');
+      const B = D.balances(docs.filter(x => x.id !== d.id));
+      const neg = Object.keys(B).map(k => B[k]).find(x => x.q < -0.0001);
+      if (neg) return this.msg('err', 'Tidak bisa dibatalkan: stok ' + D.ITEMS[neg.i].n + ' bets ' + neg.b + ' dari dokumen ini sudah terpakai dokumen lain.');
+      return this.setState({ docs: docs.map(x => x.id === d.id ? Object.assign({}, x, { status: 'cancelled', cby: role }) : x), toast: { k: 'ok', m: d.no + ' dibatalkan. Data asli tetap tersimpan dan ledger mendapat baris pembalik.' } });
+    }
+    if (a === 'amend') {
+      const n = docs.filter(x => x.amendOf === d.id).length + 1;
+      const nd = Object.assign({}, d, { id: d.id + '-a' + n + '-' + Date.now(), no: d.no + '-' + n, status: 'draft', amendOf: d.id, amendNo: d.no, note: 'Revisi dari ' + d.no + '.', sby: null, cby: null, by: role });
+      return this.setState({ docs: docs.concat([nd]), docId: nd.id, toast: { k: 'ok', m: 'Revisi ' + nd.no + ' dibuat sebagai draf baru. ' + d.no + ' tetap tercatat sebagai dibatalkan.' } });
+    }
+    if (a === 'next') {
+      const nd = this.makeNext(d, docs);
+      const short = (nd.lines || []).some(l => l.b === 'STOK KURANG');
+      return this.setState({ docs: docs.concat([nd]), docId: nd.id, toast: { k: short ? 'err' : 'ok', m: short ? nd.no + ' dibuat, tetapi stok tidak cukup untuk sebagian baris. Dokumen akan ditolak saat difinalkan.' : nd.no + ' dibuat dari ' + d.no + '. Isi baris disalin otomatis' + (nd.type === 'dn' || nd.type === 'pe' ? ' dan bets dipilih dengan FEFO.' : '.') } });
+    }
+  }
+
+  ledgerV(docs) {
+    const D = this.D(); const G = D.glAll(docs);
+    let td = 0, tc = 0;
+    const tb = Object.keys(D.ACC).filter(a => Math.abs(G[a] || 0) > 0.5).map(a => {
+      const x = G[a]; const dr = x > 0 ? x : 0, cr = x < 0 ? -x : 0; td += dr; tc += cr;
+      return { cells: [{ v: a, c: 'mono' }, { v: D.ACC[a], c: '' }, { v: dr ? this.rp(dr) : '', c: 'r' }, { v: cr ? this.rp(cr) : '', c: 'r' }] };
+    });
+    const rev = -(G['4101'] || 0), hpp = G['5101'] || 0, sel = G['5201'] || 0; const laba = rev - hpp - sel;
+    const sumP = p => Object.keys(G).filter(a => a[0] === p).reduce((s, a) => s + G[a], 0);
+    const aset = sumP('1'), kew = -sumP('2'), modal = -sumP('3');
+    const ok = Math.abs(td - tc) < 1;
+    return {
+      tb: tb, totDr: this.rp(td), totCr: this.rp(tc), balText: ok ? 'Debit = Kredit, seimbang' : 'Tidak seimbang', balCls: ok ? 'bd bd-fi' : 'bd bd-ca',
+      pl: [{ l: 'Penjualan (DPP)', v: this.rp(rev), c: 'tot' }, { l: 'Harga pokok penjualan', v: this.rp(-hpp), c: 'tot' }, { l: 'Selisih persediaan', v: this.rp(-sel), c: 'tot' }, { l: 'Laba kotor', v: this.rp(laba), c: 'tot tot-b' }],
+      bs: [{ l: 'Total aset', v: this.rp(aset), c: 'tot tot-b' }, { l: 'Kewajiban', v: this.rp(kew), c: 'tot' }, { l: 'Modal', v: this.rp(modal), c: 'tot' }, { l: 'Laba berjalan', v: this.rp(laba), c: 'tot' }, { l: 'Kewajiban + modal + laba', v: this.rp(kew + modal + laba), c: 'tot tot-b' }]
+    };
+  }
+
+
+  homeV(role, docs) {
+    const D = this.D(); const IC = this.IC(); const B = D.balances(docs), Q = D.quarantine(docs), G = D.glAll(docs);
+    const tasks = [], waiting = []; const mineBy = {};
+    const rowOf = (d, what) => ({ no: d.no, ic: IC[d.type], label: D.DT[d.type].label, party: this.partyOf(d), what: what, open: () => this.go({ page: 'doc', docId: d.id, type: d.type, it: null }) });
+    docs.forEach(d => {
+      const T = D.DT[d.type];
+      if (d.status === 'draft' && T.submit.indexOf(role) >= 0) { tasks.push(rowOf(d, T.create.indexOf(role) < 0 ? 'Periksa lalu setujui (finalkan)' : 'Lengkapi lalu finalkan')); mineBy[d.type] = (mineBy[d.type] || 0) + 1; }
+      else if (d.status === 'draft' && T.create.indexOf(role) >= 0) waiting.push(rowOf(d, 'Menunggu persetujuan ' + this.names(T.submit)));
+      if (d.status === 'submitted' && T.next && D.DT[T.next].create.indexOf(role) >= 0 && !docs.some(x => x.src === d.id && x.type === T.next && x.status !== 'cancelled')) { tasks.push(rowOf(d, 'Buat ' + D.DT[T.next].label + ' dari dokumen ini')); mineBy[T.next] = (mineBy[T.next] || 0) + 1; }
+    });
+    const near = Object.keys(B).map(k => B[k]).filter(x => x.q > 0 && x.e && this.days(x.e) <= 60).length;
+    const poDraft = docs.filter(d => d.type === 'po' && d.status === 'draft').length;
+    const soOpen = docs.filter(d => d.type === 'so' && d.status === 'submitted' && !docs.some(x => x.src === d.id && x.type === 'dn' && x.status !== 'cancelled')).length;
+    const tiles = [
+      { t: 'Penjualan November (DPP)', v: this.rp(-(G['4101'] || 0)), s: 'dari faktur yang sudah final', r: ['manajer', 'keuangan', 'penjualan'] },
+      { t: 'Piutang terbuka', v: this.rp(G['1201'] || 0), s: 'saldo akun 1201', r: ['manajer', 'keuangan', 'penjualan'] },
+      { t: 'Hutang usaha', v: this.rp(-(G['2101'] || 0)), s: 'saldo akun 2101', r: ['manajer', 'keuangan', 'pengadaan'] },
+      { t: 'Bets karantina QC', v: String(Q.size), s: 'menunggu pemeriksaan mutu', r: ['manajer', 'qc', 'produksi', 'gudang'] },
+      { t: 'Kedaluwarsa dalam 60 hari', v: String(near) + ' bets', s: 'keluarkan lebih dulu (FEFO)', r: ['manajer', 'gudang', 'qc', 'pengadaan', 'produksi'] },
+      { t: 'PO menunggu persetujuan', v: String(poDraft), s: 'status draf', r: ['manajer', 'pengadaan'] },
+      { t: 'Sales Order belum dikirim', v: String(soOpen), s: 'belum ada surat jalan', r: ['manajer', 'penjualan', 'gudang'] },
+      { t: 'Akun pengguna', v: '8', s: 'satu akun demo per peran', r: ['admin'] },
+      { t: 'Peran', v: '8', s: 'izin per aksi per dokumen', r: ['admin'] },
+      { t: 'Varian produk', v: '35', s: 'lima lini katalog ARAMU', r: ['admin'] }
+    ].filter(x => x.r.indexOf(role) >= 0).slice(0, 4);
+
+    const FLOWS = [
+      { t: 'Pembelian', s: 'Pesanan pemasok sampai pelunasan', k: ['po', 'grn', 'pinv', 'pay'] },
+      { t: 'Produksi', s: 'Resep sampai bets lulus QC', k: ['bom', 'wo', 'pe', 'qc'] },
+      { t: 'Penjualan', s: 'Pesanan pelanggan sampai kas masuk', k: ['so', 'dn', 'sinv', 'rcv'] }
+    ];
+    const flows = FLOWS.filter(f => f.k.some(k => D.DT[k].view.indexOf(role) >= 0)).map(f => ({ t: f.t, s: f.s, steps: f.k.map((k, i) => {
+      const vis = D.DT[k].view.indexOf(role) >= 0; const all = docs.filter(d => d.type === k);
+      const dr = all.filter(d => d.status === 'draft').length, fi = all.filter(d => d.status === 'submitted').length;
+      const mine = mineBy[k] || 0;
+      return { label: D.DT[k].label, notFirst: i > 0, locked: !vis, counts: vis ? dr + ' draf · ' + fi + ' final' : 'Tanpa akses',
+        hasMine: vis && mine > 0, mine: mine + ' menunggu Anda', cls: 'stp' + (vis && mine > 0 ? ' stp-mine' : ''),
+        title: vis ? 'Buka daftar ' + D.DT[k].label : 'Peran Anda tidak dapat melihat ' + D.DT[k].label,
+        go: () => this.go({ page: 'list', type: k, docId: null, sf: 'all', lq: '' }) };
+    }) }));
+
+    const canStock = D.PAGES.stock.view.indexOf(role) >= 0;
+    const attn = Object.keys(B).map(k => B[k]).filter(x => x.q > 0 && (Q.has(x.b) || (x.e && this.days(x.e) <= 60)))
+      .sort((a, b) => (Q.has(b.b) ? 1 : 0) - (Q.has(a.b) ? 1 : 0) || (a.e || '9').localeCompare(b.e || '9')).slice(0, 5)
+      .map(x => ({ item: D.ITEMS[x.i].n, batch: x.b, qty: this.qf(x.q) + ' ' + D.ITEMS[x.i].u, st: Q.has(x.b) ? 'Karantina QC' : this.days(x.e) + ' hari lagi', badge: Q.has(x.b) ? 'bd bd-q' : 'bd bd-w' }));
+
+    const chip = (on, t, title) => ({ t: t, cls: 'pc ' + (on ? 'pc-on' : 'pc-off'), title: title + (on ? ': ya' : ': tidak') });
+    const perm = D.ORDER.filter(t => D.DT[t].view.indexOf(role) >= 0).map(t => ({ label: D.DT[t].label, chips: [chip(true, 'L', 'Lihat'), chip(D.DT[t].create.indexOf(role) >= 0, 'B', 'Buat'), chip(D.DT[t].submit.indexOf(role) >= 0, 'F', 'Finalkan'), chip(D.DT[t].cancel.indexOf(role) >= 0, 'C', 'Batalkan')] }));
+    const intros = {
+      manajer: 'Anda menyetujui dokumen penting dan membatalkan dokumen final bila perlu. Semua modul terbuka untuk dilihat.',
+      pengadaan: 'Anda menyiapkan Purchase Order. PO baru berlaku setelah disetujui Manajer.',
+      gudang: 'Anda mencatat barang masuk dan keluar per bets. Surat Jalan memilih bets dengan FEFO.',
+      produksi: 'Anda membuat perintah dan hasil produksi. Bets baru berstatus karantina sampai lulus QC.',
+      qc: 'Anda memeriksa bets hasil produksi. Bets yang lulus baru boleh dikirim ke pelanggan.',
+      penjualan: 'Anda membuat Sales Order. Pengiriman diurus Gudang, faktur diurus Keuangan.',
+      keuangan: 'Anda mengurus tagihan, pembayaran, faktur, dan laporan. Jurnal terbentuk otomatis dari dokumen.',
+      admin: 'Anda mengelola pengguna, peran, dan data master. Admin tidak membuat transaksi.'
+    };
+    return {
+      intro: intros[role], tiles: tiles, hasTiles: tiles.length > 0, flows: flows, hasFlows: flows.length > 0,
+      tasks: tasks, taskCount: tasks.length, noTask: tasks.length === 0,
+      noTaskText: role === 'admin' ? 'Admin tidak menangani transaksi. Kelola akun dari menu Pengguna & Hak Akses.' : 'Dokumen baru yang perlu Anda proses akan muncul di sini.',
+      waiting: waiting, hasWaiting: waiting.length > 0,
+      hasAttn: canStock, attn: attn, noAttn: attn.length === 0, goStock: () => this.go({ page: 'stock', type: null, docId: null }),
+      perm: perm, noPerm: perm.length === 0
+    };
+  }
+
+  listV(t, docs, role, sf, lq) {
+    const D = this.D(); const T = D.DT[t];
+    const all = docs.filter(d => d.type === t).sort((a, b) => b.date.localeCompare(a.date) || b.no.localeCompare(a.no));
+    const cols = 'minmax(150px,1.2fr) minmax(170px,1.6fr) 110px minmax(130px,1fr) minmax(130px,1fr) 110px';
+    const byId = {}; docs.forEach(x => { byId[x.id] = x; });
+    const q = (lq || '').trim().toLowerCase();
+    const hit = d => !q || d.no.toLowerCase().indexOf(q) >= 0 || this.partyOf(d).toLowerCase().indexOf(q) >= 0;
+    const rows = all.filter(d => (sf === 'all' || d.status === sf) && hit(d)).map(d => ({ cols: cols, open: () => this.go({ page: 'doc', docId: d.id, it: null }), cells: [
+      { v: d.no, c: 'mono b' }, { v: this.partyOf(d), c: '' }, { v: this.df(d.date), c: 'mut' },
+      { v: d.src && byId[d.src] ? byId[d.src].no : '—', c: 'mono mut' }, { v: this.valText(d), c: 'r' }, { v: this.SL(d.status), c: this.BC(d.status) }] }));
+    const cnt = s => all.filter(d => s === 'all' || d.status === s).length;
+    const filters = [['all', 'Semua'], ['draft', 'Draf'], ['submitted', 'Final'], ['cancelled', 'Dibatalkan']].map(f => ({ t: f[1], n: String(cnt(f[0])), cls: 'tab' + (sf === f[0] ? ' tab-on' : ''), go: () => this.setState({ sf: f[0] }) }));
+    const canCreate = T.create.indexOf(role) >= 0;
+    let hint = '';
+    if (T.src) hint = T.label + ' tidak diketik dari nol. Buka ' + D.DT[T.src].label + ' yang sudah final, lalu pilih "Buat ' + T.label + '". Baris disalin otomatis.';
+    else if (!canCreate) hint = 'Peran Anda hanya dapat melihat daftar ini.';
+    const filtered = sf !== 'all' || !!q;
+    return {
+      group: this.GROUP(t), title: T.label, what: T.what,
+      byC: this.names(T.create), byF: this.names(T.submit), byX: this.names(T.cancel),
+      canNew: !T.src && canCreate, newDoc: () => this.newDoc(t), hint: hint, hasHint: !!hint,
+      filters: filters, q: lq || '', onQ: e => this.setState({ lq: e.target.value }),
+      empty: rows.length === 0, canReset: filtered && all.length > 0,
+      emptyT: all.length === 0 ? 'Belum ada ' + T.label : 'Tidak ada yang cocok',
+      emptyS: all.length === 0 ? (T.src ? 'Dokumen ini muncul setelah ' + D.DT[T.src].label + ' difinalkan.' : 'Dokumen pertama akan tampil di sini.') : 'Ubah filter status atau kata kunci pencarian.',
+      reset: () => this.setState({ sf: 'all', lq: '' }),
+      t: { cols: cols, head: [{ t: 'Nomor', c: '' }, { t: T.party, c: '' }, { t: 'Tanggal', c: '' }, { t: 'Sumber', c: '' }, { t: 'Nilai', c: 'r' }, { t: 'Status', c: '' }], rows: rows }
+    };
+  }
+
+  docV(d, docs, role, itab) {
+    const D = this.D(); const T = D.DT[d.type]; const I = D.ITEMS; const t = d.type;
+    const byId = {}; docs.forEach(x => { byId[x.id] = x; });
+    const can = (a, ty) => D.DT[ty || t][a].indexOf(role) >= 0;
+    const need = (a, ty) => 'Butuh peran ' + this.names(D.DT[ty || t][a]);
+    const hasChild = T.next && docs.some(x => x.src === d.id && x.type === T.next && x.status !== 'cancelled');
+    const mk = (label, a, ok, style, why) => ({ label: label, cls: 'btn' + (ok ? (style || '') : ''), locked: !ok, isPrint: a === 'print', reason: why || '', hasWhy: !!why, run: () => this.act(a) });
+    const actions = [];
+    if (d.status === 'draft') {
+      actions.push(mk('Finalkan', 'submit', can('submit'), ' btn-p', can('submit') ? (D.glOf(d).length || D.sleOf(d).length ? 'Menulis jurnal dan stok, lalu mengunci' : 'Mengunci dokumen') : need('submit')));
+      actions.push(mk('Simpan draf', 'save', can('create'), '', can('create') ? '' : need('create')));
+    }
+    if (d.status === 'submitted') {
+      if (T.next && !hasChild) actions.push(mk('Buat ' + D.DT[T.next].label, 'next', can('create', T.next), ' btn-p', can('create', T.next) ? 'Baris disalin otomatis' : need('create', T.next)));
+      actions.push(mk('Batalkan', 'cancel', can('cancel'), ' btn-d', can('cancel') ? 'Menambah baris pembalik' : need('cancel')));
+    }
+    if (d.status === 'cancelled') actions.push(mk('Buat revisi (Amend)', 'amend', can('create'), ' btn-p', can('create') ? 'Draf baru bernomor -1' : need('create')));
+    if (['po', 'dn', 'sinv'].indexOf(t) >= 0 && d.status !== 'draft') actions.push(mk('Cetak PDF', 'print', true, '', ''));
+
+    const life = [];
+    if (d.status === 'draft') { life.push({ t: 'Draf', cls: 'lc lc-cur', bar: false, done: false, x: false }); life.push({ t: 'Final', cls: 'lc', bar: true, done: false, x: false }); }
+    if (d.status === 'submitted') { life.push({ t: 'Draf', cls: 'lc lc-done', bar: false, done: true, x: false }); life.push({ t: 'Final', cls: 'lc lc-cur', bar: true, done: false, x: false }); }
+    if (d.status === 'cancelled') { life.push({ t: 'Draf', cls: 'lc lc-done', bar: false, done: true, x: false }); life.push({ t: 'Final', cls: 'lc lc-done', bar: true, done: true, x: false }); life.push({ t: 'Dibatalkan', cls: 'lc lc-x', bar: true, done: false, x: true }); }
+
+    const src = d.src && byId[d.src];
+    const fields = [
+      { l: 'Tanggal posting', v: this.df(d.date), c: '' },
+      { l: T.party, v: this.partyOf(d), c: 'b' }, { l: 'Dokumen sumber', v: src ? src.no : '—', c: 'mono' }
+    ];
+    if (t === 'wo' || t === 'pe') fields.push({ l: 'Jumlah produksi', v: this.qf(d.target) + ' ' + I[d.item].u, c: 'b' });
+    if (t === 'bom') fields.push({ l: 'Untuk produksi', v: d.per + ' ' + I[d.item].u, c: '' });
+    if (t === 'qc') fields.push({ l: 'Bets diperiksa', v: d.batch, c: 'mono b' });
+    if (d.amendNo) fields.push({ l: 'Revisi dari', v: d.amendNo, c: 'mono' });
+
+    let lt; let linesTitle = 'Baris barang'; let lineCount = '';
+    if (t === 'pay' || t === 'rcv') {
+      const cols = 'minmax(0,1fr) 200px'; linesTitle = 'Rincian pembayaran';
+      lt = { cols: cols, head: [{ t: 'Keterangan', c: '' }, { t: 'Jumlah', c: 'r' }], rows: [{ cols: cols, cells: [{ v: 'Pelunasan ' + (src ? src.no : ''), c: '' }, { v: this.rp(d.amount), c: 'r b' }] }] };
+    } else if (t === 'qc') {
+      const cols = 'minmax(0,1.5fr) minmax(0,1.2fr) minmax(0,.8fr) 100px'; linesTitle = 'Parameter uji'; lineCount = d.checks.length + ' parameter';
+      lt = { cols: cols, head: [{ t: 'Parameter', c: '' }, { t: 'Standar (contoh)', c: '' }, { t: 'Hasil', c: '' }, { t: 'Status', c: '' }], rows: d.checks.map(c => ({ cols: cols, cells: [{ v: c.p, c: '' }, { v: c.s, c: 'mut' }, { v: c.h, c: 'b' }, { v: 'Sesuai', c: 'bd bd-fi' }] })) };
+    } else {
+      const batch = ['grn', 'pe', 'dn', 'adj'].indexOf(t) >= 0;
+      const dirc = t === 'pe';
+      if (t === 'bom') linesTitle = 'Komposisi bahan (contoh)';
+      if (t === 'pe') linesTitle = 'Bahan keluar dan barang jadi masuk';
+      lineCount = d.lines.length + ' baris';
+      const priceLbl = { po: 'Harga', so: 'Harga', pinv: 'Harga', sinv: 'Harga', grn: 'Harga PO' }[t] || 'Biaya rata-rata';
+      const head = [{ t: 'Item', c: '' }]; const cw = ['minmax(150px,1.6fr)'];
+      if (dirc) { head.push({ t: 'Arah', c: '' }); cw.push('80px'); }
+      if (batch) { head.push({ t: 'Bets', c: '' }, { t: 'Kedaluwarsa', c: '' }); cw.push('minmax(120px,1fr)', '110px'); }
+      head.push({ t: 'Qty', c: 'r' }, { t: 'Satuan', c: '' }, { t: priceLbl, c: 'r' }, { t: 'Jumlah', c: 'r' }); cw.push('80px', '64px', 'minmax(100px,.9fr)', 'minmax(110px,1fr)');
+      const cols = cw.join(' ');
+      lt = { cols: cols, head: head, rows: d.lines.map(l => {
+        const cells = [{ v: I[l.i].n, c: 'b' }];
+        if (dirc) cells.push({ v: l.dir > 0 ? 'Masuk' : 'Keluar', c: l.dir > 0 ? 'pos' : 'neg' });
+        if (batch) cells.push({ v: l.b || '—', c: 'mono' + (l.b === 'STOK KURANG' ? ' neg' : '') }, { v: this.df(l.e), c: 'mut' });
+        cells.push({ v: this.qf(l.q), c: 'r' }, { v: I[l.i].u, c: 'mut' }, { v: this.rp(l.r), c: 'r' }, { v: this.rp(l.q * l.r), c: 'r b' });
+        return { cols: cols, cells: cells };
+      }) };
+    }
+
+    const v = D.sum(d); let totals = [];
+    if (['po', 'so', 'pinv', 'sinv'].indexOf(t) >= 0) totals = [{ l: 'Subtotal (DPP)', v: this.rp(v), c: 'tot' }, { l: 'PPN 12% × DPP nilai lain 11/12', v: this.rp(D.ppn(v)), c: 'tot mut' }, { l: 'Total', v: this.rp(v + D.ppn(v)), c: 'tot tot-b' }];
+    if (['grn', 'dn', 'adj'].indexOf(t) >= 0) totals = [{ l: 'Nilai persediaan', v: this.rp(v), c: 'tot tot-b' }];
+    if (t === 'pe') { const c = D.cons(d); totals = [{ l: 'Biaya bahan per ' + I[d.item].u, v: this.rp(c / d.target), c: 'tot mut' }, { l: 'Biaya bahan terpakai', v: this.rp(c), c: 'tot tot-b' }]; }
+    if (t === 'bom') totals = [{ l: 'Per ' + I[d.item].u, v: this.rp(v / d.per), c: 'tot mut' }, { l: 'Biaya bahan per ' + d.per + ' ' + I[d.item].u, v: this.rp(v), c: 'tot tot-b' }];
+    if (t === 'wo') totals = [{ l: 'Perkiraan biaya bahan', v: this.rp(v), c: 'tot tot-b' }];
+
+    const glr = D.glOf(d); const sler = D.sleOf(d);
+    const gl = glr.map(x => ({ cells: [{ v: x[0] + ' ' + D.ACC[x[0]], c: '' }, { v: x[1] ? this.rp(x[1]) : '', c: 'r' }, { v: x[2] ? this.rp(x[2]) : '', c: 'r' }] }));
+    const sle = sler.map(s => ({ cells: [{ v: I[s.i].n, c: '' }, { v: s.b || '—', c: 'mono' }, { v: (s.q > 0 ? '+' : '') + this.qf(s.q) + ' ' + I[s.i].u, c: 'r ' + (s.q > 0 ? 'pos' : 'neg') }] }));
+    if (d.status === 'cancelled') {
+      glr.forEach(x => gl.push({ cells: [{ v: x[0] + ' ' + D.ACC[x[0]] + ' (pembalik)', c: 'mut' }, { v: x[2] ? this.rp(x[2]) : '', c: 'r mut' }, { v: x[1] ? this.rp(x[1]) : '', c: 'r mut' }] }));
+      sler.forEach(s => sle.push({ cells: [{ v: I[s.i].n + ' (pembalik)', c: 'mut' }, { v: s.b || '—', c: 'mono mut' }, { v: (s.q < 0 ? '+' : '') + this.qf(-s.q) + ' ' + I[s.i].u, c: 'r mut' }] }));
+    }
+    if (glr.length) { const td = glr.reduce((a, x) => a + x[1], 0), tc = glr.reduce((a, x) => a + x[2], 0); gl.push({ cells: [{ v: td === tc ? 'Total, seimbang' : 'Total, TIDAK seimbang', c: 'b' }, { v: this.rp(td), c: 'r b' }, { v: this.rp(tc), c: 'r b' }] }); }
+    let postNote;
+    if (!glr.length && !sler.length) postNote = t === 'qc' ? 'Tidak menulis jurnal. Saat difinalkan dengan hasil lulus, bets ' + d.batch + ' dilepas dari karantina dan bisa dipilih Surat Jalan.' : 'Dokumen ini tidak menulis ke buku besar maupun stok. Fungsinya mengunci kesepakatan dan memicu langkah berikutnya.';
+    else if (d.status === 'draft') postNote = 'Belum ada yang ditulis. Saat difinalkan, baris di bawah ditulis sekaligus dalam satu transaksi database.';
+    else if (d.status === 'submitted') postNote = 'Sudah ditulis. Baris ledger tidak bisa diubah atau dihapus.';
+    else postNote = 'Baris asli tetap ada. Pembatalan menambah baris pembalik dengan nilai berlawanan, sehingga saldonya kembali nol.';
+    const hasGL = gl.length > 0, hasSLE = sle.length > 0;
+    const tab = itab && ((itab === 'gl' && hasGL) || (itab === 'sle' && hasSLE)) ? itab : (hasGL ? 'gl' : 'sle');
+    const impTabs = [{ k: 'gl', t: 'Jurnal (' + glr.length + ')' }, { k: 'sle', t: 'Mutasi stok (' + sler.length + ')' }].map(x => ({ t: x.t, cls: 'sg' + (tab === x.k ? ' sg-on' : ''), go: () => this.setState({ it: x.k }) }));
+
+    let root = d; const seen = {};
+    while (root.src && byId[root.src] && !seen[root.id]) { seen[root.id] = 1; root = byId[root.src]; }
+    const flow = [];
+    const walk = (x, dep) => {
+      const vis = D.DT[x.type].view.indexOf(role) >= 0; const cur = x.id === d.id;
+      flow.push({ lab: D.DT[x.type].label, no: vis ? x.no : 'Tidak ada akses', sl: vis ? this.SL(x.status) : 'Terkunci', badge: vis ? this.BC(x.status) : 'bd bd-nx', cls: 'step' + (cur ? ' step-on' : ''), ind: Math.min(dep, 5) * 14, locked: !vis || cur, open: () => this.go({ page: 'doc', docId: x.id, it: null }) });
+      if (cur && x.status === 'submitted' && D.DT[x.type].next && !hasChild) flow.push({ lab: D.DT[D.DT[x.type].next].label, no: 'Belum dibuat', sl: 'Berikutnya', badge: 'bd bd-nx', cls: 'step', ind: Math.min(dep + 1, 5) * 14, locked: true, open: () => {} });
+      docs.filter(c => c.src === x.id).sort((a, b) => D.ORDER.indexOf(a.type) - D.ORDER.indexOf(b.type) || a.no.localeCompare(b.no)).forEach(c => walk(c, dep + 1));
+    };
+    walk(root, 0);
+
+    const by = d.by || T.create[0]; const audit = [{ t: 'Dibuat ' + this.df(d.date), u: 'demo.' + by }];
+    if (d.status !== 'draft') audit.push({ t: 'Difinalkan', u: 'demo.' + (d.sby || T.submit[0]) });
+    if (d.status === 'cancelled') audit.push({ t: 'Dibatalkan', u: 'demo.' + (d.cby || T.cancel[0]) });
+
+    return {
+      no: d.no, typeLabel: T.label, what: T.what, statusLabel: this.SL(d.status), badge: this.BC(d.status), life: life,
+      back: () => this.go({ page: 'list', type: t, docId: null, it: null }), actions: actions, fields: fields,
+      note: d.note || '', hasNote: !!d.note, lt: lt, linesTitle: linesTitle, lineCount: lineCount, totals: totals, hasTotals: totals.length > 0,
+      gl: gl, sle: sle, hasTabs: hasGL && hasSLE, impTabs: impTabs, showGL: hasGL && tab === 'gl', showSLE: hasSLE && tab === 'sle',
+      postNote: postNote, flow: flow, audit: audit
+    };
+  }
+
+  stockV(docs, pf) {
+    const D = this.D(); const I = D.ITEMS; const B = D.balances(docs), Q = D.quarantine(docs);
+    const all = Object.keys(B).map(k => B[k]).filter(x => x.q > 0.0001).sort((a, b) => a.i.localeCompare(b.i) || (a.e || '9999').localeCompare(b.e || '9999'));
+    const rank = {}; const rk = {};
+    all.forEach(x => { if (!Q.has(x.b)) { rk[x.i] = (rk[x.i] || 0) + 1; rank[x.i + '|' + x.b] = rk[x.i]; } });
+    const rows0 = all.filter(x => pf === 'all' || (pf === 'fg' ? I[x.i].fg : !I[x.i].fg));
+    const cols = 'minmax(170px,1.6fr) minmax(120px,1fr) minmax(130px,1fr) 110px 90px 110px minmax(110px,1fr) 56px 160px';
+    const rows = rows0.map(x => {
+      const dd = x.e ? this.days(x.e) : null;
+      const st = Q.has(x.b) ? ['Karantina QC', 'bd bd-q'] : (dd !== null && dd <= 60 ? ['Segera kedaluwarsa', 'bd bd-w'] : ['Tersedia', 'bd bd-fi']);
+      return { cols: cols, cells: [
+        { v: I[x.i].n, c: 'b' }, { v: I[x.i].w, c: 'mut' }, { v: x.b, c: 'mono' }, { v: this.df(x.e), c: '' },
+        { v: dd === null ? '—' : dd + ' hari', c: 'r ' + (dd !== null && dd <= 60 ? 'neg' : 'mut') },
+        { v: this.qf(x.q) + ' ' + I[x.i].u, c: 'r b' }, { v: this.rp(x.q * I[x.i].c), c: 'r' },
+        { v: rank[x.i + '|' + x.b] ? String(rank[x.i + '|' + x.b]) : '—', c: 'r mono' }, { v: st[0], c: st[1] }] };
+    });
+    const val = f => all.filter(f).reduce((a, x) => a + x.q * I[x.i].c, 0);
+    return {
+      tiles: [{ t: 'Nilai bahan dan kemasan', v: this.rp(val(x => !I[x.i].fg)) }, { t: 'Nilai barang jadi', v: this.rp(val(x => I[x.i].fg)) }, { t: 'Bets aktif', v: String(all.length) }, { t: 'Bets karantina QC', v: String(Q.size) }],
+      filters: [['all', 'Semua bets'], ['rm', 'Bahan dan kemasan'], ['fg', 'Barang jadi']].map(f => ({ t: f[1], cls: 'sg' + (pf === f[0] ? ' sg-on' : ''), go: () => this.setState({ pf: f[0] }) })),
+      t: { cols: cols, head: [{ t: 'Item', c: '' }, { t: 'Gudang', c: '' }, { t: 'Bets', c: '' }, { t: 'Kedaluwarsa', c: '' }, { t: 'Sisa', c: 'r' }, { t: 'Qty', c: 'r' }, { t: 'Nilai', c: 'r' }, { t: 'FEFO', c: 'r' }, { t: 'Status', c: '' }], rows: rows }
+    };
+  }
+
+  itemsV(role, lf) {
+    const D = this.D(); const SW = this.SW();
+    const filters = [['all', 'Semua 35']].concat(D.LINES.map(l => [l.k, l.n + ' ' + l.v.length])).map(f => ({ t: f[1], cls: 'sg' + (lf === f[0] ? ' sg-on' : ''), go: () => this.setState({ lf: f[0] }) }));
+    return {
+      filters: filters, rows: D.PRODUCTS.filter(p => lf === 'all' || p.lk === lf).map(p => Object.assign({}, p, { sw: SW[p.name] || '#9DB394' })),
+      canAdd: role === 'admin', add: () => this.msg('info', 'Form item baru berisi kode, nama, lini, satuan, masa simpan, dan konversi satuan. Tombol ini hanya tampil untuk Admin.')
+    };
+  }
+
+  accessV() {
+    const D = this.D();
+    const cols = 'minmax(190px,1.5fr) repeat(8,minmax(96px,1fr))';
+    const chip = (on, t, title) => ({ t: t, cls: 'pc ' + (on ? 'pc-on' : 'pc-off'), title: title + (on ? ': ya' : ': tidak') });
+    const rows = D.ORDER.map(t => {
+      const T = D.DT[t];
+      return { label: T.label, roles: D.ROLES.map(r => ({ chips: [chip(T.view.indexOf(r.id) >= 0, 'L', r.short + ' lihat'), chip(T.create.indexOf(r.id) >= 0, 'B', r.short + ' buat'), chip(T.submit.indexOf(r.id) >= 0, 'F', r.short + ' finalkan'), chip(T.cancel.indexOf(r.id) >= 0, 'C', r.short + ' batalkan')] })) };
+    }).concat(Object.keys(D.PAGES).map(p => ({ label: D.PAGES[p].label, roles: D.ROLES.map(r => ({ chips: [chip(D.PAGES[p].view.indexOf(r.id) >= 0, 'L', r.short + ' lihat')] })) })));
+    return { cols: cols, head: ['Dokumen / halaman'].concat(D.ROLES.map(r => r.short)), rows: rows, users: D.ROLES.map(r => ({ ini: r.ini, email: 'demo.' + r.id + '@aramu.test', label: r.label, desc: r.desc })) };
+  }
+
+  loginV(st) {
+    const D = this.D();
+    const demos = D.ROLES.map(r => ({ ini: r.ini, label: r.label, email: 'demo.' + r.id + '@aramu.test', menus: this.menusFor(r.id).reduce((a, g) => a + g.items.length, 0) + ' menu',
+      cls: 'demo' + (st.pick === r.id ? ' demo-on' : ''), pick: () => this.setState({ pick: r.id, em: 'demo.' + r.id + '@aramu.test', pw: 'password', err: null }) }));
+    const submit = e => {
+      if (e && e.preventDefault) e.preventDefault();
+      const em = (this.st().em || '').trim().toLowerCase(); const pw = this.st().pw || '';
+      if (!em || !pw) return this.setState({ err: 'Isi email dan kata sandi, atau pilih salah satu akun demo di bawah.' });
+      const r = D.ROLES.find(x => 'demo.' + x.id + '@aramu.test' === em);
+      if (!r || pw !== 'password') return this.setState({ err: 'Email atau kata sandi tidak cocok. Periksa lagi, atau pilih akun demo di bawah.' });
+      this.setState({ role: r.id, page: 'home', type: null, docId: null, sf: 'all', lq: '', gq: '', err: null, toast: null });
+    };
+    const pr = st.pick ? D.RL[st.pick] : null;
+    return { email: st.em, pw: st.pw, err: st.err || '', hasErr: !!st.err, demos: demos, submit: submit,
+      cta: pr ? 'Masuk sebagai ' + pr.short : 'Masuk',
+      onEmail: e => this.setState({ em: e.target.value, err: null, pick: null }), onPw: e => this.setState({ pw: e.target.value, err: null }) };
+  }
+
+  searchV(docs, role, gq) {
+    const D = this.D(); const q = (gq || '').trim().toLowerCase();
+    const res = !q ? [] : docs.filter(d => D.DT[d.type].view.indexOf(role) >= 0 && (d.no.toLowerCase().indexOf(q) >= 0 || this.partyOf(d).toLowerCase().indexOf(q) >= 0)).slice(0, 6)
+      .map(d => ({ no: d.no, label: D.DT[d.type].label, party: this.partyOf(d), sl: this.SL(d.status), badge: this.BC(d.status), open: () => this.go({ page: 'doc', docId: d.id, it: null }) }));
+    return { q: gq || '', open: !!q, res: res, none: !!q && res.length === 0,
+      onQ: e => this.setState({ gq: e.target.value }),
+      onKey: e => { if (e.key === 'Escape') this.setState({ gq: '' }); if (e.key === 'Enter' && res.length) res[0].open(); } };
+  }
+
+  renderVals() {
+    const D = this.D(); const IC = this.IC(); const st = this.st(); const docs = st.docs || D.DOCS; const role = st.role;
+    const base = { isLogin: !role, isApp: !!role, login: {}, pg: {}, menu: [], homeNav: {}, me: {}, crumbs: [], gs: {}, home: {}, list: {}, doc: {}, stock: {}, ledger: {}, items: {}, access: {}, toast: {}, hasToast: false };
+    if (!role) { base.login = this.loginV(st); return base; }
+    const R = D.RL[role];
+    let page = st.page;
+    const canPage = p => D.PAGES[p].view.indexOf(role) >= 0;
+    let d = null;
+    if (page === 'doc') { d = docs.find(x => x.id === st.docId); if (!d || D.DT[d.type].view.indexOf(role) < 0) page = 'home'; }
+    if (page === 'list' && (!st.type || D.DT[st.type].view.indexOf(role) < 0)) page = 'home';
+    if (['stock', 'ledger', 'items', 'access'].indexOf(page) >= 0 && !canPage(page)) page = 'home';
+    const activeType = page === 'list' ? st.type : (page === 'doc' && d ? d.type : null);
+    const drafts = t => docs.filter(x => x.type === t && x.status === 'draft' && (D.DT[t].submit.indexOf(role) >= 0)).length;
+    const menu = this.menusFor(role).map(g => ({ title: g.title, items: g.items.map(k => {
+      if (k[0] === '@') { const p = k.slice(1); return { label: D.PAGES[p].label, ic: IC[p], cnt: '', hasCnt: false, cls: 'nav' + (page === p ? ' nav-on' : ''), go: () => this.go({ page: p, type: null, docId: null }) }; }
+      const n = drafts(k);
+      return { label: D.DT[k].label, ic: IC[k], cnt: String(n), hasCnt: n > 0, cls: 'nav' + (activeType === k ? ' nav-on' : ''), go: () => this.go({ page: 'list', type: k, docId: null, sf: 'all', lq: '' }) };
+    }) }));
+    const titles = { home: 'Beranda', stock: 'Stok & Bets', ledger: 'Buku Besar & Laporan', items: 'Item & Produk', access: 'Pengguna & Hak Akses' };
+    const groups = { stock: 'Gudang', ledger: 'Keuangan', items: 'Data Master', access: 'Sistem' };
+    let cr = [titles[page] || ''];
+    if (page === 'list') cr = [this.GROUP(st.type), D.DT[st.type].label];
+    if (page === 'doc' && d) cr = [this.GROUP(d.type), D.DT[d.type].label, d.no];
+    if (groups[page]) cr = [groups[page], titles[page]];
+    const crumbs = cr.map((t, i) => ({ t: t, sep: i > 0, last: i === cr.length - 1, mid: i < cr.length - 1 }));
+    const tk = st.toast ? st.toast.k : 'ok';
+    const out = Object.assign(base, {
+      pg: { home: page === 'home', list: page === 'list', doc: page === 'doc', stock: page === 'stock', ledger: page === 'ledger', items: page === 'items', access: page === 'access' },
+      menu: menu, crumbs: crumbs, gs: this.searchV(docs, role, st.gq),
+      homeNav: { ic: IC.home, cls: 'nav' + (page === 'home' ? ' nav-on' : ''), go: () => this.go({ page: 'home', type: null, docId: null }) },
+      me: { ini: R.ini, short: R.short, email: 'demo.' + R.id + '@aramu.test', label: R.label, logout: () => this.setState({ role: null, page: 'home', type: null, docId: null, toast: null, gq: '', pick: null, em: '', pw: '', err: null }) },
+      hasToast: !!st.toast,
+      toast: st.toast ? { m: st.toast.m, cls: 'toast toast-' + tk, ok: tk === 'ok', err: tk === 'err', info: tk === 'info', title: { ok: 'Berhasil', err: 'Tidak bisa dilanjutkan', info: 'Catatan prototipe' }[tk], close: () => this.setState({ toast: null }) } : {}
+    });
+    if (page === 'home') out.home = this.homeV(role, docs);
+    if (page === 'list') out.list = this.listV(st.type, docs, role, st.sf, st.lq);
+    if (page === 'doc') out.doc = this.docV(d, docs, role, st.it);
+    if (page === 'stock') out.stock = this.stockV(docs, st.pf);
+    if (page === 'ledger') out.ledger = this.ledgerV(docs);
+    if (page === 'items') out.items = this.itemsV(role, st.lf);
+    if (page === 'access') out.access = this.accessV();
+    return out;
+  }
+}
+</script>
+</body>
+</html>
