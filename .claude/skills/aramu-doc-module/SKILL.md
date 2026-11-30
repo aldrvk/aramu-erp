@@ -21,7 +21,7 @@ Kerjakan **satu** jenis dokumen saja: `$ARGUMENTS`. Jangan menyentuh modul lain,
 - Baca bagian-bagian berikut:
   - `config/aramu_permissions.php` untuk kunci `$ARGUMENTS`: label, prefix, sumber, berikutnya, dan izin
   - `docs/business-rules.md` untuk alur, jurnal, dan aturan stok dokumen ini
-  - fungsi `docV()`, `glOf()`, `sleOf()`, dan `makeNext()` di `docs/prototype/Main.dc.html`
+  - fungsi `docV()`, `glOf()`, `sleOf()`, dan `makeNext()` di `docs/prototype/Main.v2.dc.html`
 
 ## 1. Rencana dulu
 

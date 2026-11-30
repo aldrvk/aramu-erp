@@ -46,7 +46,7 @@ Setelah lulus, minta: `Commit perubahan ini.` Skill `/simplify` akan berjalan du
 ### 3. Izin ke React, sidebar, dan kerangka UI (S0-09)
 
 ```
-Kirim daftar izin user yang login ke React sebagai shared prop Inertia. Buat layout ERP: sidebar yang menyaring menu berdasarkan izin .view (kelompok modul seperti MENU di @docs/prototype/Main.dc.html), nama akun dan peran di kanan atas, serta komponen DocStatusBadge, DocActions, LinkedDocs, dan DataTable di resources/js/components/erp. Ikuti skill aramu-ui. Tulis tes bahwa setiap akun demo hanya menerima izin miliknya.
+Kirim daftar izin user yang login ke React sebagai shared prop Inertia. Buat layout ERP: sidebar yang menyaring menu berdasarkan izin .view (kelompok modul seperti MENU di @docs/prototype/Main.v2.dc.html), nama akun dan peran di kanan atas, serta komponen DocStatusBadge, DocActions, LinkedDocs, dan DataTable di resources/js/components/erp. Ikuti skill aramu-ui. Tulis tes bahwa setiap akun demo hanya menerima izin miliknya.
 ```
 
 ### 4. Kernel dokumen (S0-05)

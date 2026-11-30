@@ -6,7 +6,7 @@ ERP web kustom untuk PT Kebaikan Alam Indonesia (merek ARAMU, minuman botanikal,
 
 ## Stack
 
-Laravel, Inertia, React, TypeScript, Tailwind, dan shadcn/ui, dengan MySQL 8. Arsitekturnya modular monolith dalam satu repositori. RBAC memakai `spatie/laravel-permission`. Tes memakai Pest dan Vitest.
+Laravel, Inertia, React, TypeScript, Tailwind, dan shadcn/ui, dengan MySQL 8. Arsitekturnya modular monolith dalam satu repositori. RBAC memakai `spatie/laravel-permission`. Tes memakai Pest.
 
 ## Baca sebelum mengubah kode
 

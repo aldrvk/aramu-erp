@@ -17,7 +17,7 @@ Acuan: `CLAUDE.md`, `docs/business-rules.md`, `docs/rbac.md`, `config/aramu_perm
   - simpan, finalkan, batalkan, amend, dan buat dokumen turunan
   - halaman detail berisi alur dokumen, dampak jurnal dan stok, serta jejak audit
   Semua aturan di business-rules.md (FEFO, karantina QC, stok negatif ditolak, jurnal seimbang, cancel ditolak jika ada turunan final, pembuat bukan penyetuju) dijalankan di Action dan diuji.
-- Cetak PDF untuk PO, Surat Jalan, dan Faktur dengan kop ARAMU, memakai barryvdh/laravel-dompdf.
+- ~~Cetak PDF untuk PO, Surat Jalan, dan Faktur dengan kop ARAMU, memakai barryvdh/laravel-dompdf.~~ Dibatalkan pemilik (2026-11-30): dompdf tidak dipasang, tombol Cetak PDF tidak ditampilkan.
 - Admin dapat menambah, mengubah, dan menonaktifkan item, pemasok, pelanggan, gudang, dan akun. Admin juga dapat menambah pengguna, mengganti peran, dan menonaktifkan akun. Peran lain hanya bisa melihat.
 - Laporan: neraca saldo, laba rugi, neraca, buku besar per akun, dan kartu stok per item dan bets, dengan filter periode.
 - Beranda per peran (KPI, peta alur bisnis, tugas, bets perlu perhatian), pencarian dokumen di header, dan notifikasi sukses atau gagal memakai sonner.
@@ -36,7 +36,7 @@ Setiap fase:
 - Ajukan rencana dulu, lalu kerjakan setelah disetujui.
 - Di akhir fase jalankan `./vendor/bin/pint`, `./vendor/bin/phpstan analyse`, `php artisan test`, `npm run types`, `npm run lint`, dan `npm run build`.
 - Setelah itu jalankan skill anti-slop dan simplify pada diff.
-- Centang checklist, catat di docs/progress.md, lalu commit di branch feat/ui-redesign-v2.
+- Centang checklist, catat di docs/progress.md, lalu laporkan daftar file yang diubah dan usulan pesan commit. Pemilik yang meng-commit.
 
 antislop: mode DURING (tersimpan di `%APPDATA%\antislop\settings.json`). Di Fase 7 jalankan juga audit AFTER sebagai pemeriksaan terakhir.
 
@@ -237,11 +237,23 @@ Semua pertanyaan ini menyentuh berkas yang dilindungi atau mengubah arah. Karena
 - **Q7. Commit Fase 0.** Perubahan `docs/design-system.md`, berkas ini, dan `docs/progress.md` belum di-commit.
   - Usul: commit `docs(ui): add redesign plan and v2 overrides` setelah rencana ini disetujui, termasuk revisinya.
 
+### 6.9 Keputusan pemilik (2026-11-30)
+
+- **Q1:** usul diterima. Hanya string `description` untuk PO, BoM, dan Penyesuaian Stok di `config/aramu_permissions.php` yang diubah menjadi satu kalimat tanpa kata "prototipe". Peran, izin, dan alur tidak berubah.
+- **Q2:** usul diterima. Profil tampilan per peran pindah ke `lang/id/roles.php`.
+- **Q3:** lucide tetap dipakai sesuai pemetaan di `design-system.md` bagian 5.
+- **Q4:** usul diterima. URL mengikuti `design-system.md` bagian 6 (`/{modul}/{dokumen}`, `/stok`, `/laporan`, `/item`, `/akses`, `/dashboard`), dipindah per modul.
+- **Q5:** pengembangan memakai MySQL DBngin di 127.0.0.1:3306 (database `aramu_erp`). Tes memakai database MySQL `aramu_erp_testing`, bukan SQLite. Sail dihapus.
+- **Q6:** usul diterima. Stok & Bets dan Buku Besar membaca ledger sungguhan sejak Kernel selesai, dengan saldo awal di-seed dari `SimulationData`.
+- **Q7:** tidak berlaku lagi. Dokumen Fase 0 sudah masuk commit `1f721c6`.
+
+Urutan fase sekarang mengikuti `docs/prompts-penyelesaian.md`: Fase 1 menjadi P1a, Fase 2 menjadi P1b, Fase 3 sampai 5 menjadi P2 sampai P4, Fase 6 dibagi ke P5 dan P7, Fase 7 menjadi P7 dan P8. Paket yang dipasang: laravel/fortify, sonner, larastan, dan ESLint. Vitest, barryvdh/laravel-dompdf, dan Laravel Boost tidak dipasang, sehingga butir PDF di Fase 6 dan tes Vitest di `docs/prompts-redesign.md` langkah 5 tidak dikerjakan. Commit dijalankan pemilik, bukan agen.
+
 ---
 
 ## 7. Checklist fase
 
-Setiap fase ditutup dengan: pint, phpstan, test, `npm run types`, `npm run lint`, `npm run build`, antislop (Delivery Gate) dan simplify pada diff, centang checklist ini, catat di `docs/progress.md`, lalu commit.
+Setiap fase ditutup dengan: pint, phpstan, test, `npm run types`, `npm run lint`, `npm run build`, antislop (Delivery Gate) dan simplify pada diff, centang checklist ini, catat di `docs/progress.md`, lalu laporkan file yang diubah dan usulan pesan commit.
 
 ### Fase 1: token, font, layout, login
 - [ ] Tooling: pasang larastan (`phpstan.neon`), ESLint dengan script `npm run lint`, dan `sonner`
@@ -333,7 +345,7 @@ Setiap fase ditutup dengan: pint, phpstan, test, `npm run types`, `npm run lint`
   - server menolak aksi tanpa izin
 - [ ] Pengguna: tambah, ganti peran, dan nonaktifkan (hanya Admin). Matriks izin dan aturan pemisahan tugas dikirim dari server.
 - [ ] Laporan dengan filter periode: neraca saldo, laba rugi, neraca, buku besar per akun, dan kartu stok per item dan bets
-- [ ] PDF dengan kop ARAMU untuk PO, Surat Jalan, dan Faktur (barryvdh/laravel-dompdf). Tombol Cetak PDF baru ditampilkan setelah fitur ini berjalan.
+- ~~PDF dengan kop ARAMU untuk PO, Surat Jalan, dan Faktur (barryvdh/laravel-dompdf).~~ Dibatalkan, lihat 6.9.
 - [ ] Beranda per peran: `KpiStrip`, `FlowMap`, kotak tugas, bets perlu perhatian, dan `PermChips`
 - [ ] Pencarian dokumen di header, dari server dan disaring izin view
 - [ ] `app/Prototype`, `HomeController`, dan `PageController` prototipe dihapus. `PrototypeTest` dan `SimulationTest` tidak tersisa (ekspektasinya sudah dipindah).

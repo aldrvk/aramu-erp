@@ -3,7 +3,7 @@
 namespace App\Prototype;
 
 /**
- * Data simulasi prototipe, dipindah dari docs/prototype/Main.dc.html.
+ * Data simulasi prototipe, dipindah dari docs/prototype/Main.v2.dc.html.
  * Semua nama pihak, harga, resep, dan hasil uji adalah contoh, bukan data mitra.
  * Kelas ini dibuang setelah master data dan dokumen tersimpan di database (M1 sampai M3).
  */

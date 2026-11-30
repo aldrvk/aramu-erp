@@ -8,7 +8,7 @@ paths:
 
 # Tampilan ERP ARAMU v2
 
-Sumber kebenaran: `docs/design-system.md`. Acuan visual: `docs/prototype/Main.v2.dc.html` (class CSS di `<helmet>`, fungsi `homeV()`, `listV()`, `docV()`, `loginV()`). Prototipe v1 (`Main.dc.html`) hanya dipakai untuk aturan bisnis, bukan tampilan.
+Sumber kebenaran: `docs/design-system.md`. Acuan visual: `docs/prototype/Main.v2.dc.html` (class CSS di `<helmet>`, fungsi `homeV()`, `listV()`, `docV()`, `loginV()`). Fungsi aturan bisnis (`act()`, `glOf()`, `sleOf()`, `fefo()`, `quarantine()`) juga ada di berkas yang sama.
 
 ## Sebelum menulis kode
 

@@ -5,7 +5,7 @@ Target: prototipe yang bisa didemokan ke mitra dan dosen, dengan alur per peran 
 ## Tonggak
 
 ### M1. Fondasi
-- [ ] Laravel Boost dan `CLAUDE.md` digabung (`@AGENTS.md` terbaca). AGENTS.md masih berisi instruksi bootstrap, `laravel/boost` belum ada di `composer.json`.
+- [x] ~~Laravel Boost dan `CLAUDE.md` digabung~~ Boost tidak dipakai (keputusan 2026-11-30). Instruksi pemasangannya dihapus dari AGENTS.md.
 - [x] RBAC: spatie, HasRoles, RolePermissionSeeder, DemoUserSeeder, RolePermissionTest hijau. Sisa: `DatabaseSeeder` belum memanggil kedua seeder dan masih membuat "Test User".
 - [ ] Layout ERP: sidebar per izin, akun dan peran di kanan atas, komponen `components/erp`. Sudah ada dalam gaya v1 dengan peran dari session, belum dari user login.
 - [ ] Master data: item (35 produk + bahan), satuan, gudang, bets, akun, pemasok, pelanggan (seeder simulasi)
@@ -80,6 +80,8 @@ Cara migrasi bertahap tanpa merusak demo:
 
 ### Skill yang bertentangan dengan aturan umum
 
+Sudah diperbaiki 2026-11-30: langkah git di `mulai-sesi` dan `selesai-sesi` diganti laporan file dan usulan pesan commit, cek branch memakai `git status -sb`, dan rujukan `Main.dc.html` diganti `Main.v2.dc.html`. Tabel di bawah disimpan sebagai catatan audit.
+
 | Skill | Baris | Masalah | Usulan |
 |---|---|---|---|
 | `selesai-sesi` | 3 | Deskripsi "lalu membuat commit yang bersih" | "lalu menyiapkan usulan pesan commit" |
@@ -99,6 +101,8 @@ Rujukan git lain di luar skill: `CLAUDE.md` bagian Git (Definition of Done "CI h
 
 ### Pertentangan antara `docs/prompts-penyelesaian.md` dan dokumen lain
 
+Semua butir di bawah sudah diputuskan pemilik (lihat Keputusan 2026-11-30) dan `prompts-penyelesaian.md` sudah diperbarui.
+
 1. Pengelompokan menu P7 (Beranda, Penjualan, Pembelian, Produksi & QC, Gudang, Keuangan, Master Data, Pengaturan) berbeda dengan `design-system.md` bagian 5 (Pembelian, Produksi, Penjualan, Gudang, Keuangan, Data Master, Sistem).
 2. P2 "Faktur dari Surat Jalan/SO", sedangkan config `sales_invoice.source` hanya `delivery_note`.
 3. P2 "Penerimaan Kas melunasi satu atau beberapa faktur", sedangkan business-rules memakai satu `source_type`/`source_id` per dokumen.
@@ -110,11 +114,12 @@ Rujukan git lain di luar skill: `CLAUDE.md` bagian Git (Definition of Done "CI h
 
 ## Rencana P1 sampai P8
 
-Urutan dari `docs/prompts-penyelesaian.md` dipertahankan, dengan dua penyesuaian: P1 dipecah karena login dan tooling harus ada sebelum Kernel bisa mencatat `created_by` dan diuji per akun, dan bagian tampilan yang dipakai semua halaman (token, font, shell) dikerjakan di P1a supaya halaman modul P2 sampai P5 langsung dibangun dengan komponen v2, tidak dibangun dua kali.
+Disetujui pemilik 2026-11-30. P1 dipecah karena login dan tooling harus ada sebelum Kernel bisa mencatat `created_by` dan diuji per akun, dan bagian tampilan yang dipakai semua halaman (token, font, shell) dikerjakan di P1a supaya halaman modul P2 sampai P5 langsung dibangun dengan komponen v2. Rincian tiap prompt ada di `docs/prompts-penyelesaian.md`.
 
 ### P1a. Akun, tooling, shell (redesign Fase 1)
-- [ ] Paket yang disetujui (pertanyaan 3): fortify, sonner, larastan, ESLint, Vitest
-- [ ] Tes memakai MySQL database `aramu_erp_testing` (pertanyaan 4)
+- [ ] Paket: laravel/fortify, sonner, larastan, ESLint
+- [ ] Tes memakai MySQL database `aramu_erp_testing`
+- [ ] Profil tampilan peran ke `lang/id/roles.php`, deskripsi PO, BoM, dan Penyesuaian Stok di config jadi satu kalimat
 - [ ] `DatabaseSeeder` memanggil `RolePermissionSeeder` dan `DemoUserSeeder`, "Test User" dihapus
 - [ ] Login Fortify (email, sandi, throttle), logout, profil, ganti sandi, `users.is_active`
 - [ ] Shared props dari user login: profil, izin, navigasi. `Screens` menerima izin dari user.
@@ -157,7 +162,7 @@ Urutan dari `docs/prompts-penyelesaian.md` dipertahankan, dengan dua penyesuaian
 
 ### P7. Tampilan dashboard admin (redesign Fase 6 sisa dan Fase 7)
 - [ ] Beranda (KpiStrip, FlowMap, TaskInbox), pola daftar, detail, dan form yang seragam, pencarian dokumen di header
-- [ ] Data master dan pengguna untuk Admin, PDF (jika dompdf disetujui)
+- [ ] Data master dan pengguna untuk Admin (tanpa PDF)
 - [ ] Screenshot Chrome headless untuk manajer, penjualan, gudang, keuangan
 
 ### P8. QA akhir dan bukti
@@ -165,11 +170,11 @@ Urutan dari `docs/prompts-penyelesaian.md` dipertahankan, dengan dua penyesuaian
 
 ## Menunggu keputusan
 
-Pertanyaan P0 (lihat ringkasan sesi 2026-11-30) dan Q1 sampai Q6 di `docs/redesign-plan.md` bagian 6.8 belum dijawab. P1a dimulai setelah keduanya diputuskan.
+- Pengiriman dan penerimaan sebagian (P2, P3) membuat satu SO atau PO punya beberapa Surat Jalan atau Penerimaan Barang. Tabel siklus di `business-rules.md` bagian 2 masih mensyaratkan "belum ada turunan aktif" untuk membuat dokumen berikutnya, dan pengecualiannya baru ditulis untuk pembayaran. Perlu diputuskan sebelum P2.
 
 ## Berikutnya
 
-Jawab pertanyaan P0 dan Q1 sampai Q6, lalu jalankan P1a.
+Jalankan P1a dari `docs/prompts-penyelesaian.md`.
 
 ## Keputusan
 
@@ -181,6 +186,10 @@ Jawab pertanyaan P0 dan Q1 sampai Q6, lalu jalankan P1a.
 - 2026-11-30: Autentikasi memakai laravel/fortify (headless), bukan starter kit. Pemilihan peran lama dihapus setelah tes login hijau.
 - 2026-11-30: Config RBAC, `business-rules.md`, dan `rbac.md` tidak diubah tanpa persetujuan. Layar `app/Prototype` dihapus satu per satu setelah modul penggantinya hijau.
 - 2026-11-30: Pekerjaan dilanjutkan di Mac dengan MySQL lokal (DBngin, 127.0.0.1:3306) dan `composer run dev`, tanpa Sail atau Docker. Git hanya dijalankan pemilik; agen tidak menjalankan perintah git yang mengubah repo.
+- 2026-11-30: Jawaban P0. Fortify, token, font, dan shell v2 masuk P1a, sehingga P7 hanya menyeragamkan pola halaman. Paket yang boleh: laravel/fortify, sonner, larastan, ESLint. Vitest, dompdf (tanpa Cetak PDF), dan Laravel Boost tidak dipakai. Tes memakai MySQL `aramu_erp_testing`. Sail dihapus (`compose.yaml`, `laravel/sail`).
+- 2026-11-30: Kelompok menu mengikuti `design-system.md` bagian 5 dengan Beranda paling atas. Faktur hanya dari Surat Jalan. Satu Penerimaan Kas untuk satu Faktur dan satu Pembayaran untuk satu Tagihan, boleh sebagian, tanpa tabel alokasi. SO tanpa diskon. Amend adalah aksi, bukan status.
+- 2026-11-30: Aturan baru di `business-rules.md`: status pelunasan Belum dibayar/Sebagian/Lunas, QC gagal menolak bets, penyesuaian stok lebih (Dr Persediaan, Cr 5201). Alasannya untuk menutup celah yang muncul di P2 sampai P4.
+- 2026-11-30: Q1, Q2, Q4, Q6 redesign mengikuti usulan di `redesign-plan.md` 6.8, dicatat di 6.9.
 
 ## Log
 
@@ -189,4 +198,5 @@ Jawab pertanyaan P0 dan Q1 sampai Q6, lalu jalankan P1a.
 - 2026-11-30: Redesign anti-slop (antislop, mode during): halaman galat Inertia untuk 403/404/409/419/500/503, menu lipat dan target sentuh 44px di mobile, label tanpa huruf kapital, tanpa em dash, utility `code` untuk nomor dokumen dan bets, keterangan mode simulasi di bar aksi. Click-through Edge 54/54 lulus.
 - 2026-11-30: `RolePermissionTest` hijau setelah `RefreshDatabase` dan `HasRoles` dipasang (22/22 tes lulus). Pekerjaan RBAC, setup, dan prototipe di-commit di `feat/rbac-seed` (5 commit). Paket redesign v2 di-commit di `feat/ui-redesign-v2`.
 - 2026-11-30: Fase 0 redesign v2 selesai. Lima aturan "tanpa penanda prototipe" masuk ke `docs/design-system.md`, dan audit halaman, menu, serta tombol ditulis di `docs/redesign-plan.md`. Belum ada kode yang diubah.
-- 2026-11-30: P0 `prompts-penyelesaian.md` selesai: audit 13 dokumen dan 5 halaman, pemetaan rencana lama, skill yang bertentangan dengan aturan git, dan rencana P1a sampai P8. Tes 22/22, tsc, dan build lulus. Belum ada kode yang diubah. Tertunda: jawaban pertanyaan P0.
+- 2026-11-30: P0 `prompts-penyelesaian.md` selesai: audit 13 dokumen dan 5 halaman, pemetaan rencana lama, skill yang bertentangan dengan aturan git, dan rencana P1a sampai P8. Tes 22/22, tsc, dan build lulus. Belum ada kode yang diubah.
+- 2026-11-30: Keputusan P0 diterapkan ke dokumen dan skill: `prompts-penyelesaian.md` (P1a dan P1b), `business-rules.md`, `redesign-plan.md` 6.9, skill `mulai-sesi`, `selesai-sesi`, `aramu-ui`, `aramu-doc-module`, AGENTS.md tanpa Boost, Sail dihapus. Tertunda: keputusan pengiriman sebagian, lalu P1a.

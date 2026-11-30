@@ -1,6 +1,6 @@
 # Aturan bisnis ERP ARAMU
 
-Diturunkan dari Blueprint Teknis ERP ARAMU dan sudah diperagakan di `docs/prototype/Main.dc.html`. Fungsi JS yang disebut di bawah ada di bagian `<script>` file itu. Fungsi itu hanya contoh perilaku. Implementasi sebenarnya ditulis di Laravel, tepatnya di Action dan Kernel.
+Diturunkan dari Blueprint Teknis ERP ARAMU dan sudah diperagakan di `docs/prototype/Main.v2.dc.html`. Fungsi JS yang disebut di bawah ada di bagian `<script>` file itu. Fungsi itu hanya contoh perilaku. Implementasi sebenarnya ditulis di Laravel, tepatnya di Action dan Kernel.
 
 ## 1. Alur dokumen
 
@@ -13,6 +13,20 @@ Gudang    : Penyesuaian Stok (berdiri sendiri)
 
 - Setiap dokumen turunan menyimpan sumbernya di `source_type` dan `source_id`. Dokumen turunan dibuat dari sumber yang sudah final, bukan diketik dari nol. Baris disalin otomatis.
 - Form menampilkan panel "Alur dokumen", seperti Connections di ERPNext. Dokumen yang tidak boleh dilihat peran aktif ditampilkan sebagai "Tidak ada akses".
+- Faktur Penjualan hanya dibuat dari Surat Jalan, sesuai `source` di config.
+- Satu Penerimaan Kas melunasi satu Faktur, dan satu Pembayaran Pemasok melunasi satu Tagihan. Pelunasan boleh sebagian, sehingga satu Faktur atau Tagihan bisa punya beberapa pembayaran. Nilai pembayaran tidak boleh melebihi sisa tagihan. Tidak ada tabel alokasi.
+
+### Status pelunasan
+
+Faktur Penjualan dan Tagihan Pemasok yang final punya status pelunasan, terpisah dari siklus status:
+
+| Status | Syarat |
+|---|---|
+| Belum dibayar | Belum ada pembayaran final |
+| Sebagian | Jumlah pembayaran final lebih kecil dari total |
+| Lunas | Jumlah pembayaran final sama dengan total |
+
+Status ini dihitung dari pembayaran final, bukan diketik. Pembayaran yang dibatalkan tidak dihitung.
 
 ## 2. Siklus status
 
@@ -20,7 +34,7 @@ Gudang    : Penyesuaian Stok (berdiri sendiri)
 |---|---|---|---|
 | Simpan | Draf | create | Tidak menulis ledger |
 | Finalkan (submit) | Draf | submit | Terkunci, menulis gl_entries dan stock_ledger_entries dalam 1 transaksi |
-| Buat dokumen berikutnya | Final, belum ada turunan aktif | create pada dokumen berikutnya | Draf baru dengan baris tersalin |
+| Buat dokumen berikutnya | Final, belum ada turunan aktif. Untuk Penerimaan Kas dan Pembayaran Pemasok: Faktur atau Tagihan masih punya sisa | create pada dokumen berikutnya | Draf baru dengan baris tersalin |
 | Batalkan (cancel) | Final | cancel | Baris pembalik ditulis. Data asli tetap ada |
 | Amend | Dibatalkan | create | Draf baru bernomor `<nomor>-1` dengan `amended_from_id` |
 
@@ -35,6 +49,7 @@ Penolakan:
 - Stok negatif ditolak saat submit.
 - **FEFO:** barang keluar dari bets dengan kedaluwarsa terdekat. Bets karantina dilewati. Lihat fungsi `fefo()`.
 - **Karantina:** bets barang jadi dari Hasil Produksi berstatus karantina sampai Pemeriksaan QC bets itu difinalkan. Surat Jalan tidak boleh memakai bets karantina. Lihat fungsi `quarantine()`.
+- **Hasil QC:** Pemeriksaan QC yang difinalkan dengan hasil lolos mengubah bets menjadi tersedia. Hasil gagal mengubah bets menjadi ditolak. Bets ditolak tetap tercatat di stok, dilewati FEFO, dan tidak bisa dikirim. Bets itu dikeluarkan lewat Penyesuaian Stok. Pembatalan Pemeriksaan QC mengembalikan bets ke karantina.
 - Tanggal kedaluwarsa bets = tanggal produksi + masa simpan lini. RTD 1 tahun, Brew 2 tahun, Tisane 3 tahun, Travel Size 2 tahun, Pasta 3 tahun.
 - Valuasi persediaan memakai moving average per item dan gudang.
 
@@ -50,6 +65,7 @@ Penolakan:
 | Faktur Penjualan | 1201 Piutang (total) | 4101 Penjualan (DPP), 2201 PPN Keluaran |
 | Penerimaan Kas | 1102 Bank / 1101 Kas | 1201 Piutang |
 | Penyesuaian Stok (kurang) | 5201 Selisih Persediaan | 1302 / 1301 |
+| Penyesuaian Stok (lebih) | 1302 / 1301 | 5201 Selisih Persediaan |
 | Cancel dokumen apa pun | Kebalikan jurnal asli | Kebalikan jurnal asli |
 
 Dokumen yang tidak menulis ledger: Purchase Order, Sales Order, BoM, Perintah Produksi, dan Pemeriksaan QC.

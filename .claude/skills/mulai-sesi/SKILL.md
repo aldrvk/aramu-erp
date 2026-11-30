@@ -8,24 +8,25 @@ disable-model-invocation: true
 
 Keadaan repositori saat ini:
 
-!`git branch --show-current`
-
-!`git status --short`
+!`git status -sb`
 
 !`git log --oneline -8`
+
+Git adalah wilayah pemilik repo. Jangan menjalankan perintah git yang mengubah repo atau riwayat. Perintah baca (status, diff, log, show) boleh.
 
 ## Langkah
 
 1. Baca `docs/progress.md`. Kalau file itu belum ada, buat dari daftar tonggak di `docs/prompts-claude-code.md`, lalu tunjukkan isinya.
 2. Ringkas keadaan proyek dalam paling banyak 5 baris:
+   - branch aktif
    - tonggak yang sedang berjalan
    - yang terakhir selesai
    - perubahan yang belum di-commit, kalau ada
-3. Kalau ada perubahan yang belum di-commit, tanyakan dulu: lanjutkan pekerjaan itu, atau simpan dan mulai yang baru.
+3. Kalau ada perubahan yang belum di-commit, tanyakan dulu: lanjutkan pekerjaan itu, atau tunggu pemilik meng-commit-nya.
 4. Usulkan **satu** tugas berikutnya dari `docs/progress.md`. Tugas itu harus kecil, bisa selesai dalam satu sesi, dan bisa dites. Sebutkan:
    - berkas yang kira-kira tersentuh
    - cara memastikan tugas selesai
-   - nama branch, misalnya `feat/sales-order`
-5. Tunggu persetujuan sebelum mengubah apa pun. Setelah disetujui, buat branch-nya dari `main` jika belum ada, lalu kerjakan dalam mode rencana dulu.
+   - usulan nama branch, misalnya `feat/sales-order`. Pemilik yang membuat branch-nya.
+5. Tunggu persetujuan sebelum mengubah apa pun. Setelah disetujui, kerjakan dalam mode rencana dulu. Di akhir, laporkan daftar file yang diubah dan usulan pesan commit.
 
 Jawab dalam bahasa Indonesia, singkat, tanpa emoji.
