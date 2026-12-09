@@ -50,6 +50,11 @@ final class DocumentLifecycle
     {
         return DB::transaction(function () use ($document, $user, $reverse) {
             $locked = $this->lock($document, 'cancel');
+
+            if ($locked->hasSubmittedChildren()) {
+                throw new InvalidDocumentAction(self::childBlocksCancel($locked));
+            }
+
             $locked->forceFill([
                 'status' => DocStatus::Cancelled,
                 'cancelled_at' => now(),
@@ -96,6 +101,14 @@ final class DocumentLifecycle
 
             return $draft;
         });
+    }
+
+    public static function childBlocksCancel(Document $document): string
+    {
+        $next = config("aramu_permissions.documents.{$document->documentType()}.next");
+        $label = config("aramu_permissions.documents.{$next}.label");
+
+        return "{$document->number} tidak bisa dibatalkan karena masih ada {$label} final. Batalkan dokumen turunannya dulu.";
     }
 
     /**

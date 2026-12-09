@@ -1,42 +1,15 @@
 <?php
 
-use App\Kernel\Document\Document;
 use App\Kernel\Document\DocumentLifecycle;
 use App\Kernel\Document\InvalidDocumentAction;
 use App\Kernel\Enums\DocStatus;
 use App\Kernel\NamingSeries;
 use App\Models\User;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
-
-class TestDocument extends Document
-{
-    protected $table = 'test_documents';
-
-    protected $guarded = [];
-
-    public function numberPrefix(): string
-    {
-        return 'TST';
-    }
-}
+use Tests\Support\TestDocument;
 
 beforeEach(function () {
-    // Satu CREATE TEMPORARY tanpa ALTER: MySQL tidak melakukan implicit commit, jadi transaksi RefreshDatabase tetap utuh.
-    DB::statement('CREATE TEMPORARY TABLE test_documents (
-        id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-        number VARCHAR(40) NOT NULL UNIQUE,
-        status VARCHAR(20) NOT NULL,
-        amended_from_id BIGINT UNSIGNED NULL,
-        created_by BIGINT UNSIGNED NOT NULL,
-        submitted_at TIMESTAMP NULL,
-        submitted_by BIGINT UNSIGNED NULL,
-        cancelled_at TIMESTAMP NULL,
-        cancelled_by BIGINT UNSIGNED NULL,
-        note VARCHAR(255) NULL,
-        created_at TIMESTAMP NULL,
-        updated_at TIMESTAMP NULL
-    )');
+    TestDocument::install();
 
     $this->user = User::factory()->create();
     $this->lifecycle = new DocumentLifecycle;
