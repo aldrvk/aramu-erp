@@ -3,6 +3,8 @@
 use App\Http\Controllers\Prototype\DocumentController;
 use App\Http\Controllers\Prototype\HomeController;
 use App\Http\Controllers\Prototype\PageController;
+use App\Modules\Accounting\Http\LedgerReportController;
+use App\Modules\Inventory\Http\StockReportController;
 use Illuminate\Support\Facades\Route;
 
 // Masuk, keluar, ubah profil, dan ganti sandi didaftarkan Fortify (config/fortify.php).
@@ -18,8 +20,8 @@ Route::middleware('auth')->group(function () {
         Route::post('/documents/{type}/{no}/{action}', [DocumentController::class, 'action'])->name('documents.action');
     });
 
-    Route::get('/stock', [PageController::class, 'stock'])->name('stock');
-    Route::get('/ledger', [PageController::class, 'ledger'])->name('ledger');
+    Route::get('/stock', StockReportController::class)->name('stock');
+    Route::get('/ledger', LedgerReportController::class)->name('ledger');
     Route::get('/items', [PageController::class, 'items'])->name('items');
     Route::get('/access', [PageController::class, 'access'])->name('access');
 });

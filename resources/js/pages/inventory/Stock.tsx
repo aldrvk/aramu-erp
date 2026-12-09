@@ -20,7 +20,7 @@ type Batch = {
     unit: string;
     value: number;
     fefoRank: number | null;
-    state: 'available' | 'quarantine' | 'expiring';
+    state: 'available' | 'quarantine' | 'rejected' | 'expiring';
     group: 'raw' | 'finished';
 };
 type Filter = 'all' | Batch['group'];
@@ -28,6 +28,7 @@ type Filter = 'all' | Batch['group'];
 const STATE = {
     available: { label: 'Tersedia', tone: 'final' },
     quarantine: { label: 'Karantina QC', tone: 'warn' },
+    rejected: { label: 'Ditolak QC', tone: 'danger' },
     expiring: { label: 'Segera kedaluwarsa', tone: 'expiring' },
 } as const;
 
