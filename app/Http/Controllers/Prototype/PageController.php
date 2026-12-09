@@ -8,20 +8,6 @@ use Inertia\Response;
 
 class PageController extends PrototypeController
 {
-    public function stock(Request $request): Response
-    {
-        $this->authorizePermission($request, 'stock_report.view');
-
-        return Inertia::render('inventory/Stock', $this->screens($request)->stock());
-    }
-
-    public function ledger(Request $request): Response
-    {
-        $this->authorizePermission($request, 'ledger_report.view');
-
-        return Inertia::render('accounting/Ledger', $this->screens($request)->ledger());
-    }
-
     public function items(Request $request): Response
     {
         $this->authorizePermission($request, 'master_data.view');
