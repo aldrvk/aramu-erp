@@ -8,7 +8,7 @@ import type { DocAction } from '@/types';
 
 /**
  * Bar aksi dokumen. Aksi tanpa izin tetap tampil dalam keadaan terkunci beserta peran yang berwenang,
- * supaya user tahu siapa yang harus mengerjakannya.
+ * supaya user tahu siapa yang harus mengerjakannya. Aksi yang ditolak aturan dokumen terkunci dengan alasannya.
  */
 export function DocActions({ actions }: { actions: DocAction[] }) {
     const can = useCan();
@@ -22,8 +22,9 @@ export function DocActions({ actions }: { actions: DocAction[] }) {
     return (
         <div className="flex flex-wrap items-start gap-x-2.5 gap-y-3 rounded-[10px] border border-garis bg-muka p-3.5">
             {actions.map((a) => {
-                const allowed = can(a.permission);
-                const note = allowed ? a.hint : a.lockedHint;
+                const permitted = can(a.permission);
+                const allowed = permitted && !a.blockedReason;
+                const note = !permitted ? a.lockedHint : (a.blockedReason ?? a.hint);
                 return (
                     <span key={a.key} className="inline-flex flex-col gap-[5px]">
                         <Button variant={allowed ? a.variant : 'default'} disabled={!allowed || running !== null} onClick={() => run(a)}>

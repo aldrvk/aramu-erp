@@ -62,9 +62,14 @@ class PermissionMatrix
             'manage' => 'mengelola',
             default => throw new \InvalidArgumentException("Aksi izin tidak dikenal: {$permission}"),
         };
-        $roles = array_keys(array_filter(self::grants(), fn (array $granted) => in_array($permission, $granted, true)));
-        $names = implode(', ', array_map(fn (string $role) => __("roles.{$role}.short"), $roles));
+        return "Anda tidak memiliki akses untuk {$verb} {$label}. Peran yang berwenang: ".self::roleNames($permission).'.';
+    }
 
-        return "Anda tidak memiliki akses untuk {$verb} {$label}. Peran yang berwenang: {$names}.";
+    /** Nama pendek peran yang memegang izin ini, dipisah koma. */
+    public static function roleNames(string $permission): string
+    {
+        $roles = array_keys(array_filter(self::grants(), fn (array $granted) => in_array($permission, $granted, true)));
+
+        return implode(', ', array_map(fn (string $role) => __("roles.{$role}.short"), $roles));
     }
 }

@@ -15,6 +15,7 @@ final class DocumentSchema
         $table->string('number', 40)->unique();
         $table->string('status', 20)->index();
         $table->unsignedBigInteger('amended_from_id')->nullable()->index();
+        $table->nullableMorphs('source');
         $table->foreignId('created_by')->index();
         $table->timestamp('submitted_at')->nullable();
         $table->foreignId('submitted_by')->nullable();

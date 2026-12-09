@@ -46,6 +46,7 @@ export type DocAction = {
     permission: string;
     hint: string | null;
     lockedHint: string | null;
+    blockedReason?: string | null;
     url: string;
 };
 
