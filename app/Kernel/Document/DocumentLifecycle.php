@@ -1,0 +1,130 @@
+<?php
+
+namespace App\Kernel\Document;
+
+use App\Kernel\Enums\DocStatus;
+use App\Models\User;
+use Closure;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Satu-satunya jalan untuk mengubah status dokumen.
+ * Closure dari Action modul (posting ledger, salin baris) berjalan di transaksi yang sama,
+ * jadi kalau closure gagal, perubahan status ikut dibatalkan.
+ */
+final class DocumentLifecycle
+{
+    /**
+     * @template T of Document
+     *
+     * @param  T  $document
+     * @param  (Closure(T): void)|null  $post
+     * @return T
+     */
+    public function submit(Document $document, User $user, ?Closure $post = null): Document
+    {
+        return DB::transaction(function () use ($document, $user, $post) {
+            $locked = $this->lock($document, 'submit');
+            $locked->forceFill([
+                'status' => DocStatus::Submitted,
+                'submitted_at' => now(),
+                'submitted_by' => $user->id,
+            ])->save();
+
+            if ($post) {
+                $post($locked);
+            }
+
+            return $locked;
+        });
+    }
+
+    /**
+     * @template T of Document
+     *
+     * @param  T  $document
+     * @param  (Closure(T): void)|null  $reverse
+     * @return T
+     */
+    public function cancel(Document $document, User $user, ?Closure $reverse = null): Document
+    {
+        return DB::transaction(function () use ($document, $user, $reverse) {
+            $locked = $this->lock($document, 'cancel');
+            $locked->forceFill([
+                'status' => DocStatus::Cancelled,
+                'cancelled_at' => now(),
+                'cancelled_by' => $user->id,
+            ])->save();
+
+            if ($reverse) {
+                $reverse($locked);
+            }
+
+            return $locked;
+        });
+    }
+
+    /**
+     * Membuat draf baru dari dokumen yang dibatalkan: SO-2026-00001 menjadi SO-2026-00001-1, lalu -2.
+     *
+     * @template T of Document
+     *
+     * @param  T  $document
+     * @param  (Closure(T $draft, T $source): void)|null  $copyLines
+     * @return T
+     */
+    public function amend(Document $document, User $user, ?Closure $copyLines = null): Document
+    {
+        return DB::transaction(function () use ($document, $user, $copyLines) {
+            $source = $this->lock($document, 'amend');
+
+            if ($source->newQuery()->where('amended_from_id', $source->id)->exists()) {
+                throw new InvalidDocumentAction("Dokumen {$source->number} sudah pernah di-amend.");
+            }
+
+            $draft = $source->replicate(['status', 'submitted_at', 'submitted_by', 'cancelled_at', 'cancelled_by']);
+            $draft->forceFill([
+                'number' => $this->amendedNumber($source),
+                'status' => DocStatus::Draft,
+                'amended_from_id' => $source->id,
+                'created_by' => $user->id,
+            ])->save();
+
+            if ($copyLines) {
+                $copyLines($draft, $source);
+            }
+
+            return $draft;
+        });
+    }
+
+    /**
+     * @template T of Document
+     *
+     * @param  T  $document
+     * @return T
+     */
+    private function lock(Document $document, string $action): Document
+    {
+        $locked = $document->newQuery()->lockForUpdate()->findOrFail($document->getKey());
+
+        if (! in_array($action, $locked->status->allowedActions(), true)) {
+            throw new InvalidDocumentAction(
+                "Dokumen {$locked->number} berstatus {$locked->status->label()}, aksi {$action} tidak bisa dijalankan."
+            );
+        }
+
+        return $locked;
+    }
+
+    private function amendedNumber(Document $source): string
+    {
+        if ($source->amended_from_id === null) {
+            return $source->number.'-1';
+        }
+
+        $dash = strrpos($source->number, '-');
+
+        return substr($source->number, 0, $dash).'-'.((int) substr($source->number, $dash + 1) + 1);
+    }
+}
