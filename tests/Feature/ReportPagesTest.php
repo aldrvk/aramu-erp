@@ -3,10 +3,14 @@
 use App\Models\User;
 use App\Modules\Inventory\Enums\BatchStatus;
 use App\Modules\Inventory\Models\Batch;
+use Database\Seeders\DemoUserSeeder;
+use Database\Seeders\MasterDataSeeder;
+use Database\Seeders\OpeningBalanceSeeder;
+use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Support\Carbon;
 
 beforeEach(function () {
-    $this->seed();
+    $this->seed([RolePermissionSeeder::class, DemoUserSeeder::class, MasterDataSeeder::class, OpeningBalanceSeeder::class]);
     Carbon::setTestNow('2026-12-09');
     $this->manager = User::where('email', 'demo.manajer@aramu.test')->firstOrFail();
 });

@@ -4,6 +4,7 @@ namespace App\Modules\Sales\Http;
 
 use App\Kernel\Document\DocumentActions;
 use App\Kernel\Document\DocumentPage;
+use App\Kernel\Enums\DocStatus;
 use App\Kernel\Tax;
 use App\Models\User;
 use App\Modules\Inventory\Enums\ItemType;
@@ -50,6 +51,9 @@ class SalesOrderPage
             ['label' => 'Tanggal posting', 'value' => $order->posting_date->toDateString(), 'kind' => 'date'],
             ['label' => 'Pelanggan', 'value' => $order->customer->name, 'kind' => 'strong'],
         ];
+        if ($order->status === DocStatus::Submitted) {
+            $fields[] = ['label' => 'Status kirim', 'value' => $order->deliveryStatus(), 'kind' => 'strong'];
+        }
         if ($order->amendedFrom) {
             $fields[] = ['label' => 'Revisi dari', 'value' => $order->amendedFrom->number, 'kind' => 'mono'];
         }
@@ -83,8 +87,9 @@ class SalesOrderPage
                     ['label' => 'Total', 'amount' => (float) bcadd($order->subtotal, $ppn, 2), 'tone' => 'strong'],
                 ],
             ],
-            // Surat Jalan dibuat dari SO setelah modul Surat Jalan pindah dari prototipe.
-            'actions' => DocumentActions::for($user, $order, fn (string $key) => route("sales_order.{$key}", $order, false), except: ['next']),
+            'actions' => DocumentActions::for($user, $order, fn (string $key) => $key === 'next'
+                ? route('delivery_note.store', $order, false)
+                : route("sales_order.{$key}", $order, false)),
             'flow' => DocumentPage::flow($user, $order),
             'impact' => DocumentPage::impact($order),
             'audit' => DocumentPage::audit($order),
