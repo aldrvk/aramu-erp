@@ -5,6 +5,7 @@ use App\Http\Controllers\Prototype\HomeController;
 use App\Http\Controllers\Prototype\PageController;
 use App\Modules\Accounting\Http\LedgerReportController;
 use App\Modules\Inventory\Http\StockReportController;
+use App\Modules\Sales\Http\CustomerPaymentController;
 use App\Modules\Sales\Http\DeliveryNoteController;
 use App\Modules\Sales\Http\SalesInvoiceController;
 use App\Modules\Sales\Http\SalesOrderController;
@@ -50,6 +51,17 @@ Route::middleware('auth')->group(function () {
         Route::post('/{salesInvoice}/submit', 'submit')->name('submit');
         Route::post('/{salesInvoice}/cancel', 'cancel')->name('cancel');
         Route::post('/{salesInvoice}/amend', 'amend')->name('amend');
+    });
+
+    Route::post('sales/sales-invoices/{salesInvoice}/customer-payments', [CustomerPaymentController::class, 'store'])->name('customer_payment.store');
+    Route::prefix('finance/customer-payments')->name('customer_payment.')->controller(CustomerPaymentController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/{customerPayment}', 'show')->name('show');
+        Route::get('/{customerPayment}/edit', 'edit')->name('edit');
+        Route::put('/{customerPayment}', 'update')->name('update');
+        Route::post('/{customerPayment}/submit', 'submit')->name('submit');
+        Route::post('/{customerPayment}/cancel', 'cancel')->name('cancel');
+        Route::post('/{customerPayment}/amend', 'amend')->name('amend');
     });
 
     Route::whereIn('type', Screens::prototypeTypes())->group(function () {
