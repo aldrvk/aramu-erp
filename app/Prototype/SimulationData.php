@@ -103,10 +103,6 @@ class SimulationData
         $scale = fn (array $lines, int $k) => array_map(fn ($l) => ['qty' => $l['qty'] * $k] + $l, $lines);
 
         return [
-            ['type' => 'purchase_order', 'no' => 'PO-2026-00012', 'date' => '2026-11-05', 'party' => 'CV Tani Rempah Sumut', 'status' => 'submitted', 'lines' => [self::line('RM-KUNYIT', 80, 15000), self::line('RM-LEMON', 40, 25000)]],
-            ['type' => 'purchase_order', 'no' => 'PO-2026-00013', 'date' => '2026-11-08', 'party' => 'UD Gula Aren Nusantara', 'status' => 'cancelled', 'note' => 'Dibatalkan karena pemasok merevisi harga.', 'lines' => [self::line('RM-GULA', 30, 33500)]],
-            ['type' => 'purchase_order', 'no' => 'PO-2026-00014', 'date' => '2026-11-14', 'party' => 'CV Tani Rempah Sumut', 'status' => 'submitted', 'lines' => [self::line('RM-JAHE', 50, 28000), self::line('RM-SERAI', 30, 12000), self::line('RM-GULA', 40, 32000)]],
-            ['type' => 'purchase_order', 'no' => 'PO-2026-00015', 'date' => '2026-11-21', 'party' => 'PT Kemasan Sumatra', 'status' => 'draft', 'lines' => [self::line('PK-SACH', 5000, 350), self::line('PK-BOX5', 1000, 1200)]],
             ['type' => 'goods_receipt', 'no' => 'GRN-2026-00008', 'date' => '2026-11-10', 'party' => 'CV Tani Rempah Sumut', 'status' => 'submitted', 'source' => 'PO-2026-00012', 'lines' => [self::line('RM-KUNYIT', 80, 15000, 'RM-KN-2611-01', '2027-05-10', 1), self::line('RM-LEMON', 40, 25000, 'RM-LM-2611-02', '2027-01-10', 1)]],
             ['type' => 'goods_receipt', 'no' => 'GRN-2026-00009', 'date' => '2026-11-18', 'party' => 'CV Tani Rempah Sumut', 'status' => 'submitted', 'source' => 'PO-2026-00014', 'lines' => [self::line('RM-JAHE', 50, 28000, 'RM-JM-2611-02', '2027-05-18', 1), self::line('RM-SERAI', 30, 12000, 'RM-SR-2611-01', '2027-02-18', 1), self::line('RM-GULA', 40, 32000, 'RM-GK-2611-01', '2027-11-18', 1)]],
             ['type' => 'purchase_invoice', 'no' => 'PINV-2026-00005', 'date' => '2026-11-12', 'party' => 'CV Tani Rempah Sumut', 'status' => 'submitted', 'source' => 'GRN-2026-00008', 'lines' => [self::line('RM-KUNYIT', 80, 15000), self::line('RM-LEMON', 40, 25000)]],

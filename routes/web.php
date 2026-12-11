@@ -5,6 +5,7 @@ use App\Http\Controllers\Prototype\HomeController;
 use App\Http\Controllers\Prototype\PageController;
 use App\Modules\Accounting\Http\LedgerReportController;
 use App\Modules\Inventory\Http\StockReportController;
+use App\Modules\Purchasing\Http\PurchaseOrderController;
 use App\Modules\Sales\Http\CustomerPaymentController;
 use App\Modules\Sales\Http\DeliveryNoteController;
 use App\Modules\Sales\Http\SalesInvoiceController;
@@ -19,6 +20,18 @@ Route::middleware('auth')->group(function () {
     Route::inertia('/profil', 'account/Profile')->name('profile');
 
     // Nama route = jenis dokumen, dipakai Kernel\Document\DocumentPage untuk membuat tautan.
+    Route::prefix('purchasing/purchase-orders')->name('purchase_order.')->controller(PurchaseOrderController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/create', 'create')->name('create');
+        Route::post('/', 'store')->name('store');
+        Route::get('/{purchaseOrder}', 'show')->name('show');
+        Route::get('/{purchaseOrder}/edit', 'edit')->name('edit');
+        Route::put('/{purchaseOrder}', 'update')->name('update');
+        Route::post('/{purchaseOrder}/submit', 'submit')->name('submit');
+        Route::post('/{purchaseOrder}/cancel', 'cancel')->name('cancel');
+        Route::post('/{purchaseOrder}/amend', 'amend')->name('amend');
+    });
+
     Route::prefix('sales/sales-orders')->name('sales_order.')->controller(SalesOrderController::class)->group(function () {
         Route::get('/', 'index')->name('index');
         Route::get('/create', 'create')->name('create');
