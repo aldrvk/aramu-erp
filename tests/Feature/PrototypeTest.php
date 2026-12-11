@@ -40,29 +40,29 @@ it('menolak dengan 403 saat peran membuka dokumen di luar izinnya', function () 
 });
 
 it('menolak aksi dokumen tanpa izin walaupun tombolnya dipaksa', function () use ($asRole) {
-    $asRole('gudang')->post('/documents/purchase_order/PO-2026-00015/submit')->assertForbidden();
-    $asRole('admin')->post('/documents/purchase_order')->assertForbidden();
+    $asRole('gudang')->post('/documents/bom/BOM-EEP-002/submit')->assertForbidden();
+    $asRole('admin')->post('/documents/bom')->assertForbidden();
 });
 
 it('menjelaskan simulasi aksi untuk peran yang berwenang', function () use ($asRole) {
-    $asRole('manajer')->from('/documents/purchase_order/PO-2026-00015')
-        ->post('/documents/purchase_order/PO-2026-00015/submit')
-        ->assertRedirect('/documents/purchase_order/PO-2026-00015')
+    $asRole('manajer')->from('/documents/bom/BOM-EEP-002')
+        ->post('/documents/bom/BOM-EEP-002/submit')
+        ->assertRedirect('/documents/bom/BOM-EEP-002')
         ->assertInertiaFlash('toast.kind', 'info');
 });
 
 it('menolak aksi yang tidak berlaku untuk status dokumen dengan pesan di halaman yang sama', function () use ($asRole) {
-    $asRole('manajer')->from('/documents/purchase_order/PO-2026-00012')
-        ->post('/documents/purchase_order/PO-2026-00012/submit')
-        ->assertRedirect('/documents/purchase_order/PO-2026-00012')
+    $asRole('manajer')->from('/documents/bom/BOM-WJR-001')
+        ->post('/documents/bom/BOM-WJR-001/submit')
+        ->assertRedirect('/documents/bom/BOM-WJR-001')
         ->assertInertiaFlash('toast.kind', 'error');
 });
 
 it('mengunci tombol sesuai izin, bukan menyembunyikannya', function () use ($asRole) {
-    $asRole('pengadaan')->get('/documents/purchase_order/PO-2026-00015')
+    $asRole('produksi')->get('/documents/bom/BOM-EEP-002')
         ->assertInertia(fn (Assert $page) => $page
             ->where('actions.1.key', 'submit')
-            ->where('actions.1.permission', 'purchase_order.submit')
+            ->where('actions.1.permission', 'bom.submit')
             ->where('actions.1.lockedHint', 'Butuh peran Manajer'));
 });
 
@@ -74,7 +74,7 @@ it('menampilkan halaman galat yang menjelaskan penolakan dalam bahasa bisnis', f
             ->where('status', 403)
             ->where('reason', 'Anda tidak memiliki akses untuk membuka Buku Besar & Laporan. Peran yang berwenang: Manajer, Keuangan.'));
 
-    $asRole('manajer')->get('/documents/purchase_order/PO-0000')
+    $asRole('manajer')->get('/documents/bom/BOM-0000')
         ->assertNotFound()
         ->assertInertia(fn (Assert $page) => $page->component('Error')->where('status', 404));
 });
