@@ -4,6 +4,7 @@ namespace App\Kernel\GeneralLedger;
 
 use App\Kernel\Voucher;
 use App\Modules\Accounting\Models\Account;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -51,6 +52,11 @@ final class GeneralLedger
         });
     }
 
+    public function has(Voucher $voucher): bool
+    {
+        return $this->entries($voucher)->exists();
+    }
+
     /**
      * Menulis jurnal kebalikan dari semua baris voucher ini, dengan tanggal dari $voucher.
      */
@@ -72,7 +78,7 @@ final class GeneralLedger
         });
     }
 
-    /** @return \Illuminate\Database\Eloquent\Builder<GlEntry> */
+    /** @return Builder<GlEntry> */
     private function entries(Voucher $voucher)
     {
         return GlEntry::where('voucher_type', $voucher->type)->where('voucher_number', $voucher->number);

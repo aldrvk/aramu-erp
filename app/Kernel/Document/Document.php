@@ -81,6 +81,15 @@ abstract class Document extends Model
     }
 
     /**
+     * Alasan tombol "Buat <dokumen berikutnya>" terkunci, misalnya sisa qty sudah habis.
+     * Aturan pasangan (bersisa, pakai ulang, satu-satu) diisi oleh tiap modul.
+     */
+    public function nextBlockedReason(): ?string
+    {
+        return null;
+    }
+
+    /**
      * PO, SO, BoM, Perintah Produksi, dan Pemeriksaan QC mengembalikan false (business-rules bagian 4).
      */
     public function writesLedger(): bool

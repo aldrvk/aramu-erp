@@ -5,6 +5,7 @@ use App\Http\Controllers\Prototype\HomeController;
 use App\Http\Controllers\Prototype\PageController;
 use App\Modules\Accounting\Http\LedgerReportController;
 use App\Modules\Inventory\Http\StockReportController;
+use App\Modules\Sales\Http\DeliveryNoteController;
 use App\Modules\Sales\Http\SalesOrderController;
 use App\Prototype\Screens;
 use Illuminate\Support\Facades\Route;
@@ -26,6 +27,17 @@ Route::middleware('auth')->group(function () {
         Route::post('/{salesOrder}/submit', 'submit')->name('submit');
         Route::post('/{salesOrder}/cancel', 'cancel')->name('cancel');
         Route::post('/{salesOrder}/amend', 'amend')->name('amend');
+    });
+
+    Route::post('sales/sales-orders/{salesOrder}/delivery-notes', [DeliveryNoteController::class, 'store'])->name('delivery_note.store');
+    Route::prefix('sales/delivery-notes')->name('delivery_note.')->controller(DeliveryNoteController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/{deliveryNote}', 'show')->name('show');
+        Route::get('/{deliveryNote}/edit', 'edit')->name('edit');
+        Route::put('/{deliveryNote}', 'update')->name('update');
+        Route::post('/{deliveryNote}/submit', 'submit')->name('submit');
+        Route::post('/{deliveryNote}/cancel', 'cancel')->name('cancel');
+        Route::post('/{deliveryNote}/amend', 'amend')->name('amend');
     });
 
     Route::whereIn('type', Screens::prototypeTypes())->group(function () {

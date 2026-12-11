@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Kernel\Document\Document;
 use App\Kernel\Document\DocumentPolicy;
+use App\Modules\Sales\Models\DeliveryNote;
 use App\Modules\Sales\Models\SalesOrder;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Gate;
@@ -29,6 +30,7 @@ class AppServiceProvider extends ServiceProvider
         // Alias = kunci jenis dokumen di config/aramu_permissions.php, disimpan di kolom source_type.
         Relation::morphMap([
             'sales_order' => SalesOrder::class,
+            'delivery_note' => DeliveryNote::class,
         ]);
     }
 }

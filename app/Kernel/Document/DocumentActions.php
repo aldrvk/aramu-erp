@@ -37,7 +37,11 @@ final class DocumentActions
                 'next' => ['next', 'Buat '.config("aramu_permissions.documents.{$next}.label"), 'primary', "{$next}.create", 'Isi disalin otomatis', null, 'post'],
             };
 
-            $blocked = $ability && $user->can($permission) ? Gate::forUser($user)->inspect($ability, $document) : null;
+            $blocked = match (true) {
+                ! $user->can($permission) => null,
+                $ability === null => $document->nextBlockedReason(),
+                default => Gate::forUser($user)->inspect($ability, $document)->message(),
+            };
 
             $actions[] = [
                 'key' => $key,
@@ -46,7 +50,7 @@ final class DocumentActions
                 'permission' => $permission,
                 'hint' => $hint,
                 'lockedHint' => 'Butuh peran '.PermissionMatrix::roleNames($permission),
-                'blockedReason' => $blocked?->denied() ? $blocked->message() : null,
+                'blockedReason' => $blocked,
                 'url' => $url($key),
                 'method' => $method,
             ];

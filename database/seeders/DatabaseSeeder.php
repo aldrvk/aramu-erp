@@ -14,6 +14,7 @@ class DatabaseSeeder extends Seeder
             MasterDataSeeder::class,
             OpeningBalanceSeeder::class,
             SalesOrderSeeder::class,
+            DeliveryNoteSeeder::class,
         ]);
     }
 }
