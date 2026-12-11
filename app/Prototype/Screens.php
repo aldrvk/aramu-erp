@@ -35,7 +35,7 @@ class Screens
      * Jenis dokumen yang sudah punya modul sendiri. Route prototipe tidak lagi menerimanya,
      * dan tautan prototipe ke dokumen simulasi jenis ini diarahkan ke daftar modulnya.
      */
-    private const MODULE_TYPES = ['sales_order', 'delivery_note', 'sales_invoice'];
+    private const MODULE_TYPES = ['sales_order', 'delivery_note', 'sales_invoice', 'customer_payment'];
 
     /** @return list<string> */
     public static function prototypeTypes(): array

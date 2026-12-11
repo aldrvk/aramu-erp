@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Kernel\Document\Document;
 use App\Kernel\Document\DocumentPolicy;
+use App\Modules\Sales\Models\CustomerPayment;
 use App\Modules\Sales\Models\DeliveryNote;
 use App\Modules\Sales\Models\SalesInvoice;
 use App\Modules\Sales\Models\SalesOrder;
@@ -33,6 +34,7 @@ class AppServiceProvider extends ServiceProvider
             'sales_order' => SalesOrder::class,
             'delivery_note' => DeliveryNote::class,
             'sales_invoice' => SalesInvoice::class,
+            'customer_payment' => CustomerPayment::class,
         ]);
     }
 }

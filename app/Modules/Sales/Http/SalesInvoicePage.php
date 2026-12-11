@@ -4,6 +4,7 @@ namespace App\Modules\Sales\Http;
 
 use App\Kernel\Document\DocumentActions;
 use App\Kernel\Document\DocumentPage;
+use App\Kernel\Enums\DocStatus;
 use App\Models\User;
 use App\Modules\Sales\Models\SalesInvoice;
 use App\Modules\Sales\Models\SalesInvoiceItem;
@@ -47,6 +48,9 @@ class SalesInvoicePage
             ['label' => 'Dokumen sumber', 'value' => $invoice->deliveryNote->number, 'kind' => 'mono'],
             ['label' => 'Sales Order', 'value' => $invoice->deliveryNote->salesOrder->number, 'kind' => 'mono'],
         ];
+        if ($invoice->status === DocStatus::Submitted) {
+            $fields[] = ['label' => 'Status pelunasan', 'value' => $invoice->paymentStatus(), 'kind' => 'strong'];
+        }
         if ($invoice->amendedFrom) {
             $fields[] = ['label' => 'Revisi dari', 'value' => $invoice->amendedFrom->number, 'kind' => 'mono'];
         }
@@ -78,10 +82,14 @@ class SalesInvoicePage
                     ['label' => 'Subtotal (DPP)', 'amount' => (float) $invoice->subtotal, 'tone' => null],
                     ['label' => 'PPN 12% x DPP nilai lain 11/12', 'amount' => (float) $invoice->tax, 'tone' => 'muted'],
                     ['label' => 'Total tagihan', 'amount' => (float) $invoice->total, 'tone' => 'strong'],
+                    ...($invoice->status === DocStatus::Submitted
+                        ? [['label' => 'Sisa tagihan (setelah draf dan final)', 'amount' => (float) $invoice->outstanding(), 'tone' => 'muted']]
+                        : []),
                 ],
             ],
-            // Penerimaan Kas dibuat dari Faktur setelah modulnya pindah dari prototipe.
-            'actions' => DocumentActions::for($user, $invoice, fn (string $key) => route("sales_invoice.{$key}", $invoice, false), except: ['next']),
+            'actions' => DocumentActions::for($user, $invoice, fn (string $key) => $key === 'next'
+                ? route('customer_payment.store', $invoice, false)
+                : route("sales_invoice.{$key}", $invoice, false)),
             'flow' => DocumentPage::flow($user, $invoice),
             'impact' => DocumentPage::impact($invoice),
             'audit' => DocumentPage::audit($invoice),
