@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Kernel\Document\Document;
 use App\Kernel\Document\DocumentPolicy;
 use App\Modules\Sales\Models\DeliveryNote;
+use App\Modules\Sales\Models\SalesInvoice;
 use App\Modules\Sales\Models\SalesOrder;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Gate;
@@ -31,6 +32,7 @@ class AppServiceProvider extends ServiceProvider
         Relation::morphMap([
             'sales_order' => SalesOrder::class,
             'delivery_note' => DeliveryNote::class,
+            'sales_invoice' => SalesInvoice::class,
         ]);
     }
 }

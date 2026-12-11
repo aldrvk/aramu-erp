@@ -3,6 +3,7 @@
 namespace App\Modules\Sales\Models;
 
 use App\Kernel\Document\Document;
+use App\Kernel\Enums\DocStatus;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -20,6 +21,26 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class DeliveryNote extends Document
 {
     protected $fillable = ['customer_id', 'posting_date', 'notes', 'created_by'];
+
+    /**
+     * Pasangan satu-satu: Faktur baru ditolak selama masih ada Faktur yang tidak dibatalkan.
+     */
+    public function nextBlockedReason(): ?string
+    {
+        $invoice = $this->activeInvoice();
+
+        return $invoice ? "{$this->number} sudah punya Faktur {$invoice->number}. Batalkan Faktur itu dulu kalau perlu membuat ulang." : null;
+    }
+
+    public function activeInvoice(?int $exceptId = null): ?SalesInvoice
+    {
+        return SalesInvoice::query()
+            ->where('source_type', $this->documentType())
+            ->where('source_id', $this->id)
+            ->where('status', '!=', DocStatus::Cancelled)
+            ->when($exceptId, fn ($query) => $query->whereKeyNot($exceptId))
+            ->first();
+    }
 
     /** @return BelongsTo<Customer, $this> */
     public function customer(): BelongsTo

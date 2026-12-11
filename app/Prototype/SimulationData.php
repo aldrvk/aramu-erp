@@ -124,8 +124,6 @@ class SimulationData
                 self::line('FG-RTD-WJ', 400, 7090, 'WJR-261120-A', '2027-11-20', 1),
             ]],
             ['type' => 'quality_check', 'no' => 'QC-2026-00018', 'date' => '2026-11-21', 'status' => 'draft', 'source' => 'PE-2026-00021', 'item' => 'FG-RTD-WJ', 'batch' => 'WJR-261120-A', 'checks' => self::QC_TEMPLATE],
-            ['type' => 'sales_invoice', 'no' => 'INV-2026-00024', 'date' => '2026-11-12', 'party' => 'Toko Herbal Sehat Medan', 'status' => 'submitted', 'source' => 'DN-2026-00026', 'lines' => [self::line('FG-TSN-RS', 100, 40000)]],
-            ['type' => 'sales_invoice', 'no' => 'INV-2026-00025', 'date' => '2026-11-21', 'party' => 'Distributor Sumut Jaya', 'status' => 'draft', 'source' => 'DN-2026-00027', 'lines' => [self::line('FG-RTD-WJ', 120, 25000), self::line('FG-BRW-SL', 60, 55000)]],
             ['type' => 'customer_payment', 'no' => 'RCV-2026-00019', 'date' => '2026-11-23', 'party' => 'Toko Herbal Sehat Medan', 'status' => 'draft', 'source' => 'INV-2026-00024', 'amount' => 4440000],
             ['type' => 'stock_adjustment', 'no' => 'ADJ-2026-00003', 'date' => '2026-11-22', 'party' => 'Gudang Barang Jadi', 'status' => 'draft', 'note' => 'Hasil stock opname 22 November: 2 botol pecah.', 'lines' => [self::line('FG-BRW-SL', 2, null, 'SLB-260912-A', '2028-09-12', -1)]],
         ];

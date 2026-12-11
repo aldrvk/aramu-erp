@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $item_id
  * @property string $qty
  * @property-read Item $item
+ * @property-read SalesOrderItem $salesOrderItem
  */
 class DeliveryNoteItem extends Model
 {
@@ -22,6 +23,12 @@ class DeliveryNoteItem extends Model
     protected function casts(): array
     {
         return ['qty' => 'decimal:4'];
+    }
+
+    /** @return BelongsTo<SalesOrderItem, $this> */
+    public function salesOrderItem(): BelongsTo
+    {
+        return $this->belongsTo(SalesOrderItem::class);
     }
 
     /** @return BelongsTo<Item, $this> */

@@ -70,7 +70,9 @@ class DeliveryNotePage
                 'lines' => ['kind' => 'items', 'showBatch' => true, 'showDirection' => false, 'priceLabel' => 'Biaya rata-rata', 'rows' => $rows],
                 'totals' => [['label' => 'Nilai persediaan', 'amount' => array_sum(array_column($rows, 'amount')), 'tone' => 'strong']],
             ],
-            'actions' => DocumentActions::for($user, $note, fn (string $key) => route("delivery_note.{$key}", $note, false), except: ['next']),
+            'actions' => DocumentActions::for($user, $note, fn (string $key) => $key === 'next'
+                ? route('sales_invoice.store', $note, false)
+                : route("delivery_note.{$key}", $note, false)),
             'flow' => DocumentPage::flow($user, $note),
             'impact' => DocumentPage::impact($note),
             'audit' => DocumentPage::audit($note),
