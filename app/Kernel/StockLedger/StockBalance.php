@@ -18,6 +18,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $batch_id
  * @property string $qty
  * @property string $value
+ * @property-read Item $item
+ * @property-read Warehouse $warehouse
+ * @property-read Batch $batch
  */
 class StockBalance extends Model
 {

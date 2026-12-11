@@ -60,8 +60,6 @@ class DocumentPolicy
 
     private function permitted(User $user, string $permission): Response
     {
-        return $user->can($permission)
-            ? Response::allow()
-            : Response::denyWithStatus(403, PermissionMatrix::denial($permission));
+        return PermissionMatrix::inspect($user, $permission);
     }
 }

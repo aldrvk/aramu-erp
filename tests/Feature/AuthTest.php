@@ -9,7 +9,7 @@ use Inertia\Testing\AssertableInertia as Assert;
 
 it('mengalihkan pengunjung tanpa login ke halaman masuk', function () {
     $this->get('/')->assertRedirect('/login');
-    $this->get('/documents/sales_order')->assertRedirect('/login');
+    $this->get('/sales/sales-orders')->assertRedirect('/login');
     $this->get('/profil')->assertRedirect('/login');
 });
 

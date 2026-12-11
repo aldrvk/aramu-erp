@@ -4,6 +4,8 @@ namespace App\Providers;
 
 use App\Kernel\Document\Document;
 use App\Kernel\Document\DocumentPolicy;
+use App\Modules\Sales\Models\SalesOrder;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
@@ -23,5 +25,10 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Gate::policy(Document::class, DocumentPolicy::class);
+
+        // Alias = kunci jenis dokumen di config/aramu_permissions.php, disimpan di kolom source_type.
+        Relation::morphMap([
+            'sales_order' => SalesOrder::class,
+        ]);
     }
 }

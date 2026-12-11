@@ -2,6 +2,9 @@
 
 namespace App\Kernel;
 
+use App\Models\User;
+use Illuminate\Auth\Access\Response;
+
 /**
  * Menurunkan daftar izin per peran dari config/aramu_permissions.php.
  * Dipakai RolePermissionSeeder (spatie) dan pesan penolakan akses, supaya keduanya tidak bisa berbeda.
@@ -49,6 +52,14 @@ class PermissionMatrix
         return self::grants()[$role] ?? throw new \InvalidArgumentException("Peran tidak dikenal: {$role}");
     }
 
+    /** Izin tunggal sebagai hasil otorisasi: ditolak 403 dengan pesan bisnis. */
+    public static function inspect(?User $user, string $permission): Response
+    {
+        return $user?->can($permission)
+            ? Response::allow()
+            : Response::denyWithStatus(403, self::denial($permission));
+    }
+
     /** Pesan penolakan dalam bahasa bisnis, beserta peran yang berwenang. */
     public static function denial(string $permission): string
     {
@@ -62,6 +73,7 @@ class PermissionMatrix
             'manage' => 'mengelola',
             default => throw new \InvalidArgumentException("Aksi izin tidak dikenal: {$permission}"),
         };
+
         return "Anda tidak memiliki akses untuk {$verb} {$label}. Peran yang berwenang: ".self::roleNames($permission).'.';
     }
 

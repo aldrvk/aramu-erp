@@ -2,6 +2,6 @@
 
 namespace App\Kernel\GeneralLedger;
 
-use RuntimeException;
+use App\Kernel\RuleViolation;
 
-class InvalidVoucher extends RuntimeException {}
+class InvalidVoucher extends RuleViolation {}

@@ -5,6 +5,8 @@ use App\Http\Controllers\Prototype\HomeController;
 use App\Http\Controllers\Prototype\PageController;
 use App\Modules\Accounting\Http\LedgerReportController;
 use App\Modules\Inventory\Http\StockReportController;
+use App\Modules\Sales\Http\SalesOrderController;
+use App\Prototype\Screens;
 use Illuminate\Support\Facades\Route;
 
 // Masuk, keluar, ubah profil, dan ganti sandi didaftarkan Fortify (config/fortify.php).
@@ -13,7 +15,20 @@ Route::middleware('auth')->group(function () {
     Route::get('/', HomeController::class)->name('home');
     Route::inertia('/profil', 'account/Profile')->name('profile');
 
-    Route::whereIn('type', array_keys(config('aramu_permissions.documents')))->group(function () {
+    // Nama route = jenis dokumen, dipakai Kernel\Document\DocumentPage untuk membuat tautan.
+    Route::prefix('sales/sales-orders')->name('sales_order.')->controller(SalesOrderController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/create', 'create')->name('create');
+        Route::post('/', 'store')->name('store');
+        Route::get('/{salesOrder}', 'show')->name('show');
+        Route::get('/{salesOrder}/edit', 'edit')->name('edit');
+        Route::put('/{salesOrder}', 'update')->name('update');
+        Route::post('/{salesOrder}/submit', 'submit')->name('submit');
+        Route::post('/{salesOrder}/cancel', 'cancel')->name('cancel');
+        Route::post('/{salesOrder}/amend', 'amend')->name('amend');
+    });
+
+    Route::whereIn('type', Screens::prototypeTypes())->group(function () {
         Route::get('/documents/{type}', [DocumentController::class, 'index'])->name('documents.index');
         Route::post('/documents/{type}', [DocumentController::class, 'store'])->name('documents.store');
         Route::get('/documents/{type}/{no}', [DocumentController::class, 'show'])->name('documents.show');

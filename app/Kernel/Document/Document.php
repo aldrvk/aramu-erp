@@ -4,11 +4,14 @@ namespace App\Kernel\Document;
 
 use App\Kernel\Enums\DocStatus;
 use App\Kernel\NamingSeries;
+use App\Kernel\Voucher;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Support\Carbon;
 
 /**
  * Dasar semua dokumen transaksi. Nomor dan status Draf diisi saat dokumen pertama kali disimpan.
@@ -20,8 +23,16 @@ use Illuminate\Database\Eloquent\Relations\Relation;
  * @property int $id
  * @property string $number
  * @property DocStatus $status
+ * @property Carbon $posting_date
  * @property int|null $amended_from_id
+ * @property string|null $source_type
+ * @property int|null $source_id
  * @property int $created_by
+ * @property int|null $submitted_by
+ * @property int|null $cancelled_by
+ * @property Carbon|null $submitted_at
+ * @property Carbon|null $cancelled_at
+ * @property Carbon|null $created_at
  */
 abstract class Document extends Model
 {
@@ -43,25 +54,51 @@ abstract class Document extends Model
     }
 
     /**
-     * Dokumen turunan yang sudah final. Selama ada, dokumen ini tidak boleh dibatalkan.
+     * Dokumen turunan (jenis "next" di config). Kosong selama jenis turunannya belum punya modul.
+     *
+     * @return Builder<Document>|null
      */
-    public function hasSubmittedChildren(): bool
+    public function children(): ?Builder
     {
         $next = config("aramu_permissions.documents.{$this->documentType()}.next");
         $class = $next ? Relation::getMorphedModel($next) : null;
 
-        return $class !== null && $class::query()
+        if ($class === null || ! is_a($class, Document::class, true)) {
+            return null;
+        }
+
+        return $class::query()
             ->where('source_type', $this->documentType())
-            ->where('source_id', $this->getKey())
-            ->where('status', DocStatus::Submitted)
-            ->exists();
+            ->where('source_id', $this->getKey());
+    }
+
+    /**
+     * Selama ada turunan final, dokumen ini tidak boleh dibatalkan.
+     */
+    public function hasSubmittedChildren(): bool
+    {
+        return (bool) $this->children()?->where('status', DocStatus::Submitted)->exists();
+    }
+
+    /**
+     * PO, SO, BoM, Perintah Produksi, dan Pemeriksaan QC mengembalikan false (business-rules bagian 4).
+     */
+    public function writesLedger(): bool
+    {
+        return true;
+    }
+
+    public function voucher(?Carbon $postingDate = null): Voucher
+    {
+        return new Voucher($this->documentType(), $this->number, ($postingDate ?? $this->posting_date)->toDateString());
     }
 
     protected static function booted(): void
     {
         static::creating(function (Document $document) {
             $document->status ??= DocStatus::Draft;
-            $document->number ??= NamingSeries::next($document->numberPrefix());
+            $document->posting_date ??= today();
+            $document->number ??= NamingSeries::next($document->numberPrefix(), $document->posting_date);
         });
     }
 
@@ -69,6 +106,7 @@ abstract class Document extends Model
     {
         return [
             'status' => DocStatus::class,
+            'posting_date' => 'date',
             'submitted_at' => 'datetime',
             'cancelled_at' => 'datetime',
         ];

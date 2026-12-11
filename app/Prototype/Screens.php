@@ -5,6 +5,7 @@ namespace App\Prototype;
 use App\Kernel\Enums\DocStatus;
 use App\Kernel\PermissionMatrix;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Relations\Relation;
 
 /**
  * Menyusun props Inertia per halaman dari Simulation. Angka dikirim mentah (rupiah dan qty bulat),
@@ -29,6 +30,18 @@ class Screens
         'master_data' => 'items',
         'users' => 'access',
     ];
+
+    /**
+     * Jenis dokumen yang sudah punya modul sendiri. Route prototipe tidak lagi menerimanya,
+     * dan tautan prototipe ke dokumen simulasi jenis ini diarahkan ke daftar modulnya.
+     */
+    private const MODULE_TYPES = ['sales_order'];
+
+    /** @return list<string> */
+    public static function prototypeTypes(): array
+    {
+        return array_values(array_diff(array_keys(config('aramu_permissions.documents')), self::MODULE_TYPES));
+    }
 
     /** @param list<string> $permissions */
     public function __construct(private Simulation $sim, private array $permissions) {}
@@ -56,10 +69,14 @@ class Screens
                 }
 
                 if ($this->can("{$key}.view")) {
-                    $waiting = $this->can("{$key}.submit")
-                        ? count(array_filter($this->sim->ofType($key), fn ($d) => $d['status'] === 'draft'))
-                        : 0;
-                    $items[] = ['key' => $key, 'label' => $this->type($key)['label'], 'href' => route('documents.index', $key, false), 'badge' => $waiting ?: null];
+                    $module = in_array($key, self::MODULE_TYPES, true);
+                    $waiting = match (true) {
+                        ! $this->can("{$key}.submit") => 0,
+                        $module => Relation::getMorphedModel($key)::where('status', DocStatus::Draft)->count(),
+                        default => count(array_filter($this->sim->ofType($key), fn ($d) => $d['status'] === 'draft')),
+                    };
+                    $href = $module ? route("{$key}.index", [], false) : route('documents.index', $key, false);
+                    $items[] = ['key' => $key, 'label' => $this->type($key)['label'], 'href' => $href, 'badge' => $waiting ?: null];
                 }
             }
 
@@ -145,6 +162,7 @@ class Screens
         return [
             'docType' => $this->typeMeta($type),
             'createUrl' => $def['source'] ? null : route('documents.store', $type, false),
+            'createMethod' => 'post',
             'hint' => $def['source']
                 ? 'Dibuat dari '.$this->type($def['source'])['label'].' yang sudah final lewat tombol "Buat '.$def['label'].'" di dokumen sumber.'
                 : null,
@@ -489,7 +507,9 @@ class Screens
 
     private function docHref(array $doc): string
     {
-        return route('documents.show', [$doc['type'], $doc['no']], false);
+        return in_array($doc['type'], self::MODULE_TYPES, true)
+            ? route("{$doc['type']}.index", [], false)
+            : route('documents.show', [$doc['type'], $doc['no']], false);
     }
 
     private function roleNames(array $roles): string

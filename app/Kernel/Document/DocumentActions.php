@@ -14,26 +14,27 @@ use Illuminate\Support\Facades\Gate;
 final class DocumentActions
 {
     /**
-     * @param  Closure(string): string  $url  kunci aksi => URL POST
+     * @param  Closure(string): string  $url  kunci aksi => URL
+     * @param  list<string>  $except  aksi yang belum tersedia di modul ini
      * @return list<array<string, mixed>>
      */
-    public static function for(User $user, Document $document, Closure $url): array
+    public static function for(User $user, Document $document, Closure $url, array $except = []): array
     {
         $type = $document->documentType();
         $next = config("aramu_permissions.documents.{$type}.next");
         $actions = [];
 
         foreach ($document->status->allowedActions() as $action) {
-            if ($action === 'next' && ! $next) {
+            if (in_array($action, $except, true) || ($action === 'next' && ! $next)) {
                 continue;
             }
 
-            [$key, $label, $variant, $permission, $hint, $ability] = match ($action) {
-                'create' => ['save', 'Simpan draf', 'default', "{$type}.create", null, 'update'],
-                'submit' => ['submit', 'Finalkan', 'primary', "{$type}.submit", 'Mengunci dokumen', 'submit'],
-                'cancel' => ['cancel', 'Batalkan', 'danger', "{$type}.cancel", 'Menambah baris pembalik', 'cancel'],
-                'amend' => ['amend', 'Buat revisi (amend)', 'primary', "{$type}.create", 'Draf baru bernomor -1', 'amend'],
-                'next' => ['next', 'Buat '.config("aramu_permissions.documents.{$next}.label"), 'primary', "{$next}.create", 'Isi disalin otomatis', null],
+            [$key, $label, $variant, $permission, $hint, $ability, $method] = match ($action) {
+                'create' => ['edit', 'Ubah draf', 'default', "{$type}.create", null, 'update', 'get'],
+                'submit' => ['submit', 'Finalkan', 'primary', "{$type}.submit", 'Mengunci dokumen', 'submit', 'post'],
+                'cancel' => ['cancel', 'Batalkan', 'danger', "{$type}.cancel", 'Menambah baris pembalik', 'cancel', 'post'],
+                'amend' => ['amend', 'Buat revisi (amend)', 'primary', "{$type}.create", 'Draf baru bernomor -1', 'amend', 'post'],
+                'next' => ['next', 'Buat '.config("aramu_permissions.documents.{$next}.label"), 'primary', "{$next}.create", 'Isi disalin otomatis', null, 'post'],
             };
 
             $blocked = $ability && $user->can($permission) ? Gate::forUser($user)->inspect($ability, $document) : null;
@@ -47,6 +48,7 @@ final class DocumentActions
                 'lockedHint' => 'Butuh peran '.PermissionMatrix::roleNames($permission),
                 'blockedReason' => $blocked?->denied() ? $blocked->message() : null,
                 'url' => $url($key),
+                'method' => $method,
             ];
         }
 

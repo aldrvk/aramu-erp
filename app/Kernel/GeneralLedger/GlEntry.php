@@ -8,8 +8,11 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
+ * @property int $account_id
  * @property string $debit
  * @property string $credit
+ * @property bool $is_reversal
+ * @property-read Account $account
  */
 class GlEntry extends Model
 {

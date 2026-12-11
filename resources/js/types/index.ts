@@ -48,6 +48,7 @@ export type DocAction = {
     lockedHint: string | null;
     blockedReason?: string | null;
     url: string;
+    method?: 'get' | 'post';
 };
 
 export type FlowStep = {

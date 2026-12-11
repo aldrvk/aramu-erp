@@ -12,7 +12,7 @@ import { useCan } from '@/lib/permissions';
 import type { DocStatus, DocTypeMeta, DocValue } from '@/types';
 
 type Row = { no: string; href: string; party: string; date: string; sourceNo: string | null; value: DocValue; status: DocStatus };
-type Props = { docType: DocTypeMeta; createUrl: string | null; hint: string | null; documents: Row[] };
+type Props = { docType: DocTypeMeta; createUrl: string | null; createMethod: 'get' | 'post'; hint: string | null; documents: Row[] };
 type Filter = 'all' | DocStatus;
 
 const FILTERS: { value: Filter; label: string }[] = [
@@ -22,7 +22,7 @@ const FILTERS: { value: Filter; label: string }[] = [
     { value: 'cancelled', label: 'Dibatalkan' },
 ];
 
-export default function DocumentIndex({ docType, createUrl, hint, documents }: Props) {
+export default function DocumentIndex({ docType, createUrl, createMethod, hint, documents }: Props) {
     const can = useCan();
     const [filter, setFilter] = useState<Filter>('all');
     const rows = documents.filter((d) => filter === 'all' || d.status === filter);
@@ -38,7 +38,7 @@ export default function DocumentIndex({ docType, createUrl, hint, documents }: P
                     meta={`Dibuat oleh ${docType.createdBy} · Difinalkan oleh ${docType.submittedBy} · Dibatalkan oleh ${docType.cancelledBy}`}
                     actions={
                         canCreate && (
-                            <Button variant="primary" onClick={() => router.post(createUrl)}>
+                            <Button variant="primary" onClick={() => router.visit(createUrl, { method: createMethod })}>
                                 Buat {docType.label}
                             </Button>
                         )

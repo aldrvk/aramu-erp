@@ -24,6 +24,7 @@ class TestDocument extends Document
             id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
             number VARCHAR(40) NOT NULL UNIQUE,
             status VARCHAR(20) NOT NULL,
+            posting_date DATE NOT NULL,
             amended_from_id BIGINT UNSIGNED NULL,
             source_type VARCHAR(255) NULL,
             source_id BIGINT UNSIGNED NULL,

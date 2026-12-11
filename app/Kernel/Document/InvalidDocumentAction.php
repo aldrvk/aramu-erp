@@ -2,6 +2,6 @@
 
 namespace App\Kernel\Document;
 
-use RuntimeException;
+use App\Kernel\RuleViolation;
 
-class InvalidDocumentAction extends RuntimeException {}
+class InvalidDocumentAction extends RuleViolation {}
