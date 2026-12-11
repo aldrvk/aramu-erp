@@ -2,6 +2,6 @@
 
 namespace App\Kernel\StockLedger;
 
-use RuntimeException;
+use App\Kernel\RuleViolation;
 
-class InsufficientStock extends RuntimeException {}
+class InsufficientStock extends RuleViolation {}

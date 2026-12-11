@@ -7,6 +7,20 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property int $id
+ * @property string $code
+ * @property string $name
+ * @property ItemType $item_type
+ * @property int $uom_id
+ * @property int $default_warehouse_id
+ * @property string|null $product_line
+ * @property int|null $shelf_life_months
+ * @property string|null $selling_price
+ * @property bool $is_active
+ * @property-read Uom $uom
+ * @property-read Warehouse $defaultWarehouse
+ */
 class Item extends Model
 {
     protected $fillable = [

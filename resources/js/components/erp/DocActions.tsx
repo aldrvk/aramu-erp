@@ -17,7 +17,12 @@ export function DocActions({ actions }: { actions: DocAction[] }) {
     if (actions.length === 0) return null;
 
     const run = (action: DocAction) =>
-        router.post(action.url, {}, { preserveScroll: true, onStart: () => setRunning(action.key), onFinish: () => setRunning(null) });
+        router.visit(action.url, {
+            method: action.method ?? 'post',
+            preserveScroll: true,
+            onStart: () => setRunning(action.key),
+            onFinish: () => setRunning(null),
+        });
 
     return (
         <div className="flex flex-wrap items-start gap-x-2.5 gap-y-3 rounded-[10px] border border-garis bg-muka p-3.5">

@@ -65,7 +65,7 @@ it('mengirim tombol terkunci dengan peran yang berwenang atau alasan aturan doku
     ($this->child)($parent);
     $finalActions = collect(DocumentActions::for($this->manager, $parent, $url))->keyBy('key');
 
-    expect($draftActions->keys()->all())->toBe(['save', 'submit'])
+    expect($draftActions->keys()->all())->toBe(['edit', 'submit'])
         ->and($draftActions['submit'])->toMatchArray(['lockedHint' => 'Butuh peran Manajer', 'blockedReason' => null, 'url' => '/test/submit'])
         ->and($finalActions->keys()->all())->toBe(['cancel', 'next'])
         ->and($finalActions['cancel']['blockedReason'])->toContain('Batalkan dokumen turunannya dulu')
