@@ -3,7 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -18,6 +21,7 @@ class AccessController extends Controller
         foreach ($roleConfig as $key => $label) {
             $roles[] = [
                 'key' => $key,
+                'label' => $label,
                 'short' => __("roles.{$key}.short") !== "roles.{$key}.short" ? __("roles.{$key}.short") : $label,
             ];
         }
@@ -50,8 +54,11 @@ class AccessController extends Controller
             $roleKey = $u->getRoleNames()->first();
 
             return [
+                'id' => $u->id,
+                'name' => $u->name,
                 'email' => $u->email,
                 'active' => (bool) $u->is_active,
+                'roleKey' => $roleKey,
                 'role' => $roleKey ? ($roleConfig[$roleKey] ?? $roleKey) : null,
                 'description' => $roleKey ? __("roles.{$roleKey}.intro") : null,
             ];
@@ -61,6 +68,54 @@ class AccessController extends Controller
             'roles' => $roles,
             'matrix' => $matrix,
             'users' => $users,
+            'canManage' => $request->user()->can('users.manage'),
         ]);
+    }
+
+    public function storeUser(Request $request): RedirectResponse
+    {
+        $this->requirePermission('users.manage');
+
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:100'],
+            'email' => ['required', 'email', 'max:150', Rule::unique('users', 'email')],
+            'password' => ['required', 'string', 'min:8', 'max:100'],
+            'role' => ['required', Rule::in(array_keys(config('aramu_permissions.roles')))],
+        ]);
+
+        $user = User::create([
+            'name' => $data['name'],
+            'email' => $data['email'],
+            'password' => Hash::make($data['password']),
+            'is_active' => true,
+        ]);
+        $user->syncRoles([$data['role']]);
+
+        Inertia::flash('toast', ['kind' => 'success', 'message' => "Akun {$user->email} berhasil dibuat."]);
+
+        return to_route('access');
+    }
+
+    public function updateUser(Request $request, User $user): RedirectResponse
+    {
+        $this->requirePermission('users.manage');
+
+        $data = $request->validate([
+            'role' => ['required', Rule::in(array_keys(config('aramu_permissions.roles')))],
+            'is_active' => ['required', 'boolean'],
+        ]);
+
+        if ($user->id === $request->user()->id && ! $data['is_active']) {
+            Inertia::flash('toast', ['kind' => 'error', 'message' => 'Anda tidak bisa menonaktifkan akun sendiri.']);
+
+            return to_route('access');
+        }
+
+        $user->update(['is_active' => (bool) $data['is_active']]);
+        $user->syncRoles([$data['role']]);
+
+        Inertia::flash('toast', ['kind' => 'success', 'message' => "Akun {$user->email} diperbarui."]);
+
+        return to_route('access');
     }
 }

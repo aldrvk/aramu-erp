@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AccessController;
+use App\Http\Controllers\DocumentSearchController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MasterDataController;
 use App\Modules\Accounting\Http\LedgerReportController;
@@ -175,8 +176,13 @@ Route::middleware('auth')->group(function () {
         Route::post('/{stockAdjustment}/amend', 'amend')->name('amend');
     });
 
+    Route::get('/search', DocumentSearchController::class)->name('search');
     Route::get('/stock', StockReportController::class)->name('stock');
     Route::get('/ledger', LedgerReportController::class)->name('ledger');
     Route::get('/items', [MasterDataController::class, 'items'])->name('items');
+    Route::post('/items', [MasterDataController::class, 'storeItem'])->name('items.store');
+    Route::put('/items/{item}', [MasterDataController::class, 'updateItem'])->name('items.update');
     Route::get('/access', AccessController::class)->name('access');
+    Route::post('/access/users', [AccessController::class, 'storeUser'])->name('access.users.store');
+    Route::put('/access/users/{user}', [AccessController::class, 'updateUser'])->name('access.users.update');
 });
