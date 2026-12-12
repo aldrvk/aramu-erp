@@ -1,8 +1,8 @@
 <?php
 
-use App\Http\Controllers\Prototype\DocumentController;
-use App\Http\Controllers\Prototype\HomeController;
-use App\Http\Controllers\Prototype\PageController;
+use App\Http\Controllers\AccessController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\MasterDataController;
 use App\Modules\Accounting\Http\LedgerReportController;
 use App\Modules\Inventory\Http\StockAdjustmentController;
 use App\Modules\Inventory\Http\StockReportController;
@@ -18,7 +18,6 @@ use App\Modules\Sales\Http\CustomerPaymentController;
 use App\Modules\Sales\Http\DeliveryNoteController;
 use App\Modules\Sales\Http\SalesInvoiceController;
 use App\Modules\Sales\Http\SalesOrderController;
-use App\Prototype\Screens;
 use Illuminate\Support\Facades\Route;
 
 // Masuk, keluar, ubah profil, dan ganti sandi didaftarkan Fortify (config/fortify.php).
@@ -176,17 +175,8 @@ Route::middleware('auth')->group(function () {
         Route::post('/{stockAdjustment}/amend', 'amend')->name('amend');
     });
 
-    if ($prototypeTypes = Screens::prototypeTypes()) {
-        Route::whereIn('type', $prototypeTypes)->group(function () {
-            Route::get('/documents/{type}', [DocumentController::class, 'index'])->name('documents.index');
-            Route::post('/documents/{type}', [DocumentController::class, 'store'])->name('documents.store');
-            Route::get('/documents/{type}/{no}', [DocumentController::class, 'show'])->name('documents.show');
-            Route::post('/documents/{type}/{no}/{action}', [DocumentController::class, 'action'])->name('documents.action');
-        });
-    }
-
     Route::get('/stock', StockReportController::class)->name('stock');
     Route::get('/ledger', LedgerReportController::class)->name('ledger');
-    Route::get('/items', [PageController::class, 'items'])->name('items');
-    Route::get('/access', [PageController::class, 'access'])->name('access');
+    Route::get('/items', [MasterDataController::class, 'items'])->name('items');
+    Route::get('/access', AccessController::class)->name('access');
 });

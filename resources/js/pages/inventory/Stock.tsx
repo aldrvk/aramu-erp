@@ -1,10 +1,13 @@
+import { router } from '@inertiajs/react';
 import { useState } from 'react';
 
+import { Card } from '@/components/erp/Card';
 import { DataTable } from '@/components/erp/DataTable';
 import { KpiStrip } from '@/components/erp/KpiStrip';
 import { PageHeader } from '@/components/erp/PageHeader';
 import { Segmented } from '@/components/erp/Segmented';
 import { Badge } from '@/components/ui/badge';
+import { Label, Select } from '@/components/ui/input';
 import { AppLayout } from '@/layouts/AppLayout';
 import { NONE, date, qty, rupiah } from '@/lib/format';
 import { cn } from '@/lib/utils';
@@ -23,6 +26,8 @@ type Batch = {
     state: 'available' | 'quarantine' | 'rejected' | 'expiring';
     group: 'raw' | 'finished';
 };
+type ItemOption = { id: number; code: string; name: string };
+type CardRow = { id: number; date: string; voucher: string; warehouse: string; batch: string; qty: number; unit: string; value: number; balance: number };
 type Filter = 'all' | Batch['group'];
 
 const STATE = {
@@ -32,7 +37,19 @@ const STATE = {
     expiring: { label: 'Segera kedaluwarsa', tone: 'expiring' },
 } as const;
 
-export default function Stock({ tiles, batches }: { tiles: Tile[]; batches: Batch[] }) {
+export default function Stock({
+    tiles,
+    batches,
+    items = [],
+    selectedItemId = null,
+    stockCard = [],
+}: {
+    tiles: Tile[];
+    batches: Batch[];
+    items?: ItemOption[];
+    selectedItemId?: number | null;
+    stockCard?: CardRow[];
+}) {
     const [filter, setFilter] = useState<Filter>('all');
     const rows = batches.filter((b) => filter === 'all' || b.group === filter);
 
@@ -42,19 +59,36 @@ export default function Stock({ tiles, batches }: { tiles: Tile[]; batches: Batc
                 <PageHeader
                     eyebrow="Gudang"
                     title="Stok & Bets"
-                    description="Saldo per item, gudang, dan bets, dengan kolom FEFO yang menunjukkan bets yang keluar lebih dulu."
+                    description="Saldo per item, gudang, dan bets, dengan kolom FEFO dan kartu stok per item."
                 />
                 <KpiStrip tiles={tiles} />
-                <Segmented
-                    label="Saring menurut jenis item"
-                    value={filter}
-                    onChange={setFilter}
-                    options={[
-                        { value: 'all', label: 'Semua bets' },
-                        { value: 'raw', label: 'Bahan dan kemasan' },
-                        { value: 'finished', label: 'Barang jadi' },
-                    ]}
-                />
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                    <Segmented
+                        label="Saring menurut jenis item"
+                        value={filter}
+                        onChange={setFilter}
+                        options={[
+                            { value: 'all', label: 'Semua bets' },
+                            { value: 'raw', label: 'Bahan dan kemasan' },
+                            { value: 'finished', label: 'Barang jadi' },
+                        ]}
+                    />
+                    <div className="flex items-center gap-2">
+                        <Label htmlFor="item_id">Kartu stok</Label>
+                        <Select
+                            id="item_id"
+                            value={selectedItemId ? String(selectedItemId) : ''}
+                            onChange={(e) => router.get('/stock', { item_id: e.target.value || undefined }, { preserveState: true })}
+                        >
+                            <option value="">Pilih item...</option>
+                            {items.map((it) => (
+                                <option key={it.id} value={it.id}>
+                                    {it.code} — {it.name}
+                                </option>
+                            ))}
+                        </Select>
+                    </div>
+                </div>
                 <DataTable
                     minWidth={980}
                     rows={rows}
@@ -80,6 +114,26 @@ export default function Stock({ tiles, batches }: { tiles: Tile[]; batches: Batc
                         { header: 'Status', cell: (b) => <Badge tone={STATE[b.state].tone}>{STATE[b.state].label}</Badge> },
                     ]}
                 />
+
+                {selectedItemId && (
+                    <Card>
+                        <h2 className="mb-3 text-[15px] font-semibold">Kartu stok</h2>
+                        <DataTable
+                            rows={stockCard}
+                            rowKey={(r) => String(r.id)}
+                            empty="Belum ada mutasi stok untuk item ini."
+                            columns={[
+                                { header: 'Tanggal', cell: (r) => date(r.date) },
+                                { header: 'Dokumen', cell: (r) => <span className="code">{r.voucher}</span> },
+                                { header: 'Gudang', cell: (r) => r.warehouse },
+                                { header: 'Bets', cell: (r) => <span className="code">{r.batch}</span> },
+                                { header: 'Mutasi', align: 'right', cell: (r) => qty(r.qty, r.unit) },
+                                { header: 'Nilai', align: 'right', cell: (r) => rupiah(r.value) },
+                                { header: 'Saldo', align: 'right', cell: (r) => <span className="font-semibold">{qty(r.balance, r.unit)}</span> },
+                            ]}
+                        />
+                    </Card>
+                )}
             </div>
         </AppLayout>
     );
