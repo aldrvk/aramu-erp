@@ -35,7 +35,8 @@ it('membuka setiap dokumen simulasi untuk manajer', function () use ($asRole) {
 });
 
 it('menolak dengan 403 saat peran membuka dokumen di luar izinnya', function () use ($asRole) {
-    $asRole('penjualan')->get('/documents/purchase_invoice')->assertForbidden();
+    $asRole('penjualan')->get('/documents/bom')->assertForbidden();
+    $asRole('penjualan')->get('/purchasing/purchase-invoices')->assertForbidden();
     $asRole('penjualan')->get('/ledger')->assertForbidden();
 });
 

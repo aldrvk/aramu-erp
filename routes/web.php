@@ -5,7 +5,10 @@ use App\Http\Controllers\Prototype\HomeController;
 use App\Http\Controllers\Prototype\PageController;
 use App\Modules\Accounting\Http\LedgerReportController;
 use App\Modules\Inventory\Http\StockReportController;
+use App\Modules\Purchasing\Http\GoodsReceiptController;
+use App\Modules\Purchasing\Http\PurchaseInvoiceController;
 use App\Modules\Purchasing\Http\PurchaseOrderController;
+use App\Modules\Purchasing\Http\SupplierPaymentController;
 use App\Modules\Sales\Http\CustomerPaymentController;
 use App\Modules\Sales\Http\DeliveryNoteController;
 use App\Modules\Sales\Http\SalesInvoiceController;
@@ -30,6 +33,39 @@ Route::middleware('auth')->group(function () {
         Route::post('/{purchaseOrder}/submit', 'submit')->name('submit');
         Route::post('/{purchaseOrder}/cancel', 'cancel')->name('cancel');
         Route::post('/{purchaseOrder}/amend', 'amend')->name('amend');
+    });
+
+    Route::post('purchasing/purchase-orders/{purchaseOrder}/goods-receipts', [GoodsReceiptController::class, 'store'])->name('goods_receipt.store');
+    Route::prefix('purchasing/goods-receipts')->name('goods_receipt.')->controller(GoodsReceiptController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/{goodsReceipt}', 'show')->name('show');
+        Route::get('/{goodsReceipt}/edit', 'edit')->name('edit');
+        Route::put('/{goodsReceipt}', 'update')->name('update');
+        Route::post('/{goodsReceipt}/submit', 'submit')->name('submit');
+        Route::post('/{goodsReceipt}/cancel', 'cancel')->name('cancel');
+        Route::post('/{goodsReceipt}/amend', 'amend')->name('amend');
+    });
+
+    Route::post('purchasing/goods-receipts/{goodsReceipt}/purchase-invoices', [PurchaseInvoiceController::class, 'store'])->name('purchase_invoice.store');
+    Route::prefix('purchasing/purchase-invoices')->name('purchase_invoice.')->controller(PurchaseInvoiceController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/{purchaseInvoice}', 'show')->name('show');
+        Route::get('/{purchaseInvoice}/edit', 'edit')->name('edit');
+        Route::put('/{purchaseInvoice}', 'update')->name('update');
+        Route::post('/{purchaseInvoice}/submit', 'submit')->name('submit');
+        Route::post('/{purchaseInvoice}/cancel', 'cancel')->name('cancel');
+        Route::post('/{purchaseInvoice}/amend', 'amend')->name('amend');
+    });
+
+    Route::post('purchasing/purchase-invoices/{purchaseInvoice}/supplier-payments', [SupplierPaymentController::class, 'store'])->name('supplier_payment.store');
+    Route::prefix('finance/supplier-payments')->name('supplier_payment.')->controller(SupplierPaymentController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/{supplierPayment}', 'show')->name('show');
+        Route::get('/{supplierPayment}/edit', 'edit')->name('edit');
+        Route::put('/{supplierPayment}', 'update')->name('update');
+        Route::post('/{supplierPayment}/submit', 'submit')->name('submit');
+        Route::post('/{supplierPayment}/cancel', 'cancel')->name('cancel');
+        Route::post('/{supplierPayment}/amend', 'amend')->name('amend');
     });
 
     Route::prefix('sales/sales-orders')->name('sales_order.')->controller(SalesOrderController::class)->group(function () {
