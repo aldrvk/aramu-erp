@@ -5,7 +5,10 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -111,8 +114,17 @@ class AccessController extends Controller
             return to_route('access');
         }
 
-        $user->update(['is_active' => (bool) $data['is_active']]);
+        $isActive = (bool) $data['is_active'];
+        $user->update(['is_active' => $isActive]);
         $user->syncRoles([$data['role']]);
+
+        // Putus sesi aktif dan rotasi remember token saat akun dinonaktifkan.
+        if (! $isActive) {
+            $user->forceFill(['remember_token' => Str::random(60)])->save();
+            if (Schema::hasTable('sessions')) {
+                DB::table('sessions')->where('user_id', $user->id)->delete();
+            }
+        }
 
         Inertia::flash('toast', ['kind' => 'success', 'message' => "Akun {$user->email} diperbarui."]);
 

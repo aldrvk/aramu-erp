@@ -181,6 +181,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/search', DocumentSearchController::class)->name('search');
     Route::get('/stock', StockReportController::class)->name('stock');
     Route::get('/ledger', LedgerReportController::class)->name('ledger');
+    Route::post('/ledger/close-period', [LedgerReportController::class, 'closePeriod'])->name('ledger.close_period');
     Route::get('/items', [MasterDataController::class, 'items'])->name('items');
     Route::post('/items', [MasterDataController::class, 'storeItem'])->name('items.store');
     Route::put('/items/{item}', [MasterDataController::class, 'updateItem'])->name('items.update');

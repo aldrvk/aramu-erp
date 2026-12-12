@@ -27,6 +27,7 @@ type Props = {
     accountLedger?: LedgerRow[];
     receivableAging?: AgingRow[];
     payableAging?: AgingRow[];
+    closedUntil?: string;
 };
 
 export default function Ledger({
@@ -39,15 +40,22 @@ export default function Ledger({
     accountLedger = [],
     receivableAging = [],
     payableAging = [],
+    closedUntil = '',
 }: Props) {
     const [from, setFrom] = useState(filters.from);
     const [to, setTo] = useState(filters.to);
     const [accountId, setAccountId] = useState(filters.account_id ? String(filters.account_id) : '');
+    const [periodDate, setPeriodDate] = useState(closedUntil);
     const money = (v: number) => (v ? rupiah(v) : '');
 
     const applyFilter = (e: FormEvent) => {
         e.preventDefault();
         router.get('/ledger', { from: from || undefined, to: to || undefined, account_id: accountId || undefined }, { preserveState: true });
+    };
+
+    const savePeriod = (e: FormEvent) => {
+        e.preventDefault();
+        router.post('/ledger/close-period', { closed_until: periodDate || null });
     };
 
     return (
@@ -82,6 +90,32 @@ export default function Ledger({
                         <Button type="button" onClick={() => router.get('/ledger')}>
                             Reset
                         </Button>
+                    </form>
+                </Card>
+
+                <Card>
+                    <form onSubmit={savePeriod} className="flex flex-wrap items-end gap-3">
+                        <div className="flex flex-col gap-1">
+                            <Label htmlFor="closed_until">Kunci periode akuntansi sampai</Label>
+                            <Input id="closed_until" type="date" value={periodDate} onChange={(e) => setPeriodDate(e.target.value)} />
+                        </div>
+                        <Button type="submit" variant="primary">
+                            Simpan kunci periode
+                        </Button>
+                        {closedUntil && (
+                            <Button
+                                type="button"
+                                onClick={() => {
+                                    setPeriodDate('');
+                                    router.post('/ledger/close-period', { closed_until: null });
+                                }}
+                            >
+                                Buka kunci
+                            </Button>
+                        )}
+                        <span className="text-[12.5px] text-redup">
+                            {closedUntil ? `Aktif: dokumen sampai ${date(closedUntil)} tidak bisa diposting atau dibatalkan.` : 'Belum ada periode yang dikunci.'}
+                        </span>
                     </form>
                 </Card>
 
