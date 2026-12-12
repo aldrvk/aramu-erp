@@ -18,7 +18,7 @@ final class Navigation
         'Gudang' => ['@stock_report', 'stock_adjustment'],
         'Keuangan' => ['customer_payment', '@ledger_report'],
         'Data Master' => ['@master_data'],
-        'Sistem' => ['@users'],
+        'Sistem' => ['@users', '@audit_log'],
         'Tambahan' => ['@mrp', '@batch_trace'],
     ];
 
@@ -27,11 +27,13 @@ final class Navigation
         'ledger_report' => 'ledger',
         'master_data' => 'items',
         'users' => 'access',
+        'audit_log' => 'audit_log',
         'mrp' => 'mrp',
         'batch_trace' => 'batch_trace',
     ];
 
     private const EXTRA_PAGES = [
+        'audit_log' => ['label' => 'Audit Log', 'permission' => 'users.view'],
         'mrp' => ['label' => 'MRP Sederhana', 'permission' => 'stock_report.view'],
         'batch_trace' => ['label' => 'Penelusuran Bets', 'permission' => 'stock_report.view'],
     ];

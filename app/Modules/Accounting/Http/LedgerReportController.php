@@ -3,6 +3,7 @@
 namespace App\Modules\Accounting\Http;
 
 use App\Http\Controllers\Controller;
+use App\Kernel\AuditLog;
 use App\Modules\Accounting\Actions\BuildLedgerReport;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -47,6 +48,8 @@ class LedgerReportController extends Controller
         $msg = $data['closed_until']
             ? "Periode akuntansi ditutup sampai {$data['closed_until']}."
             : 'Kunci periode akuntansi dibuka.';
+
+        AuditLog::record($request->user(), 'period_closing', 'Periode Akuntansi', $msg);
 
         Inertia::flash('toast', ['kind' => 'success', 'message' => $msg]);
 

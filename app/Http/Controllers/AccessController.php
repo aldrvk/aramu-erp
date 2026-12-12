@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Kernel\AuditLog;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -94,6 +95,8 @@ class AccessController extends Controller
         ]);
         $user->syncRoles([$data['role']]);
 
+        AuditLog::record($request->user(), 'user_created', $user->email, "Membuat akun {$user->email} dengan peran {$data['role']}", 'user', $user->id);
+
         Inertia::flash('toast', ['kind' => 'success', 'message' => "Akun {$user->email} berhasil dibuat."]);
 
         return to_route('access');
@@ -125,6 +128,9 @@ class AccessController extends Controller
                 DB::table('sessions')->where('user_id', $user->id)->delete();
             }
         }
+
+        $state = $isActive ? 'aktif' : 'nonaktif';
+        AuditLog::record($request->user(), 'user_updated', $user->email, "Memperbarui {$user->email}: peran {$data['role']}, status {$state}", 'user', $user->id);
 
         Inertia::flash('toast', ['kind' => 'success', 'message' => "Akun {$user->email} diperbarui."]);
 

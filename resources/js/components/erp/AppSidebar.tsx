@@ -9,6 +9,7 @@ import {
     FileText,
     FlaskConical,
     GitBranch,
+    History,
     House,
     Layers,
     LayoutGrid,
@@ -48,6 +49,7 @@ const ICONS: Record<string, LucideIcon> = {
     ledger_report: BookOpen,
     master_data: LayoutGrid,
     users: UserCog,
+    audit_log: History,
     mrp: Calculator,
     batch_trace: GitBranch,
 };

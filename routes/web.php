@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AccessController;
+use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\BatchTraceController;
 use App\Http\Controllers\DocumentSearchController;
 use App\Http\Controllers\HomeController;
@@ -194,6 +195,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/master/accounts', [MasterDataController::class, 'storeAccount'])->name('master.accounts.store');
     Route::put('/master/accounts/{account}', [MasterDataController::class, 'updateAccount'])->name('master.accounts.update');
     Route::get('/access', AccessController::class)->name('access');
+    Route::get('/audit-log', AuditLogController::class)->name('audit_log');
     Route::post('/access/users', [AccessController::class, 'storeUser'])->name('access.users.store');
     Route::put('/access/users/{user}', [AccessController::class, 'updateUser'])->name('access.users.update');
     Route::get('/mrp', MrpController::class)->name('mrp');

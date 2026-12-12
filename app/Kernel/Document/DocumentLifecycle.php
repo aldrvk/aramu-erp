@@ -2,6 +2,7 @@
 
 namespace App\Kernel\Document;
 
+use App\Kernel\AuditLog;
 use App\Kernel\Enums\DocStatus;
 use App\Models\User;
 use Closure;
@@ -37,6 +38,8 @@ final class DocumentLifecycle
                 $post($locked);
             }
 
+            AuditLog::record($user, 'submitted', $locked->number, "Memfinalkan {$locked->number}", $locked->documentType(), $locked->id);
+
             return $locked;
         });
     }
@@ -67,6 +70,8 @@ final class DocumentLifecycle
             if ($reverse) {
                 $reverse($locked);
             }
+
+            AuditLog::record($user, 'cancelled', $locked->number, "Membatalkan {$locked->number}", $locked->documentType(), $locked->id);
 
             return $locked;
         });
@@ -101,6 +106,8 @@ final class DocumentLifecycle
             if ($copyLines) {
                 $copyLines($draft, $source);
             }
+
+            AuditLog::record($user, 'amended', $draft->number, "Membuat revisi {$draft->number} dari {$source->number}", $draft->documentType(), $draft->id);
 
             return $draft;
         });
