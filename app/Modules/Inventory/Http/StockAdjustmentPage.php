@@ -64,7 +64,7 @@ class StockAdjustmentPage
                     'rows' => $adjustment->lines->map(fn (StockAdjustmentItem $line) => [
                         'item' => $line->item->name,
                         'unit' => $line->item->uom->code,
-                        'direction' => $line->direction === 'in' ? 'IN' : 'OUT',
+                        'direction' => $line->direction === 'in' ? 'in' : 'out',
                         'batch' => $line->batch->code,
                         'expiry' => $line->batch->expiry_date?->toDateString(),
                         'qty' => (float) $line->qty,

@@ -1,12 +1,14 @@
 import { Link, usePage } from '@inertiajs/react';
 import {
     BookOpen,
+    Calculator,
     ClipboardList,
     CreditCard,
     Factory,
     FileSpreadsheet,
     FileText,
     FlaskConical,
+    GitBranch,
     House,
     Layers,
     LayoutGrid,
@@ -46,6 +48,8 @@ const ICONS: Record<string, LucideIcon> = {
     ledger_report: BookOpen,
     master_data: LayoutGrid,
     users: UserCog,
+    mrp: Calculator,
+    batch_trace: GitBranch,
 };
 
 const groupId = (title: string) => `nav-${title.toLowerCase().replace(/\W+/g, '-')}`;
@@ -91,7 +95,7 @@ export function AppSidebar({ collapsed, onToggle, isActive }: Props) {
                             key={item.href}
                             href={item.href}
                             label={item.label}
-                            icon={ICONS[item.key]}
+                            icon={ICONS[item.key] ?? FileText}
                             active={isActive(item.href)}
                             badge={item.badge}
                             collapsed={collapsed}

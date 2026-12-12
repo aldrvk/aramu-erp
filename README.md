@@ -1,58 +1,82 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# ERP ARAMU
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+ERP web kustom untuk **PT Kebaikan Alam Indonesia** (merek ARAMU, minuman botanikal). Proyek ini adalah tugas besar mata kuliah **Enterprise Software Development**, TI USU. Seluruh data di aplikasi adalah **data simulasi** untuk keperluan demo dan pengujian lokal.
 
-## About Laravel
+## Stack Teknologi
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- **Backend:** Laravel (modular monolith), PHP >= 8.4, Laravel Fortify, `spatie/laravel-permission`
+- **Frontend:** Inertia.js, React 19, TypeScript, Tailwind CSS, shadcn/ui, `lucide-react`, `sonner`
+- **Database:** MySQL 8 (`aramu_erp` & `aramu_erp_testing`)
+- **Pengujian & Kualitas:** Pest, Laravel Pint, PHPStan (Larastan), ESLint, TypeScript (`tsc`)
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Fitur Utama
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- **13 Jenis Dokumen Transaksi Real** (dengan siklus Draf → Final → Dibatalkan, Amend, dan penomoran seri atomik):
+  - **Pembelian:** Purchase Order, Penerimaan Barang (parsial, bets & kedaluwarsa, moving average), Tagihan Pemasok (PPN Masukan), Pembayaran Pemasok
+  - **Produksi & QC:** BoM (pakai ulang), Perintah Produksi, Hasil Produksi (FEFO bahan, bets baru Karantina), Pemeriksaan QC (Lolos/Gagal/Batal)
+  - **Penjualan:** Sales Order, Surat Jalan (FEFO, tolak karantina/ditolak), Faktur Penjualan (PPN Keluaran), Penerimaan Kas
+  - **Gudang:** Penyesuaian Stok (kurang & lebih)
+- **Ledger Append-Only:** `stock_ledger_entries` (moving average & FEFO) dan `gl_entries` (jurnal seimbang otomatis, baris pembalik saat batal).
+- **RBAC 8 Peran:** bersumber tunggal dari `config/aramu_permissions.php`. Pembuat dan penyetuju dipisah untuk PO, BoM, dan Penyesuaian Stok.
+- **Laporan & Sistem Real:**
+  - Beranda per peran dengan `FlowMap` 3 jalur, KPI strip, tugas menunggu, dan draf menunggu persetujuan.
+  - **Stok & Bets** (`/stock`) dengan ranking FEFO dan **kartu stok per item**.
+  - **Buku Besar & Laporan** (`/ledger`) dengan filter periode, neraca saldo, laba rugi, neraca ringkas, buku besar per akun, **umur piutang**, dan **umur utang**.
+  - **Data Master** (`/items`) dengan tab Item, Pemasok, Pelanggan, Gudang, dan Akun (CRUD khusus Admin).
+  - **Pengguna & Hak Akses** (`/access`) dengan matriks izin L/B/F/C dan CRUD akun (khusus Admin).
+  - **Pencarian dokumen cepat** di header (`/search`) disaring sesuai izin `.view`.
 
-## Learning Laravel
+## Cara Menjalankan di Lokal
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+1. Pastikan **PHP >= 8.4** aktif (di Laragon pilih `php-8.5.x`) dan **MySQL** berjalan di `127.0.0.1:3306`.
+2. Pastikan database `aramu_erp` dan `aramu_erp_testing` sudah tersedia di MySQL.
+3. Siapkan dependensi & file `.env`:
+   ```powershell
+   composer install
+   npm install
+   copy .env.example .env
+   php artisan key:generate
+   ```
+4. Migrasi & isi data demo:
+   ```powershell
+   php artisan migrate:fresh --seed
+   ```
+5. Jalankan server pengembangan:
+   ```powershell
+   composer run dev
+   ```
+   *(Atau jalankan `php artisan serve` dan `npm run build` / `npm run dev` secara terpisah.)*
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Akun Demo (khusus `APP_ENV=local`)
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+Kata sandi semua akun demo: **`password`**
 
-## Agentic Development
+| Peran | Email |
+|---|---|
+| Manajer / Pimpinan | `demo.manajer@aramu.test` |
+| Staf Pengadaan | `demo.pengadaan@aramu.test` |
+| Staf Gudang | `demo.gudang@aramu.test` |
+| Staf Produksi | `demo.produksi@aramu.test` |
+| Quality Control | `demo.qc@aramu.test` |
+| Staf Penjualan | `demo.penjualan@aramu.test` |
+| Staf Keuangan | `demo.keuangan@aramu.test` |
+| Admin Sistem | `demo.admin@aramu.test` |
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Perintah Pengujian & Pemeriksaan
 
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```powershell
+php artisan test
+./vendor/bin/pint --test
+./vendor/bin/phpstan analyse --no-progress
+npx tsc --noEmit
+npm run lint
+npm run build
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+## Dokumentasi
 
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- `docs/business-rules.md` — aturan bisnis, siklus dokumen, stok/FEFO/karantina, jurnal, dan PPN
+- `docs/rbac.md` — matriks hak akses 8 peran
+- `docs/design-system.md` — sistem visual v2
+- `docs/progress.md` — status progres & skenario demo langkah demi langkah
+- `docs/qa-report.md` — laporan hasil QA akhir (P8)

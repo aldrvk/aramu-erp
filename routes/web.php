@@ -1,9 +1,11 @@
 <?php
 
 use App\Http\Controllers\AccessController;
+use App\Http\Controllers\BatchTraceController;
 use App\Http\Controllers\DocumentSearchController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MasterDataController;
+use App\Http\Controllers\MrpController;
 use App\Modules\Accounting\Http\LedgerReportController;
 use App\Modules\Inventory\Http\StockAdjustmentController;
 use App\Modules\Inventory\Http\StockReportController;
@@ -182,7 +184,17 @@ Route::middleware('auth')->group(function () {
     Route::get('/items', [MasterDataController::class, 'items'])->name('items');
     Route::post('/items', [MasterDataController::class, 'storeItem'])->name('items.store');
     Route::put('/items/{item}', [MasterDataController::class, 'updateItem'])->name('items.update');
+    Route::post('/master/suppliers', [MasterDataController::class, 'storeSupplier'])->name('master.suppliers.store');
+    Route::put('/master/suppliers/{supplier}', [MasterDataController::class, 'updateSupplier'])->name('master.suppliers.update');
+    Route::post('/master/customers', [MasterDataController::class, 'storeCustomer'])->name('master.customers.store');
+    Route::put('/master/customers/{customer}', [MasterDataController::class, 'updateCustomer'])->name('master.customers.update');
+    Route::post('/master/warehouses', [MasterDataController::class, 'storeWarehouse'])->name('master.warehouses.store');
+    Route::put('/master/warehouses/{warehouse}', [MasterDataController::class, 'updateWarehouse'])->name('master.warehouses.update');
+    Route::post('/master/accounts', [MasterDataController::class, 'storeAccount'])->name('master.accounts.store');
+    Route::put('/master/accounts/{account}', [MasterDataController::class, 'updateAccount'])->name('master.accounts.update');
     Route::get('/access', AccessController::class)->name('access');
     Route::post('/access/users', [AccessController::class, 'storeUser'])->name('access.users.store');
     Route::put('/access/users/{user}', [AccessController::class, 'updateUser'])->name('access.users.update');
+    Route::get('/mrp', MrpController::class)->name('mrp');
+    Route::get('/batch-trace', BatchTraceController::class)->name('batch_trace');
 });

@@ -30,7 +30,7 @@ class WorkOrderPage
                 'party' => $order->item->name,
                 'date' => $order->posting_date->toDateString(),
                 'sourceNo' => $order->bom->number,
-                'value' => ['kind' => 'qty', 'amount' => (float) $order->qty],
+                'value' => ['kind' => 'qty', 'qty' => (float) $order->qty, 'unit' => $order->item->uom->code],
                 'status' => $order->status->value,
             ])->all(),
         ];

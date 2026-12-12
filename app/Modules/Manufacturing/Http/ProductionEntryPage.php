@@ -27,7 +27,7 @@ class ProductionEntryPage
                 'party' => $entry->item->name,
                 'date' => $entry->posting_date->toDateString(),
                 'sourceNo' => $entry->workOrder->number,
-                'value' => ['kind' => 'qty', 'amount' => (float) $entry->qty],
+                'value' => ['kind' => 'qty', 'qty' => (float) $entry->qty, 'unit' => $entry->item->uom->code],
                 'status' => $entry->status->value,
             ])->all(),
         ];
@@ -68,7 +68,7 @@ class ProductionEntryPage
                     'rows' => $entry->lines->map(fn (ProductionEntryItem $line) => [
                         'item' => $line->item->name,
                         'unit' => $line->item->uom->code,
-                        'direction' => 'OUT',
+                        'direction' => 'out',
                         'batch' => null,
                         'expiry' => null,
                         'qty' => (float) $line->qty,

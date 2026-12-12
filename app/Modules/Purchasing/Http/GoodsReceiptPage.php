@@ -14,7 +14,7 @@ class GoodsReceiptPage
     /** @return array<string, mixed> */
     public function index(): array
     {
-        $receipts = GoodsReceipt::with(['supplier', 'purchaseOrder', 'lines'])->orderByDesc('posting_date')->orderByDesc('id')->get();
+        $receipts = GoodsReceipt::with(['supplier', 'purchaseOrder', 'lines.item.uom'])->orderByDesc('posting_date')->orderByDesc('id')->get();
 
         return [
             'docType' => DocumentPage::meta('goods_receipt'),
@@ -27,7 +27,9 @@ class GoodsReceiptPage
                 'party' => $receipt->supplier->name,
                 'date' => $receipt->posting_date->toDateString(),
                 'sourceNo' => $receipt->purchaseOrder->number,
-                'value' => ['kind' => 'qty', 'amount' => (float) $receipt->lines->reduce(fn (string $sum, GoodsReceiptItem $line) => bcadd($sum, $line->qty, 4), '0')],
+                'value' => $receipt->lines->count() === 1
+                    ? ['kind' => 'qty', 'qty' => (float) $receipt->lines[0]->qty, 'unit' => $receipt->lines[0]->item->uom->code]
+                    : ['kind' => 'text', 'text' => "{$receipt->lines->count()} barang"],
                 'status' => $receipt->status->value,
             ])->all(),
         ];
@@ -58,7 +60,7 @@ class GoodsReceiptPage
             $rows[] = [
                 'item' => $line->item->name,
                 'unit' => $line->item->uom->code,
-                'direction' => 'IN',
+                'direction' => 'in',
                 'batch' => $line->batch_code,
                 'expiry' => $line->expiry_date?->toDateString(),
                 'qty' => (float) $line->qty,

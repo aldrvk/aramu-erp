@@ -1,6 +1,7 @@
 import { Link, usePage } from '@inertiajs/react';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, Lock } from 'lucide-react';
 
+import { Card, CardTitle } from '@/components/erp/Card';
 import { DataTable } from '@/components/erp/DataTable';
 import { KpiStrip } from '@/components/erp/KpiStrip';
 import { PageHeader } from '@/components/erp/PageHeader';
@@ -11,10 +12,20 @@ import type { Tile } from '@/types';
 
 type Task = { no: string; href: string; label: string; party: string; what: string };
 type AccessRow = { label: string; create: boolean; submit: boolean; cancel: boolean };
+type FlowStep = { key: string; label: string; href: string; allowed: boolean; draft: number; submitted: number; waiting: number };
+type FlowTrack = { title: string; steps: FlowStep[] };
 
-type Props = { intro: string; tiles: Tile[]; tasks: Task[]; noTaskText: string; waiting: Task[]; access: AccessRow[] };
+type Props = {
+    intro: string;
+    tiles: Tile[];
+    flows?: FlowTrack[];
+    tasks: Task[];
+    noTaskText: string;
+    waiting: Task[];
+    access: AccessRow[];
+};
 
-export default function Home({ intro, tiles, tasks, noTaskText, waiting, access }: Props) {
+export default function Home({ intro, tiles, flows = [], tasks, noTaskText, waiting, access }: Props) {
     const user = usePage().props.auth?.user;
 
     return (
@@ -23,6 +34,49 @@ export default function Home({ intro, tiles, tasks, noTaskText, waiting, access 
                 <PageHeader title={`Ruang kerja ${user?.roleLabel ?? user?.name ?? ''}`} description={intro} />
 
                 <KpiStrip tiles={tiles} />
+
+                {flows.length > 0 && (
+                    <Card>
+                        <CardTitle>Alur bisnis</CardTitle>
+                        <div className="flex flex-col gap-3">
+                            {flows.map((track) => (
+                                <div key={track.title} className="grid grid-cols-[100px_1fr] items-center gap-3">
+                                    <span className="text-[12.5px] font-semibold tracking-wide text-redup uppercase">{track.title}</span>
+                                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+                                        {track.steps.map((step) =>
+                                            step.allowed ? (
+                                                <Link
+                                                    key={step.key}
+                                                    href={step.href}
+                                                    className={cn(
+                                                        'rounded-lg border px-3 py-2 text-[13px] transition-colors duration-150 hover:bg-pucuk-25',
+                                                        step.waiting > 0 ? 'border-kunyit bg-kunyit-bg/40' : 'border-garis bg-muka',
+                                                    )}
+                                                >
+                                                    <span className="block font-semibold text-tinta">{step.label}</span>
+                                                    <span className="block text-[12px] text-redup tabular-nums">
+                                                        {step.draft} draf · {step.submitted} final
+                                                    </span>
+                                                    {step.waiting > 0 && (
+                                                        <span className="block text-[12px] font-semibold text-kunyit">{step.waiting} menunggu Anda</span>
+                                                    )}
+                                                </Link>
+                                            ) : (
+                                                <div
+                                                    key={step.key}
+                                                    className="flex items-center gap-2 rounded-lg border border-garis/70 bg-kanvas px-3 py-2 text-[13px] text-redup"
+                                                >
+                                                    <Lock className="size-3.5 flex-none" aria-hidden="true" />
+                                                    <span className="truncate">{step.label}</span>
+                                                </div>
+                                            ),
+                                        )}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </Card>
+                )}
 
                 <div className="flex flex-wrap items-start gap-5">
                     <section className="min-w-0 flex-[3_1_460px]">
