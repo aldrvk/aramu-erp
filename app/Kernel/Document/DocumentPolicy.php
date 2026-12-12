@@ -24,7 +24,13 @@ class DocumentPolicy
 
     public function submit(User $user, Document $document): Response
     {
-        return $this->decide($user, $document, 'submit', 'submit');
+        $response = $this->decide($user, $document, 'submit', 'submit');
+
+        if ($response->allowed() && ($reason = $document->submitBlockedReason())) {
+            return Response::denyWithStatus(409, $reason);
+        }
+
+        return $response;
     }
 
     public function cancel(User $user, Document $document): Response

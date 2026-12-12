@@ -4,7 +4,12 @@ use App\Http\Controllers\Prototype\DocumentController;
 use App\Http\Controllers\Prototype\HomeController;
 use App\Http\Controllers\Prototype\PageController;
 use App\Modules\Accounting\Http\LedgerReportController;
+use App\Modules\Inventory\Http\StockAdjustmentController;
 use App\Modules\Inventory\Http\StockReportController;
+use App\Modules\Manufacturing\Http\BomController;
+use App\Modules\Manufacturing\Http\ProductionEntryController;
+use App\Modules\Manufacturing\Http\QualityCheckController;
+use App\Modules\Manufacturing\Http\WorkOrderController;
 use App\Modules\Purchasing\Http\GoodsReceiptController;
 use App\Modules\Purchasing\Http\PurchaseInvoiceController;
 use App\Modules\Purchasing\Http\PurchaseOrderController;
@@ -113,12 +118,72 @@ Route::middleware('auth')->group(function () {
         Route::post('/{customerPayment}/amend', 'amend')->name('amend');
     });
 
-    Route::whereIn('type', Screens::prototypeTypes())->group(function () {
-        Route::get('/documents/{type}', [DocumentController::class, 'index'])->name('documents.index');
-        Route::post('/documents/{type}', [DocumentController::class, 'store'])->name('documents.store');
-        Route::get('/documents/{type}/{no}', [DocumentController::class, 'show'])->name('documents.show');
-        Route::post('/documents/{type}/{no}/{action}', [DocumentController::class, 'action'])->name('documents.action');
+    Route::prefix('manufacturing/boms')->name('bom.')->controller(BomController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/create', 'create')->name('create');
+        Route::post('/', 'store')->name('store');
+        Route::get('/{bom}', 'show')->name('show');
+        Route::get('/{bom}/edit', 'edit')->name('edit');
+        Route::put('/{bom}', 'update')->name('update');
+        Route::post('/{bom}/submit', 'submit')->name('submit');
+        Route::post('/{bom}/cancel', 'cancel')->name('cancel');
     });
+
+    Route::post('manufacturing/boms/{bom}/work-orders', [WorkOrderController::class, 'storeFromBom'])->name('work_order.store_from_bom');
+    Route::prefix('manufacturing/work-orders')->name('work_order.')->controller(WorkOrderController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/create', 'create')->name('create');
+        Route::post('/', 'store')->name('store');
+        Route::get('/{workOrder}', 'show')->name('show');
+        Route::get('/{workOrder}/edit', 'edit')->name('edit');
+        Route::put('/{workOrder}', 'update')->name('update');
+        Route::post('/{workOrder}/submit', 'submit')->name('submit');
+        Route::post('/{workOrder}/cancel', 'cancel')->name('cancel');
+        Route::post('/{workOrder}/amend', 'amend')->name('amend');
+    });
+
+    Route::post('manufacturing/work-orders/{workOrder}/production-entries', [ProductionEntryController::class, 'store'])->name('production_entry.store');
+    Route::prefix('manufacturing/production-entries')->name('production_entry.')->controller(ProductionEntryController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/{productionEntry}', 'show')->name('show');
+        Route::get('/{productionEntry}/edit', 'edit')->name('edit');
+        Route::put('/{productionEntry}', 'update')->name('update');
+        Route::post('/{productionEntry}/submit', 'submit')->name('submit');
+        Route::post('/{productionEntry}/cancel', 'cancel')->name('cancel');
+        Route::post('/{productionEntry}/amend', 'amend')->name('amend');
+    });
+
+    Route::post('manufacturing/production-entries/{productionEntry}/quality-checks', [QualityCheckController::class, 'store'])->name('quality_check.store');
+    Route::prefix('manufacturing/quality-checks')->name('quality_check.')->controller(QualityCheckController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/{qualityCheck}', 'show')->name('show');
+        Route::get('/{qualityCheck}/edit', 'edit')->name('edit');
+        Route::put('/{qualityCheck}', 'update')->name('update');
+        Route::post('/{qualityCheck}/submit', 'submit')->name('submit');
+        Route::post('/{qualityCheck}/cancel', 'cancel')->name('cancel');
+        Route::post('/{qualityCheck}/amend', 'amend')->name('amend');
+    });
+
+    Route::prefix('inventory/stock-adjustments')->name('stock_adjustment.')->controller(StockAdjustmentController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/create', 'create')->name('create');
+        Route::post('/', 'store')->name('store');
+        Route::get('/{stockAdjustment}', 'show')->name('show');
+        Route::get('/{stockAdjustment}/edit', 'edit')->name('edit');
+        Route::put('/{stockAdjustment}', 'update')->name('update');
+        Route::post('/{stockAdjustment}/submit', 'submit')->name('submit');
+        Route::post('/{stockAdjustment}/cancel', 'cancel')->name('cancel');
+        Route::post('/{stockAdjustment}/amend', 'amend')->name('amend');
+    });
+
+    if ($prototypeTypes = Screens::prototypeTypes()) {
+        Route::whereIn('type', $prototypeTypes)->group(function () {
+            Route::get('/documents/{type}', [DocumentController::class, 'index'])->name('documents.index');
+            Route::post('/documents/{type}', [DocumentController::class, 'store'])->name('documents.store');
+            Route::get('/documents/{type}/{no}', [DocumentController::class, 'show'])->name('documents.show');
+            Route::post('/documents/{type}/{no}/{action}', [DocumentController::class, 'action'])->name('documents.action');
+        });
+    }
 
     Route::get('/stock', StockReportController::class)->name('stock');
     Route::get('/ledger', LedgerReportController::class)->name('ledger');

@@ -81,6 +81,14 @@ abstract class Document extends Model
     }
 
     /**
+     * Alasan tombol "Finalkan" terkunci, misalnya dokumen sumbernya sudah dibatalkan.
+     */
+    public function submitBlockedReason(): ?string
+    {
+        return null;
+    }
+
+    /**
      * Alasan tombol "Buat <dokumen berikutnya>" terkunci, misalnya sisa qty sudah habis.
      * Aturan pasangan (bersisa, pakai ulang, satu-satu) diisi oleh tiap modul.
      */
