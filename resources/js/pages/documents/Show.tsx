@@ -15,9 +15,9 @@ import { cn } from '@/lib/utils';
 import type { DebitCredit, DocAction, DocStatus, DocTypeMeta, FlowStep } from '@/types';
 
 type Field = { label: string; value: string | null; kind: 'mono' | 'date' | 'strong' | 'text' };
-type ItemLine = { item: string; unit: string; direction: 'in' | 'out' | null; batch: string | null; expiry: string | null; qty: number; rate: number; amount: number };
+type ItemLine = { item: string; unit: string; direction: 'in' | 'out' | null; batch: string | null; expiry: string | null; qty: number; rate: number | null; amount: number | null };
 type Lines =
-    | { kind: 'items'; showBatch: boolean; showDirection: boolean; priceLabel: string; rows: ItemLine[] }
+    | { kind: 'items'; showBatch: boolean; showDirection: boolean; priceLabel: string | null; rows: ItemLine[] }
     | { kind: 'payment'; rows: { description: string; amount: number }[] }
     | { kind: 'checks'; rows: { parameter: string; standard: string; result: string }[] };
 type Total = { label: string; amount: number; tone: 'strong' | 'muted' | null };
@@ -152,11 +152,11 @@ function DocLines({ lines }: { lines: Lines }) {
             ),
         });
     }
-    columns.push(
-        { header: 'Qty', align: 'right', cell: (r) => qty(r.qty, r.unit) },
-        { header: lines.priceLabel, align: 'right', cell: (r) => rupiah(r.rate) },
-        { header: 'Jumlah', align: 'right', cell: (r) => <span className="font-semibold">{rupiah(r.amount)}</span> },
-    );
+    columns.push({ header: 'Qty', align: 'right', cell: (r) => qty(r.qty, r.unit) });
+    if (lines.priceLabel) {
+        columns.push({ header: lines.priceLabel, align: 'right', cell: (r) => (r.rate === null ? NONE : rupiah(r.rate)) });
+    }
+    columns.push({ header: 'Jumlah', align: 'right', cell: (r) => <span className="font-semibold">{r.amount === null ? NONE : rupiah(r.amount)}</span> });
 
-    return <DataTable minWidth={560} rows={lines.rows} rowKey={(r) => `${r.item}-${r.batch}-${r.direction}`} columns={columns} />;
+    return <DataTable minWidth={560} rows={lines.rows} rowKey={(r) => `${r.item}-${r.batch ?? ''}-${r.direction ?? ''}`} columns={columns} />;
 }

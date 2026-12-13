@@ -18,6 +18,12 @@ use Inertia\Response;
 
 class HomeController extends Controller
 {
+    private const FLOW_TRACKS = [
+        'Pembelian' => ['purchase_order', 'goods_receipt', 'purchase_invoice', 'supplier_payment'],
+        'Produksi' => ['bom', 'work_order', 'production_entry', 'quality_check'],
+        'Penjualan' => ['sales_order', 'delivery_note', 'sales_invoice', 'customer_payment'],
+    ];
+
     public function __invoke(Request $request): Response
     {
         /** @var User $user */
@@ -32,11 +38,48 @@ class HomeController extends Controller
         return Inertia::render('Home', [
             'intro' => $role ? __("roles.{$role}.intro") : 'Ringkasan dokumen dan tindakan yang menunggu Anda.',
             'tiles' => $this->tiles($can, count($tasks)),
+            'flows' => $this->flows($can),
             'tasks' => $tasks,
             'noTaskText' => 'Tidak ada dokumen yang menunggu tindakan Anda saat ini.',
             'waiting' => $waiting,
             'access' => $access,
         ]);
+    }
+
+    /**
+     * @param  \Closure(string): bool  $can
+     * @return list<array{title: string, steps: list<array<string, mixed>>}>
+     */
+    private function flows(\Closure $can): array
+    {
+        $tracks = [];
+
+        foreach (self::FLOW_TRACKS as $title => $types) {
+            $steps = [];
+            foreach ($types as $type) {
+                $allowed = $can("{$type}.view");
+                $class = Relation::getMorphedModel($type);
+                $draft = ($allowed && $class && is_a($class, Document::class, true))
+                    ? $class::query()->where('status', DocStatus::Draft)->count()
+                    : 0;
+                $submitted = ($allowed && $class && is_a($class, Document::class, true))
+                    ? $class::query()->where('status', DocStatus::Submitted)->count()
+                    : 0;
+
+                $steps[] = [
+                    'key' => $type,
+                    'label' => config("aramu_permissions.documents.{$type}.label"),
+                    'href' => route("{$type}.index", [], false),
+                    'allowed' => $allowed,
+                    'draft' => $draft,
+                    'submitted' => $submitted,
+                    'waiting' => ($allowed && $can("{$type}.submit")) ? $draft : 0,
+                ];
+            }
+            $tracks[] = ['title' => $title, 'steps' => $steps];
+        }
+
+        return $tracks;
     }
 
     /**

@@ -25,7 +25,7 @@ class QualityCheckPage
                 'party' => $qc->item->name,
                 'date' => $qc->posting_date->toDateString(),
                 'sourceNo' => $qc->productionEntry->number,
-                'value' => ['kind' => 'text', 'amount' => $qc->result === QualityCheck::PASSED ? 'Lolos' : 'Gagal'],
+                'value' => ['kind' => 'text', 'text' => $qc->result === QualityCheck::PASSED ? 'Lolos' : 'Gagal'],
                 'status' => $qc->status->value,
             ])->all(),
         ];
@@ -57,9 +57,13 @@ class QualityCheckPage
                 'note' => $qc->notes,
                 'fields' => $fields,
                 'lines' => [
-                    'kind' => 'summary',
+                    'kind' => 'checks',
                     'rows' => [
-                        ['label' => 'Hasil pemeriksaan mutu', 'amount' => null, 'mono' => $qc->result === QualityCheck::PASSED ? 'LOLOS' : 'GAGAL'],
+                        [
+                            'parameter' => 'Mutu & kemasan bets',
+                            'standard' => 'Sesuai spesifikasi produksi',
+                            'result' => $qc->result === QualityCheck::PASSED ? 'Lolos' : 'Gagal',
+                        ],
                     ],
                 ],
                 'totals' => [],

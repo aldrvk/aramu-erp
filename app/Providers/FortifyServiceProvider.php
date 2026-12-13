@@ -5,7 +5,8 @@ namespace App\Providers;
 use App\Actions\Fortify\UpdateUserPassword;
 use App\Actions\Fortify\UpdateUserProfileInformation;
 use App\Models\User;
-use App\Prototype\SimulationData;
+use App\Modules\Inventory\Enums\ItemType;
+use App\Modules\Inventory\Models\Item;
 use Database\Seeders\DemoUserSeeder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -46,8 +47,8 @@ class FortifyServiceProvider extends ServiceProvider
 
         Fortify::loginView(fn (): Response => Inertia::render('auth/Login', [
             'facts' => [
-                'products' => SimulationData::productCount(),
-                'lines' => count(SimulationData::PRODUCT_LINES),
+                'products' => Item::where('item_type', ItemType::FinishedGood->value)->count(),
+                'lines' => Item::where('item_type', ItemType::FinishedGood->value)->whereNotNull('product_line')->distinct('product_line')->count('product_line'),
                 'documents' => count(config('aramu_permissions.documents')),
                 'roles' => count(config('aramu_permissions.roles')),
             ],

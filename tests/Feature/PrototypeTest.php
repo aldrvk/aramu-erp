@@ -1,7 +1,6 @@
 <?php
 
 use App\Models\User;
-use App\Prototype\Screens;
 use Database\Seeders\DemoUserSeeder;
 use Database\Seeders\RolePermissionSeeder;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -22,10 +21,6 @@ it('membuka setiap menu yang terlihat untuk setiap peran', function () use ($asR
             }
         }
     }
-});
-
-it('telah memindahkan seluruh 13 jenis dokumen ke modul nyata', function () {
-    expect(Screens::prototypeTypes())->toBe([]);
 });
 
 it('menolak dengan 403 saat peran membuka dokumen atau laporan di luar izinnya', function () use ($asRole) {

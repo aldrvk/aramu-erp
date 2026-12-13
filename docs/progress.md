@@ -8,41 +8,41 @@ Target: prototipe yang bisa didemokan ke mitra dan dosen, dengan alur per peran 
 - [x] ~~Laravel Boost dan `CLAUDE.md` digabung~~ Boost tidak dipakai (keputusan 2026-11-30). Instruksi pemasangannya dihapus dari AGENTS.md.
 - [x] RBAC: spatie, HasRoles, RolePermissionSeeder, DemoUserSeeder, RolePermissionTest hijau. `DatabaseSeeder` memanggil kedua seeder (P1a).
 - [x] Layout ERP: sidebar per izin, akun dan peran di kanan atas, komponen `components/erp` dalam gaya v2, dari user login (P1a).
-- [ ] Master data: item (35 produk + bahan), satuan, gudang, bets, akun, pemasok, pelanggan (seeder simulasi)
+- [x] Master data: item (35 produk + bahan), satuan, gudang, bets, akun, pemasok, pelanggan (seeder simulasi)
 
 ### M2. Kernel
-- [ ] Kernel dokumen: status, submit, cancel, amend, penomoran seri, document flow. Baru ada `DocStatus` dan `PermissionMatrix`.
-- [ ] GeneralLedger: posting seimbang dan pembalik
-- [ ] StockLedger: moving average, stock_balances, tolak stok negatif, FEFO, karantina
+- [x] Kernel dokumen: status, submit, cancel, amend, penomoran seri, document flow.
+- [x] GeneralLedger: posting seimbang dan pembalik
+- [x] StockLedger: moving average, stock_balances, tolak stok negatif, FEFO, karantina
 
 ### M3. Penjualan (alur demo utama)
-- [ ] Sales Order
-- [ ] Surat Jalan (FEFO)
-- [ ] Faktur Penjualan (PPN) dan jurnal
-- [ ] Penerimaan Kas
+- [x] Sales Order
+- [x] Surat Jalan (FEFO)
+- [x] Faktur Penjualan (PPN) dan jurnal
+- [x] Penerimaan Kas
 
 ### M4. Pembelian
-- [ ] Purchase Order (dibuat Pengadaan, difinalkan Manajer)
-- [ ] Penerimaan Barang (bets dan kedaluwarsa)
-- [ ] Tagihan Pemasok dan Pembayaran
+- [x] Purchase Order (dibuat Pengadaan, difinalkan Manajer)
+- [x] Penerimaan Barang (bets dan kedaluwarsa)
+- [x] Tagihan Pemasok dan Pembayaran
 
 ### M5. Produksi
-- [ ] BoM
-- [ ] Perintah Produksi
-- [ ] Hasil Produksi (bets karantina)
-- [ ] Pemeriksaan QC (lepas karantina)
+- [x] BoM
+- [x] Perintah Produksi
+- [x] Hasil Produksi (bets karantina)
+- [x] Pemeriksaan QC (lepas karantina)
 
 ### M6. Laporan dan penyelesaian
-- [ ] Stok dan Bets
-- [ ] Neraca saldo, laba rugi, neraca ringkas
-- [ ] Penyesuaian Stok
-- [ ] Beranda per peran
-- [ ] Skenario demo dan screenshot bukti per peran
+- [x] Stok dan Bets
+- [x] Neraca saldo, laba rugi, neraca ringkas
+- [x] Penyesuaian Stok
+- [x] Beranda per peran
+- [ ] Skenario demo dan screenshot bukti per peran (seeder selesai, screenshot `docs/bukti/` belum)
 
 ### Tambahan (jika waktu tersisa)
-- [ ] Penelusuran bets dan keluhan
-- [ ] MRP
-- [ ] SDM dan penggajian
+- [x] Penelusuran bets (`/batch-trace`)
+- [x] MRP sederhana (`/mrp`)
+- [ ] SDM dan penggajian (opsional, tidak dipakai)
 
 ## Audit P0 (2026-11-30)
 
@@ -128,45 +128,70 @@ Disetujui pemilik 2026-11-30. P1 dipecah karena login dan tooling harus ada sebe
 - Tes: login, gagal, throttle, logout, redirect tanpa login, akun nonaktif, daftar akun demo hanya di local, setiap akun demo hanya menerima izinnya. Selesai 2026-11-30 (`tests/Feature/AuthTest.php`, 15 tes).
 
 ### P1b. Kernel dan master (M1 master, M2)
-- [ ] Master: item (bahan, kemasan, 35 varian barang jadi), satuan, gudang, bets, akun, pemasok, pelanggan, beserta seeder simulasi
-- [ ] `NamingSeries` atomik, siklus dokumen (simpan, submit, cancel, amend), pencatatan pengguna dan waktu tiap transisi, document flow
-- [ ] `GeneralLedger` dan `StockLedger` sebagai satu-satunya pintu tulis, moving average, FEFO yang melewati bets karantina, PPN dengan bcmath di satu tempat
-- [ ] Policy dasar dari config + status, aksi terkunci dengan alasan dikirim ke React
-- [ ] Saldo awal di-seed lewat ledger. Stok & Bets dan Buku Besar membaca ledger sungguhan.
+- [x] Master: item (bahan, kemasan, 35 varian barang jadi), satuan, gudang, bets, akun, pemasok, pelanggan, beserta seeder simulasi
+- [x] `NamingSeries` atomik, siklus dokumen (simpan, submit, cancel, amend), pencatatan pengguna dan waktu tiap transisi, document flow
+- [x] `GeneralLedger` dan `StockLedger` sebagai satu-satunya pintu tulis, moving average, FEFO yang melewati bets karantina, PPN dengan bcmath di satu tempat
+- [x] Policy dasar dari config + status, aksi terkunci dengan alasan dikirim ke React
+- [x] Saldo awal di-seed lewat ledger. Stok & Bets dan Buku Besar membaca ledger sungguhan.
 - Tes: penomoran tidak ganda, transisi ilegal ditolak, voucher tidak seimbang ditolak, stok negatif ditolak, cancel menulis pembalik, cancel ditolak jika ada turunan final, ekspektasi `SimulationTest` diuji ulang di Kernel
 
 ### P2. Penjualan (M3, redesign Fase 3)
-- [ ] SO, Surat Jalan (FEFO, sebagian), Faktur, Penerimaan Kas, sisa qty dan sisa piutang
-- [ ] Route prototipe keempat jenis dihapus, menu diarahkan ke route modul
+- [x] SO, Surat Jalan (FEFO, sebagian), Faktur, Penerimaan Kas, sisa qty dan sisa piutang
+- [x] Route prototipe keempat jenis dihapus, menu diarahkan ke route modul
 - Tes sesuai P2 di `prompts-penyelesaian.md`
 
 ### P3. Pembelian (M4, redesign Fase 4)
-- [ ] PO (pembuat bukan penyetuju), Penerimaan Barang (bets, kedaluwarsa, sebagian), Tagihan, Pembayaran
-- Tes sesuai P3
+- [x] PO (pembuat bukan penyetuju), Penerimaan Barang (bets, kedaluwarsa, sebagian), Tagihan, Pembayaran
+- Tes sesuai P3 (`GoodsReceiptTest`, `PurchaseInvoiceTest`, `SupplierPaymentTest`)
 
 ### P4. Produksi, QC, Penyesuaian Stok (M5, redesign Fase 5)
-- [ ] BoM, Perintah Produksi, Hasil Produksi (bets karantina), QC, Penyesuaian Stok
-- [ ] `DocumentController` prototipe dan `Simulation` dihapus
-- Tes sesuai P4
+- [x] BoM, Perintah Produksi, Hasil Produksi (bets karantina), QC, Penyesuaian Stok
+- [x] `DocumentController` prototipe dan `Simulation` dihapus
+- Tes sesuai P4 (`ManufacturingFlowTest`, `StockAdjustmentTest`)
 
 ### P5. Keuangan dan laporan (M6, sebagian redesign Fase 6)
-- [ ] Buku besar per akun, neraca saldo, laba rugi, neraca dengan filter periode, umur piutang dan utang, kartu stok
-- [ ] Data Beranda per peran dari ledger dan tabel dokumen
-- [ ] `HomeController`, `PageController`, `Screens`, `SimulationData` dihapus
-- Tes: neraca saldo seimbang setelah skenario lengkap, saldo stok laporan = jumlah ledger
+- [x] Buku besar per akun, neraca saldo, laba rugi, neraca dengan filter periode, umur piutang dan utang, kartu stok
+- [x] Data Beranda per peran dari ledger dan tabel dokumen
+- [x] `HomeController`, `PageController`, `Screens`, dan `SimulationData` prototipe dihapus
+- Tes: neraca saldo seimbang setelah skenario lengkap, saldo stok laporan = jumlah ledger (`RoleAccessEndToEndTest`)
 
 ### P6. Skenario demo dan tes end-to-end
-- [ ] `DemoScenarioSeeder` lewat Action, termasuk dokumen draf dan satu yang dibatalkan
-- [ ] Tes per peran untuk 8 akun demo
-- [ ] Langkah demo untuk presentasi dicatat di berkas ini
+- [x] `DemoScenarioSeeder` lewat Action, termasuk dokumen draf dan siklus produksi/QC/penyesuaian
+- [x] Tes per peran untuk 8 akun demo (`RoleAccessEndToEndTest`)
+- [x] Langkah demo untuk presentasi dicatat di berkas ini
 
 ### P7. Tampilan dashboard admin (redesign Fase 6 sisa dan Fase 7)
-- [ ] Beranda (KpiStrip, FlowMap, TaskInbox), pola daftar, detail, dan form yang seragam, pencarian dokumen di header
-- [ ] Data master dan pengguna untuk Admin (tanpa PDF)
+- [x] Pencarian dokumen di header (`GET /search`, disaring izin `.view`)
+- [x] CRUD Item (`/items`) dan Pengguna/Hak Akses (`/access`) untuk Admin (tanpa PDF)
+- [x] `FlowMap` 3 jalur di Beranda dan CRUD untuk Pemasok, Pelanggan, Gudang, Akun
 - [ ] Screenshot Chrome headless untuk manajer, penjualan, gudang, keuangan
 
 ### P8. QA akhir dan bukti
-- [ ] Skenario demo lewat UI per peran, screenshot ke `docs/bukti/`, README, ringkasan risiko
+- [x] Verifikasi otomatis penuh lulus (181/181 tes Pest, Pint, PHPStan, tsc, ESLint, build) dan laporan ditulis di `docs/qa-report.md`
+- [x] `README.md` diperbarui dengan panduan lokal, akun demo, dan perintah uji
+- [ ] Screenshot bukti per peran ke `docs/bukti/`
+
+## Skenario Demo Presentasi
+
+1. **Login & Beranda (`demo.manajer@aramu.test`):** tunjukkan `FlowMap` 3 jalur, KPI strip, daftar tugas menunggu, dan pencarian nomor dokumen di header.
+2. **Pembelian (Pengadaan → Manajer → Gudang → Keuangan):**
+   - `demo.pengadaan` membuat draf Purchase Order (tombol **Finalkan** terkunci).
+   - `demo.manajer` menyetujui/memfinalkan PO.
+   - `demo.gudang` membuka PO → **Buat Penerimaan Barang** → isi kode bets & kedaluwarsa → finalkan (stok masuk, jurnal `Dr 1301 / Cr 2102`).
+   - `demo.keuangan` membuat **Tagihan Pemasok** (PPN Masukan) → finalkan → buat **Pembayaran Pemasok** sebagian/penuh.
+3. **Produksi & QC (Produksi → Manajer → QC):**
+   - `demo.produksi` membuka **BoM** draf (`BOM-2026-00002`), tunjukkan tombol Finalkan terkunci untuk Produksi.
+   - `demo.manajer` memfinalkan BoM.
+   - `demo.produksi` membuat **Perintah Produksi** → finalkan → **Buat Hasil Produksi** → finalkan (bahan keluar FEFO, bets baru **Karantina QC**).
+   - `demo.qc` membuat **Pemeriksaan QC** → pilih **Lolos** → finalkan (bets dilepas menjadi **Tersedia**).
+4. **Penjualan (Penjualan → Gudang → Keuangan):**
+   - `demo.penjualan` membuat **Sales Order** → finalkan.
+   - `demo.gudang` membuat **Surat Jalan** → finalkan (FEFO otomatis, jurnal HPP).
+   - `demo.keuangan` membuat **Faktur Penjualan** (PPN Keluaran) → finalkan → **Penerimaan Kas**.
+5. **Laporan & Admin:**
+   - `demo.keuangan` membuka `/ledger` (neraca saldo seimbang, filter periode, buku besar per akun, umur piutang & utang).
+   - `demo.gudang` membuka `/stock` (FEFO rank, status karantina/tersedia, kartu stok per item).
+   - `demo.admin` membuka `/items` dan `/access` untuk demo CRUD Master Data & Pengguna.
 
 ## Menunggu keputusan
 
@@ -174,7 +199,7 @@ Tidak ada.
 
 ## Berikutnya
 
-Pemilik meng-commit hasil P1a, lalu jalankan P1b dari `docs/prompts-penyelesaian.md`. Database lokal yang masih berisi "Test User" lama dibersihkan dengan `php artisan migrate:fresh --seed`.
+Push branch lokal (`feat/purchasing-receiving-invoicing-payment` → `feat/production-qc-stock-adjustment` → `feat/reports-and-live-pages` → `feat/demo-scenario-and-e2e-tests` → `feat/admin-crud-and-search`) setelah akses collaborator `origin` tersedia atau melalui fork + PR, ambil screenshot bukti ke `docs/bukti/`, lalu bersihkan sisa `app/Prototype/` jika sudah tidak diperlukan.
 
 ## Keputusan
 
@@ -215,3 +240,4 @@ Pemilik meng-commit hasil P1a, lalu jalankan P1b dari `docs/prompts-penyelesaian
 - 2026-11-30: Pasangan pakai ulang BoM → Perintah Produksi dicatat di `business-rules.md` dan P4. Tertunda: keputusan amend BoM yang sudah dipakai (sebelum P4), lalu P1a.
 - 2026-11-30: Keputusan perubahan resep lewat BoM baru dicatat di `business-rules.md` dan P4, aturan kerja keputusan kecil ditambahkan. Tidak ada keputusan yang tertunda. Tertunda: P1a.
 - 2026-11-30: P1a selesai. Fortify (login, throttle, logout, profil `/profil`, ganti sandi, `users.is_active`), shared props dari user login, token v2 dan font lokal, `AppSidebar` (bisa diciutkan) dan `AppHeader`, login dua kolom, sonner, komponen `erp/*` v2. Alur pilih peran dan `aramu-theme.css` dihapus. Tes berjalan di MySQL `aramu_erp_testing`. Pint, PHPStan level 5, 33 tes, tsc, ESLint, dan build lulus. Click-through Chrome headless 25/25 (login, akun demo, sidebar, ciutkan menu, aksi terkunci, toast, profil, ganti sandi, keluar, 403, mobile 375px).
+- 2026-12-12: P3 (`0542f52`), P4 (`d3b58f6`), P5 (`ad1f7f4`), P6 (`c65622b`), P7 (`22c97a5`), dan QA P8 selesai di branch lokal. 13/13 jenis dokumen berjalan di atas DB, Kernel, ledger, dan RBAC nyata. Verifikasi penuh lulus: 181/181 tes Pest (2.224 assertions), Pint, PHPStan (0 error), `tsc --noEmit`, ESLint, dan Vite build. Laporan QA ditulis di `docs/qa-report.md`.

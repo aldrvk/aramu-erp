@@ -59,9 +59,9 @@ class SupplierPaymentPage
                 'note' => $payment->notes,
                 'fields' => $fields,
                 'lines' => [
-                    'kind' => 'summary',
+                    'kind' => 'payment',
                     'rows' => [
-                        ['label' => 'Pelunasan Tagihan', 'amount' => (float) $payment->amount, 'mono' => $payment->purchaseInvoice->number],
+                        ['description' => "Pelunasan {$payment->purchaseInvoice->number}", 'amount' => (float) $payment->amount],
                     ],
                 ],
                 'totals' => [

@@ -18,7 +18,8 @@ final class Navigation
         'Gudang' => ['@stock_report', 'stock_adjustment'],
         'Keuangan' => ['customer_payment', '@ledger_report'],
         'Data Master' => ['@master_data'],
-        'Sistem' => ['@users'],
+        'Sistem' => ['@users', '@audit_log'],
+        'Tambahan' => ['@mrp', '@batch_trace'],
     ];
 
     private const PAGE_ROUTES = [
@@ -26,6 +27,15 @@ final class Navigation
         'ledger_report' => 'ledger',
         'master_data' => 'items',
         'users' => 'access',
+        'audit_log' => 'audit_log',
+        'mrp' => 'mrp',
+        'batch_trace' => 'batch_trace',
+    ];
+
+    private const EXTRA_PAGES = [
+        'audit_log' => ['label' => 'Audit Log', 'permission' => 'users.view'],
+        'mrp' => ['label' => 'MRP Sederhana', 'permission' => 'stock_report.view'],
+        'batch_trace' => ['label' => 'Penelusuran Bets', 'permission' => 'stock_report.view'],
     ];
 
     /** @return list<array{title: string, items: list<array<string, mixed>>}> */
@@ -41,10 +51,14 @@ final class Navigation
             foreach ($keys as $key) {
                 if (str_starts_with($key, '@')) {
                     $page = substr($key, 1);
-                    if ($can("{$page}.view")) {
+                    $extra = self::EXTRA_PAGES[$page] ?? null;
+                    $permission = $extra ? $extra['permission'] : "{$page}.view";
+                    $label = $extra ? $extra['label'] : config("aramu_permissions.pages.{$page}.label");
+
+                    if ($can($permission)) {
                         $items[] = [
                             'key' => $page,
-                            'label' => config("aramu_permissions.pages.{$page}.label"),
+                            'label' => $label,
                             'href' => route(self::PAGE_ROUTES[$page], [], false),
                             'badge' => null,
                         ];

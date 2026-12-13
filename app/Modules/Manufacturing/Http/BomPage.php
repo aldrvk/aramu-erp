@@ -29,7 +29,7 @@ class BomPage
                 'party' => $bom->item->name,
                 'date' => $bom->posting_date->toDateString(),
                 'sourceNo' => null,
-                'value' => ['kind' => 'qty', 'amount' => (float) $bom->output_qty],
+                'value' => ['kind' => 'qty', 'qty' => (float) $bom->output_qty, 'unit' => $bom->item->uom->code],
                 'status' => $bom->status->value,
             ])->all(),
         ];

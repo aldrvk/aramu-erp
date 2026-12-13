@@ -2,10 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Modules\Accounting\Enums\AccountType;
+use App\Modules\Accounting\Models\Account;
 use App\Modules\Inventory\Enums\ItemType;
 use App\Modules\Inventory\Models\Item;
 use App\Modules\Inventory\Models\Uom;
 use App\Modules\Inventory\Models\Warehouse;
+use App\Modules\Purchasing\Models\Supplier;
+use App\Modules\Sales\Models\Customer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -59,7 +63,10 @@ class MasterDataController extends Controller
             'products' => $products->values(),
             'canManage' => $request->user()->can('master_data.manage'),
             'uoms' => Uom::orderBy('code')->get(['id', 'code', 'name']),
-            'warehouses' => Warehouse::where('is_active', true)->orderBy('name')->get(['id', 'name']),
+            'warehouses' => Warehouse::orderBy('name')->get(['id', 'code', 'name', 'is_active']),
+            'suppliers' => Supplier::orderBy('code')->get(['id', 'code', 'name', 'phone', 'is_active']),
+            'customers' => Customer::orderBy('code')->get(['id', 'code', 'name', 'phone', 'is_active']),
+            'accounts' => Account::orderBy('code')->get(['id', 'code', 'name', 'account_type', 'is_active']),
         ]);
     }
 
@@ -80,9 +87,7 @@ class MasterDataController extends Controller
 
         $item = Item::create($data + ['is_active' => true]);
 
-        Inertia::flash('toast', ['kind' => 'success', 'message' => "Item {$item->code} berhasil ditambahkan."]);
-
-        return to_route('items');
+        return $this->ok("Item {$item->code} berhasil ditambahkan.");
     }
 
     public function updateItem(Request $request, Item $item): RedirectResponse
@@ -97,7 +102,129 @@ class MasterDataController extends Controller
 
         $item->update($data);
 
-        Inertia::flash('toast', ['kind' => 'success', 'message' => "Item {$item->code} diperbarui."]);
+        return $this->ok("Item {$item->code} diperbarui.");
+    }
+
+    public function storeSupplier(Request $request): RedirectResponse
+    {
+        $this->requirePermission('master_data.manage');
+
+        $data = $request->validate([
+            'code' => ['required', 'string', 'max:40', Rule::unique('suppliers', 'code')],
+            'name' => ['required', 'string', 'max:150'],
+            'phone' => ['nullable', 'string', 'max:40'],
+        ]);
+
+        $supplier = Supplier::create($data + ['is_active' => true]);
+
+        return $this->ok("Pemasok {$supplier->name} berhasil ditambahkan.");
+    }
+
+    public function updateSupplier(Request $request, Supplier $supplier): RedirectResponse
+    {
+        $this->requirePermission('master_data.manage');
+
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:150'],
+            'phone' => ['nullable', 'string', 'max:40'],
+            'is_active' => ['required', 'boolean'],
+        ]);
+
+        $supplier->update($data);
+
+        return $this->ok("Pemasok {$supplier->name} diperbarui.");
+    }
+
+    public function storeCustomer(Request $request): RedirectResponse
+    {
+        $this->requirePermission('master_data.manage');
+
+        $data = $request->validate([
+            'code' => ['required', 'string', 'max:40', Rule::unique('customers', 'code')],
+            'name' => ['required', 'string', 'max:150'],
+            'phone' => ['nullable', 'string', 'max:40'],
+        ]);
+
+        $customer = Customer::create($data + ['is_active' => true]);
+
+        return $this->ok("Pelanggan {$customer->name} berhasil ditambahkan.");
+    }
+
+    public function updateCustomer(Request $request, Customer $customer): RedirectResponse
+    {
+        $this->requirePermission('master_data.manage');
+
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:150'],
+            'phone' => ['nullable', 'string', 'max:40'],
+            'is_active' => ['required', 'boolean'],
+        ]);
+
+        $customer->update($data);
+
+        return $this->ok("Pelanggan {$customer->name} diperbarui.");
+    }
+
+    public function storeWarehouse(Request $request): RedirectResponse
+    {
+        $this->requirePermission('master_data.manage');
+
+        $data = $request->validate([
+            'code' => ['required', 'string', 'max:40', Rule::unique('warehouses', 'code')],
+            'name' => ['required', 'string', 'max:150'],
+        ]);
+
+        $warehouse = Warehouse::create($data + ['is_active' => true]);
+
+        return $this->ok("Gudang {$warehouse->name} berhasil ditambahkan.");
+    }
+
+    public function updateWarehouse(Request $request, Warehouse $warehouse): RedirectResponse
+    {
+        $this->requirePermission('master_data.manage');
+
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:150'],
+            'is_active' => ['required', 'boolean'],
+        ]);
+
+        $warehouse->update($data);
+
+        return $this->ok("Gudang {$warehouse->name} diperbarui.");
+    }
+
+    public function storeAccount(Request $request): RedirectResponse
+    {
+        $this->requirePermission('master_data.manage');
+
+        $data = $request->validate([
+            'code' => ['required', 'string', 'max:20', Rule::unique('accounts', 'code')],
+            'name' => ['required', 'string', 'max:150'],
+            'account_type' => ['required', Rule::in(array_map(fn (AccountType $t) => $t->value, AccountType::cases()))],
+        ]);
+
+        $account = Account::create($data + ['is_active' => true]);
+
+        return $this->ok("Akun {$account->code} berhasil ditambahkan.");
+    }
+
+    public function updateAccount(Request $request, Account $account): RedirectResponse
+    {
+        $this->requirePermission('master_data.manage');
+
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:150'],
+            'is_active' => ['required', 'boolean'],
+        ]);
+
+        $account->update($data);
+
+        return $this->ok("Akun {$account->code} diperbarui.");
+    }
+
+    private function ok(string $message): RedirectResponse
+    {
+        Inertia::flash('toast', ['kind' => 'success', 'message' => $message]);
 
         return to_route('items');
     }

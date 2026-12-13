@@ -2,10 +2,12 @@
 
 namespace App\Kernel\Document;
 
+use App\Kernel\AuditLog;
 use App\Kernel\Enums\DocStatus;
 use App\Models\User;
 use Closure;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Satu-satunya jalan untuk mengubah status dokumen.
@@ -25,6 +27,7 @@ final class DocumentLifecycle
     {
         return DB::transaction(function () use ($document, $user, $post) {
             $locked = $this->lock($document, 'submit');
+            $this->assertPeriodOpen($locked);
             $locked->forceFill([
                 'status' => DocStatus::Submitted,
                 'submitted_at' => now(),
@@ -34,6 +37,8 @@ final class DocumentLifecycle
             if ($post) {
                 $post($locked);
             }
+
+            AuditLog::record($user, 'submitted', $locked->number, "Memfinalkan {$locked->number}", $locked->documentType(), $locked->id);
 
             return $locked;
         });
@@ -50,6 +55,7 @@ final class DocumentLifecycle
     {
         return DB::transaction(function () use ($document, $user, $reverse) {
             $locked = $this->lock($document, 'cancel');
+            $this->assertPeriodOpen($locked);
 
             if ($locked->hasSubmittedChildren()) {
                 throw new InvalidDocumentAction(self::childBlocksCancel($locked));
@@ -64,6 +70,8 @@ final class DocumentLifecycle
             if ($reverse) {
                 $reverse($locked);
             }
+
+            AuditLog::record($user, 'cancelled', $locked->number, "Membatalkan {$locked->number}", $locked->documentType(), $locked->id);
 
             return $locked;
         });
@@ -98,6 +106,8 @@ final class DocumentLifecycle
             if ($copyLines) {
                 $copyLines($draft, $source);
             }
+
+            AuditLog::record($user, 'amended', $draft->number, "Membuat revisi {$draft->number} dari {$source->number}", $draft->documentType(), $draft->id);
 
             return $draft;
         });
@@ -139,5 +149,19 @@ final class DocumentLifecycle
         $dash = strrpos($source->number, '-');
 
         return substr($source->number, 0, $dash).'-'.((int) substr($source->number, $dash + 1) + 1);
+    }
+
+    private function assertPeriodOpen(Document $document): void
+    {
+        if (! Schema::hasTable('accounting_periods')) {
+            return;
+        }
+
+        $closedUntil = DB::table('accounting_periods')->value('closed_until');
+        if ($closedUntil && $document->posting_date->toDateString() <= (string) $closedUntil) {
+            throw new InvalidDocumentAction(
+                "Periode akuntansi sampai {$closedUntil} sudah ditutup. Dokumen bertanggal {$document->posting_date->toDateString()} tidak bisa diposting atau dibatalkan."
+            );
+        }
     }
 }

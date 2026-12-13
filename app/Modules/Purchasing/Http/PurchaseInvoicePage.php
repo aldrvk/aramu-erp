@@ -46,7 +46,7 @@ class PurchaseInvoicePage
         ];
         if ($invoice->status === DocStatus::Submitted) {
             $fields[] = ['label' => 'Pelunasan', 'value' => $invoice->paymentStatus(), 'kind' => 'strong'];
-            $fields[] = ['label' => 'Sisa hutang', 'value' => (float) $invoice->outstanding(), 'kind' => 'money'];
+            $fields[] = ['label' => 'Sisa hutang', 'value' => 'Rp '.number_format((float) $invoice->outstanding(), 0, ',', '.'), 'kind' => 'strong'];
         }
         if ($invoice->amendedFrom) {
             $fields[] = ['label' => 'Revisi dari', 'value' => $invoice->amendedFrom->number, 'kind' => 'mono'];
