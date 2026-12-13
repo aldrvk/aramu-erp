@@ -21,6 +21,7 @@ class DatabaseSeeder extends Seeder
             DeliveryNoteSeeder::class,
             SalesInvoiceSeeder::class,
             CustomerPaymentSeeder::class,
+            DemoScenarioSeeder::class,
         ]);
     }
 }

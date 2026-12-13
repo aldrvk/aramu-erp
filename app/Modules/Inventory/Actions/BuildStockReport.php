@@ -3,18 +3,20 @@
 namespace App\Modules\Inventory\Actions;
 
 use App\Kernel\StockLedger\StockBalance;
+use App\Kernel\StockLedger\StockLedgerEntry;
 use App\Modules\Inventory\Enums\BatchStatus;
 use App\Modules\Inventory\Enums\ItemType;
+use App\Modules\Inventory\Models\Item;
 
 /**
- * Saldo per bets dari stock_balances untuk halaman Stok & Bets.
+ * Saldo per bets dari stock_balances dan kartu stok per item dari stock_ledger_entries.
  */
 class BuildStockReport
 {
     private const EXPIRING_DAYS = 60;
 
-    /** @return array{tiles: list<array<string, mixed>>, batches: list<array<string, mixed>>} */
-    public function handle(): array
+    /** @return array<string, mixed> */
+    public function handle(?int $itemId = null): array
     {
         $balances = StockBalance::with(['item.uom', 'warehouse', 'batch'])
             ->where('qty', '>', 0)
@@ -67,6 +69,42 @@ class BuildStockReport
                 ['label' => 'Bets karantina QC', 'kind' => 'count', 'value' => count(array_filter($batches, fn ($b) => $b['state'] === 'quarantine'))],
             ],
             'batches' => $batches,
+            'items' => Item::orderBy('code')->get(['id', 'code', 'name']),
+            'selectedItemId' => $itemId,
+            'stockCard' => $this->stockCard($itemId),
         ];
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function stockCard(?int $itemId): array
+    {
+        if (! $itemId) {
+            return [];
+        }
+
+        $entries = StockLedgerEntry::with(['warehouse', 'batch', 'item.uom'])
+            ->where('item_id', $itemId)
+            ->orderBy('posting_date')
+            ->orderBy('id')
+            ->get();
+
+        $running = '0.0000';
+        $rows = [];
+        foreach ($entries as $entry) {
+            $running = bcadd($running, (string) $entry->qty, 4);
+            $rows[] = [
+                'id' => $entry->id,
+                'date' => $entry->posting_date->toDateString(),
+                'voucher' => $entry->voucher_number,
+                'warehouse' => $entry->warehouse->name,
+                'batch' => $entry->batch->code,
+                'qty' => (float) $entry->qty,
+                'unit' => $entry->item->uom->code,
+                'value' => (float) $entry->value,
+                'balance' => (float) $running,
+            ];
+        }
+
+        return $rows;
     }
 }

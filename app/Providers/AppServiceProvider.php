@@ -4,6 +4,11 @@ namespace App\Providers;
 
 use App\Kernel\Document\Document;
 use App\Kernel\Document\DocumentPolicy;
+use App\Modules\Inventory\Models\StockAdjustment;
+use App\Modules\Manufacturing\Models\Bom;
+use App\Modules\Manufacturing\Models\ProductionEntry;
+use App\Modules\Manufacturing\Models\QualityCheck;
+use App\Modules\Manufacturing\Models\WorkOrder;
 use App\Modules\Purchasing\Models\GoodsReceipt;
 use App\Modules\Purchasing\Models\PurchaseInvoice;
 use App\Modules\Purchasing\Models\PurchaseOrder;
@@ -39,10 +44,15 @@ class AppServiceProvider extends ServiceProvider
             'goods_receipt' => GoodsReceipt::class,
             'purchase_invoice' => PurchaseInvoice::class,
             'supplier_payment' => SupplierPayment::class,
+            'bom' => Bom::class,
+            'work_order' => WorkOrder::class,
+            'production_entry' => ProductionEntry::class,
+            'quality_check' => QualityCheck::class,
             'sales_order' => SalesOrder::class,
             'delivery_note' => DeliveryNote::class,
             'sales_invoice' => SalesInvoice::class,
             'customer_payment' => CustomerPayment::class,
+            'stock_adjustment' => StockAdjustment::class,
         ]);
     }
 }
