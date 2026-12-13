@@ -4,6 +4,7 @@ namespace App\Modules\Purchasing\Http;
 
 use App\Kernel\Document\DocumentActions;
 use App\Kernel\Document\DocumentPage;
+use App\Kernel\Enums\DocStatus;
 use App\Kernel\Tax;
 use App\Models\User;
 use App\Modules\Inventory\Models\Item;
@@ -49,6 +50,9 @@ class PurchaseOrderPage
             ['label' => 'Tanggal posting', 'value' => $order->posting_date->toDateString(), 'kind' => 'date'],
             ['label' => 'Pemasok', 'value' => $order->supplier->name, 'kind' => 'strong'],
         ];
+        if ($order->status === DocStatus::Submitted) {
+            $fields[] = ['label' => 'Penerimaan', 'value' => $order->receiptStatus(), 'kind' => 'strong'];
+        }
         if ($order->amendedFrom) {
             $fields[] = ['label' => 'Revisi dari', 'value' => $order->amendedFrom->number, 'kind' => 'mono'];
         }
@@ -82,8 +86,10 @@ class PurchaseOrderPage
                     ['label' => 'Total', 'amount' => (float) bcadd($order->subtotal, $ppn, 2), 'tone' => 'strong'],
                 ],
             ],
-            // Penerimaan Barang dibuat dari PO setelah modulnya pindah dari prototipe.
-            'actions' => DocumentActions::for($user, $order, fn (string $key) => route("purchase_order.{$key}", $order, false), except: ['next']),
+            'actions' => DocumentActions::for($user, $order, fn (string $key) => match ($key) {
+                'next' => route('goods_receipt.store', $order, false),
+                default => route("purchase_order.{$key}", $order, false),
+            }),
             'flow' => DocumentPage::flow($user, $order),
             'impact' => DocumentPage::impact($order),
             'audit' => DocumentPage::audit($order),
