@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $product_line
  * @property int|null $shelf_life_months
  * @property string|null $selling_price
+ * @property string $min_stock
  * @property bool $is_active
  * @property-read Uom $uom
  * @property-read Warehouse $defaultWarehouse
@@ -25,7 +26,7 @@ class Item extends Model
 {
     protected $fillable = [
         'code', 'name', 'item_type', 'uom_id', 'default_warehouse_id',
-        'product_line', 'shelf_life_months', 'selling_price', 'is_active',
+        'product_line', 'shelf_life_months', 'selling_price', 'min_stock', 'is_active',
     ];
 
     protected function casts(): array
@@ -33,6 +34,7 @@ class Item extends Model
         return [
             'item_type' => ItemType::class,
             'selling_price' => 'decimal:2',
+            'min_stock' => 'decimal:4',
             'is_active' => 'boolean',
         ];
     }

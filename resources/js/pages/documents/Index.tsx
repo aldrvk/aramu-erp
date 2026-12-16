@@ -6,6 +6,7 @@ import { DocStatusBadge } from '@/components/erp/DocStatusBadge';
 import { PageHeader } from '@/components/erp/PageHeader';
 import { Segmented } from '@/components/erp/Segmented';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { AppLayout } from '@/layouts/AppLayout';
 import { NONE, date, docValue } from '@/lib/format';
 import { useCan } from '@/lib/permissions';
@@ -14,6 +15,8 @@ import type { DocStatus, DocTypeMeta, DocValue } from '@/types';
 type Row = { no: string; href: string; party: string; date: string; sourceNo: string | null; value: DocValue; status: DocStatus };
 type Props = { docType: DocTypeMeta; createUrl: string | null; createMethod: 'get' | 'post'; hint: string | null; documents: Row[] };
 type Filter = 'all' | DocStatus;
+
+const PAGE_SIZE = 20;
 
 const FILTERS: { value: Filter; label: string }[] = [
     { value: 'all', label: 'Semua' },
@@ -25,7 +28,20 @@ const FILTERS: { value: Filter; label: string }[] = [
 export default function DocumentIndex({ docType, createUrl, createMethod, hint, documents }: Props) {
     const can = useCan();
     const [filter, setFilter] = useState<Filter>('all');
-    const rows = documents.filter((d) => filter === 'all' || d.status === filter);
+    const [query, setQuery] = useState('');
+    const [page, setPage] = useState(1);
+
+    const q = query.trim().toLowerCase();
+    const filtered = documents.filter((d) => {
+        if (filter !== 'all' && d.status !== filter) return false;
+        if (!q) return true;
+        return d.no.toLowerCase().includes(q) || d.party.toLowerCase().includes(q) || (d.sourceNo?.toLowerCase().includes(q) ?? false);
+    });
+
+    const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+    const currentPage = Math.min(page, totalPages);
+    const rows = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+
     const count = (f: Filter) => documents.filter((d) => f === 'all' || d.status === f).length;
     const canCreate = createUrl !== null && can(`${docType.key}.create`);
 
@@ -48,12 +64,28 @@ export default function DocumentIndex({ docType, createUrl, createMethod, hint, 
                     <p className="rounded-lg border border-garis bg-muka px-3.5 py-[11px] text-[13px] text-tinta-2">{hint ?? 'Peran Anda hanya bisa melihat daftar ini.'}</p>
                 )}
 
-                <Segmented
-                    label="Saring menurut status"
-                    value={filter}
-                    onChange={setFilter}
-                    options={FILTERS.map((f) => ({ value: f.value, label: `${f.label} (${count(f.value)})` }))}
-                />
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                    <Segmented
+                        label="Saring menurut status"
+                        value={filter}
+                        onChange={(v) => {
+                            setFilter(v);
+                            setPage(1);
+                        }}
+                        options={FILTERS.map((f) => ({ value: f.value, label: `${f.label} (${count(f.value)})` }))}
+                    />
+                    <Input
+                        type="search"
+                        aria-label="Cari nomor atau pihak"
+                        placeholder="Cari nomor / pihak..."
+                        className="h-9 w-full sm:w-[240px]"
+                        value={query}
+                        onChange={(e) => {
+                            setQuery(e.target.value);
+                            setPage(1);
+                        }}
+                    />
+                </div>
 
                 <DataTable
                     minWidth={820}
@@ -63,7 +95,7 @@ export default function DocumentIndex({ docType, createUrl, createMethod, hint, 
                     empty={
                         documents.length === 0
                             ? `Belum ada ${docType.label}.${docType.fromSource ? ' Dokumen ini dibuat dari dokumen sumber yang sudah final.' : ''}`
-                            : 'Tidak ada dokumen dengan status ini. Pilih filter lain.'
+                            : 'Tidak ada dokumen yang cocok dengan filter.'
                     }
                     columns={[
                         {
@@ -81,6 +113,22 @@ export default function DocumentIndex({ docType, createUrl, createMethod, hint, 
                         { header: 'Status', cell: (d) => <DocStatusBadge status={d.status} /> },
                     ]}
                 />
+
+                {totalPages > 1 && (
+                    <div className="flex items-center justify-between text-[13px] text-redup">
+                        <span>
+                            Halaman {currentPage} dari {totalPages} ({filtered.length} dokumen)
+                        </span>
+                        <div className="flex items-center gap-2">
+                            <Button type="button" disabled={currentPage <= 1} onClick={() => setPage((p) => p - 1)}>
+                                Sebelumnya
+                            </Button>
+                            <Button type="button" disabled={currentPage >= totalPages} onClick={() => setPage((p) => p + 1)}>
+                                Berikutnya
+                            </Button>
+                        </div>
+                    </div>
+                )}
             </div>
         </AppLayout>
     );

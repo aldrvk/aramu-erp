@@ -12,6 +12,8 @@ use App\Modules\Purchasing\Models\Supplier;
 use App\Modules\Sales\Models\Customer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -46,6 +48,7 @@ class MasterDataController extends Controller
                     'shelfLife' => $shelfLife,
                     'active' => (bool) $item->is_active,
                     'selling_price' => $item->selling_price,
+                    'min_stock' => $item->min_stock ?? '0',
                 ];
             });
 
@@ -67,6 +70,13 @@ class MasterDataController extends Controller
             'suppliers' => Supplier::orderBy('code')->get(['id', 'code', 'name', 'phone', 'is_active']),
             'customers' => Customer::orderBy('code')->get(['id', 'code', 'name', 'phone', 'is_active']),
             'accounts' => Account::orderBy('code')->get(['id', 'code', 'name', 'account_type', 'is_active']),
+            'conversions' => Schema::hasTable('uom_conversions')
+                ? DB::table('uom_conversions as c')
+                    ->join('uoms as f', 'f.id', '=', 'c.from_uom_id')
+                    ->join('uoms as t', 't.id', '=', 'c.to_uom_id')
+                    ->orderBy('f.code')
+                    ->get(['c.id', 'f.code as from_code', 't.code as to_code', 'c.factor'])
+                : [],
         ]);
     }
 
@@ -97,12 +107,31 @@ class MasterDataController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:150'],
             'selling_price' => ['nullable', 'numeric', 'gte:0'],
+            'min_stock' => ['nullable', 'numeric', 'gte:0'],
             'is_active' => ['required', 'boolean'],
         ]);
 
         $item->update($data);
 
         return $this->ok("Item {$item->code} diperbarui.");
+    }
+
+    public function storeConversion(Request $request): RedirectResponse
+    {
+        $this->requirePermission('master_data.manage');
+
+        $data = $request->validate([
+            'from_uom_id' => ['required', 'integer', Rule::exists('uoms', 'id')],
+            'to_uom_id' => ['required', 'integer', 'different:from_uom_id', Rule::exists('uoms', 'id')],
+            'factor' => ['required', 'numeric', 'gt:0'],
+        ]);
+
+        DB::table('uom_conversions')->updateOrInsert(
+            ['from_uom_id' => $data['from_uom_id'], 'to_uom_id' => $data['to_uom_id']],
+            ['factor' => bcadd((string) $data['factor'], '0', 4), 'updated_at' => now(), 'created_at' => now()],
+        );
+
+        return $this->ok('Konversi satuan disimpan.');
     }
 
     public function storeSupplier(Request $request): RedirectResponse

@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input, Label, Select } from '@/components/ui/input';
 import { AppLayout } from '@/layouts/AppLayout';
+import { downloadCsv } from '@/lib/csv';
 import { date, rupiah } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { DebitCredit } from '@/types';
@@ -46,6 +47,7 @@ export default function Ledger({
     const [to, setTo] = useState(filters.to);
     const [accountId, setAccountId] = useState(filters.account_id ? String(filters.account_id) : '');
     const [periodDate, setPeriodDate] = useState(closedUntil);
+    const [closingYear, setClosingYear] = useState('2026');
     const money = (v: number) => (v ? rupiah(v) : '');
 
     const applyFilter = (e: FormEvent) => {
@@ -61,7 +63,25 @@ export default function Ledger({
     return (
         <AppLayout title="Buku Besar & Laporan">
             <div className="flex flex-col gap-[18px]">
-                <PageHeader eyebrow="Keuangan" title="Buku Besar & Laporan" description="Neraca saldo, laba rugi, neraca ringkas, buku besar per akun, dan umur piutang/utang dari jurnal final." />
+                <PageHeader
+                    eyebrow="Keuangan"
+                    title="Buku Besar & Laporan"
+                    description="Neraca saldo, laba rugi, neraca ringkas, buku besar per akun, dan umur piutang/utang dari jurnal final."
+                    actions={
+                        <Button
+                            type="button"
+                            onClick={() =>
+                                downloadCsv(
+                                    'neraca-saldo.csv',
+                                    ['Kode', 'Akun', 'Debit', 'Kredit'],
+                                    trialBalance.map((r) => [r.code, r.name, r.debit, r.credit]),
+                                )
+                            }
+                        >
+                            Ekspor CSV
+                        </Button>
+                    }
+                />
 
                 <Card>
                     <form onSubmit={applyFilter} className="flex flex-wrap items-end gap-3">
@@ -116,6 +136,19 @@ export default function Ledger({
                         <span className="text-[12.5px] text-redup">
                             {closedUntil ? `Aktif: dokumen sampai ${date(closedUntil)} tidak bisa diposting atau dibatalkan.` : 'Belum ada periode yang dikunci.'}
                         </span>
+                    </form>
+                    <form
+                        onSubmit={(e) => {
+                            e.preventDefault();
+                            router.post('/ledger/close-year', { year: Number(closingYear) });
+                        }}
+                        className="mt-3 flex flex-wrap items-end gap-3 border-t border-garis pt-3"
+                    >
+                        <div className="flex flex-col gap-1">
+                            <Label htmlFor="closing_year">Tutup buku tahunan (pindah laba/rugi ke Modal)</Label>
+                            <Input id="closing_year" type="number" min="2020" max="2099" value={closingYear} onChange={(e) => setClosingYear(e.target.value)} className="w-[120px]" />
+                        </div>
+                        <Button type="submit">Tutup buku tahun</Button>
                     </form>
                 </Card>
 

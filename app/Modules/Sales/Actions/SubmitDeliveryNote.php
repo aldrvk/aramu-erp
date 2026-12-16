@@ -28,7 +28,8 @@ class SubmitDeliveryNote
             $cost = '0';
 
             foreach ($note->lines()->with('item.defaultWarehouse')->get() as $line) {
-                foreach ($this->stock->issueFefo($voucher, $line->item, $line->item->defaultWarehouse, $line->qty) as $pick) {
+                $warehouse = $note->warehouse ?? $line->item->defaultWarehouse;
+                foreach ($this->stock->issueFefo($voucher, $line->item, $warehouse, $line->qty) as $pick) {
                     $cost = bcadd($cost, $pick['value'], 2);
                 }
             }

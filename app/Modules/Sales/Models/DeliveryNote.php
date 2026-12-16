@@ -4,6 +4,7 @@ namespace App\Modules\Sales\Models;
 
 use App\Kernel\Document\Document;
 use App\Kernel\Enums\DocStatus;
+use App\Modules\Inventory\Models\Warehouse;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -20,7 +21,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class DeliveryNote extends Document
 {
-    protected $fillable = ['customer_id', 'posting_date', 'notes', 'created_by'];
+    protected $fillable = ['customer_id', 'warehouse_id', 'posting_date', 'notes', 'created_by'];
+
+    /** @return BelongsTo<Warehouse, $this> */
+    public function warehouse(): BelongsTo
+    {
+        return $this->belongsTo(Warehouse::class);
+    }
 
     /**
      * Pasangan satu-satu: Faktur baru ditolak selama masih ada Faktur yang tidak dibatalkan.

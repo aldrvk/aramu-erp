@@ -139,12 +139,20 @@ export default function Access({ roles, matrix, users, canManage = false }: Prop
                                               header: 'Aksi',
                                               align: 'right' as const,
                                               cell: (u: Account) => (
-                                                  <Button
-                                                      type="button"
-                                                      onClick={() => router.put(`/access/users/${u.id}`, { role: u.roleKey ?? roles[0]?.key, is_active: !u.active })}
-                                                  >
-                                                      {u.active ? 'Nonaktifkan' : 'Aktifkan'}
-                                                  </Button>
+                                                  <div className="flex justify-end gap-2">
+                                                      <Button
+                                                          type="button"
+                                                          onClick={() => router.post(`/access/users/${u.id}/reset-password`, { password: 'password123' })}
+                                                      >
+                                                          Reset sandi
+                                                      </Button>
+                                                      <Button
+                                                          type="button"
+                                                          onClick={() => router.put(`/access/users/${u.id}`, { role: u.roleKey ?? roles[0]?.key, is_active: !u.active })}
+                                                      >
+                                                          {u.active ? 'Nonaktifkan' : 'Aktifkan'}
+                                                      </Button>
+                                                  </div>
                                               ),
                                           },
                                       ]

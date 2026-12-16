@@ -4,6 +4,7 @@ namespace App\Modules\Purchasing\Models;
 
 use App\Kernel\Document\Document;
 use App\Kernel\Enums\DocStatus;
+use App\Modules\Inventory\Models\Warehouse;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -20,7 +21,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class GoodsReceipt extends Document
 {
-    protected $fillable = ['supplier_id', 'posting_date', 'notes', 'created_by'];
+    protected $fillable = ['supplier_id', 'warehouse_id', 'posting_date', 'notes', 'created_by'];
+
+    /** @return BelongsTo<Warehouse, $this> */
+    public function warehouse(): BelongsTo
+    {
+        return $this->belongsTo(Warehouse::class);
+    }
 
     /**
      * Pasangan satu-satu: Tagihan Pemasok baru ditolak selama masih ada Tagihan yang tidak dibatalkan.

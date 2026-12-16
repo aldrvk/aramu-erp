@@ -17,6 +17,7 @@ import {
     PanelLeftClose,
     PanelLeftOpen,
     ReceiptText,
+    RotateCcw,
     ShieldCheck,
     ShoppingBag,
     SlidersHorizontal,
@@ -52,6 +53,7 @@ const ICONS: Record<string, LucideIcon> = {
     audit_log: History,
     mrp: Calculator,
     batch_trace: GitBranch,
+    returns: RotateCcw,
 };
 
 const groupId = (title: string) => `nav-${title.toLowerCase().replace(/\W+/g, '-')}`;

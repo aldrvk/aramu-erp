@@ -19,7 +19,7 @@ final class Navigation
         'Keuangan' => ['customer_payment', '@ledger_report'],
         'Data Master' => ['@master_data'],
         'Sistem' => ['@users', '@audit_log'],
-        'Tambahan' => ['@mrp', '@batch_trace'],
+        'Tambahan' => ['@mrp', '@batch_trace', '@returns'],
     ];
 
     private const PAGE_ROUTES = [
@@ -30,12 +30,14 @@ final class Navigation
         'audit_log' => 'audit_log',
         'mrp' => 'mrp',
         'batch_trace' => 'batch_trace',
+        'returns' => 'returns.index',
     ];
 
     private const EXTRA_PAGES = [
         'audit_log' => ['label' => 'Audit Log', 'permission' => 'users.view'],
         'mrp' => ['label' => 'MRP Sederhana', 'permission' => 'stock_report.view'],
         'batch_trace' => ['label' => 'Penelusuran Bets', 'permission' => 'stock_report.view'],
+        'returns' => ['label' => 'Retur Barang', 'permission' => 'sales_invoice.view'],
     ];
 
     /** @return list<array{title: string, items: list<array<string, mixed>>}> */

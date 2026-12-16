@@ -136,4 +136,27 @@ class AccessController extends Controller
 
         return to_route('access');
     }
+
+    public function resetPassword(Request $request, User $user): RedirectResponse
+    {
+        $this->requirePermission('users.manage');
+
+        $data = $request->validate([
+            'password' => ['required', 'string', 'min:8', 'max:100'],
+        ]);
+
+        $user->forceFill([
+            'password' => Hash::make($data['password']),
+            'remember_token' => Str::random(60),
+        ])->save();
+
+        if (Schema::hasTable('sessions')) {
+            DB::table('sessions')->where('user_id', $user->id)->delete();
+        }
+
+        AuditLog::record($request->user(), 'user_updated', $user->email, "Mereset kata sandi {$user->email}", 'user', $user->id);
+        Inertia::flash('toast', ['kind' => 'success', 'message' => "Kata sandi {$user->email} berhasil direset."]);
+
+        return to_route('access');
+    }
 }
