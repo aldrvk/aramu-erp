@@ -6,6 +6,7 @@ use App\Kernel\Document\Document;
 use App\Kernel\Enums\DocStatus;
 use App\Modules\Inventory\Models\Batch;
 use App\Modules\Inventory\Models\Item;
+use App\Modules\Inventory\Models\Warehouse;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -28,7 +29,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class ProductionEntry extends Document
 {
-    protected $fillable = ['item_id', 'batch_id', 'batch_code', 'qty', 'posting_date', 'notes', 'created_by'];
+    protected $fillable = ['item_id', 'warehouse_id', 'batch_id', 'batch_code', 'qty', 'posting_date', 'notes', 'created_by'];
+
+    /** @return BelongsTo<Warehouse, $this> */
+    public function warehouse(): BelongsTo
+    {
+        return $this->belongsTo(Warehouse::class);
+    }
 
     protected function casts(): array
     {

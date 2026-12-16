@@ -59,7 +59,8 @@ class SubmitProductionEntry
             ]);
 
             $rate = bccomp($entry->qty, '0', 4) > 0 ? bcdiv($totalCost, $entry->qty, 6) : '0';
-            $this->stock->receive($voucher, $batch, $finished->defaultWarehouse, $entry->qty, $rate);
+            $targetWarehouse = $entry->warehouse ?? $finished->defaultWarehouse;
+            $this->stock->receive($voucher, $batch, $targetWarehouse, $entry->qty, $rate);
 
             $entry->forceFill(['batch_id' => $batch->id, 'total_cost' => $totalCost])->save();
 

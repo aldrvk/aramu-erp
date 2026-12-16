@@ -50,7 +50,8 @@ class SubmitGoodsReceipt
                 $line->update(['batch_id' => $batch->id]);
 
                 $rate = $line->purchaseOrderItem->rate;
-                $this->stock->receive($voucher, $batch, $line->item->defaultWarehouse, $line->qty, $rate);
+                $warehouse = $receipt->warehouse ?? $line->item->defaultWarehouse;
+                $this->stock->receive($voucher, $batch, $warehouse, $line->qty, $rate);
                 $total = bcadd($total, Decimal::round(bcmul($line->qty, $rate, 6), 2), 2);
             }
 

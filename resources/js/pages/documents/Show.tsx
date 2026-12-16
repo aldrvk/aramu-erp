@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { ChevronLeft } from 'lucide-react';
+import { ChevronLeft, Printer } from 'lucide-react';
 
 import { AuditTrail, type AuditEntry } from '@/components/erp/AuditTrail';
 import { Card } from '@/components/erp/Card';
@@ -9,6 +9,7 @@ import { DocStatusBadge } from '@/components/erp/DocStatusBadge';
 import { LedgerImpact, type JournalRow, type StockRow } from '@/components/erp/LedgerImpact';
 import { LinkedDocs } from '@/components/erp/LinkedDocs';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { AppLayout } from '@/layouts/AppLayout';
 import { NONE, date, qty, rupiah } from '@/lib/format';
 import { cn } from '@/lib/utils';
@@ -35,23 +36,36 @@ export default function DocumentShow({ docType, document: doc, actions, flow, im
     return (
         <AppLayout title={doc.no} trail={[doc.no]}>
             <div className="flex flex-col gap-[18px]">
-                <div>
-                    <Link
-                        href={docType.indexUrl}
-                        className="inline-flex min-h-[44px] items-center gap-1 font-semibold text-hutan-500 underline-offset-[3px] hover:text-hutan hover:underline md:min-h-0"
-                    >
-                        <ChevronLeft className="size-4" aria-hidden="true" />
-                        Kembali ke {docType.label}
-                    </Link>
-                    <p className="eyebrow mt-3">{docType.label}</p>
-                    <div className="mt-1 flex flex-wrap items-center gap-3">
-                        <h1 className="font-mono text-[22px] font-bold">{doc.no}</h1>
-                        <DocStatusBadge status={doc.status} />
-                    </div>
-                    <p className="mt-1.5 max-w-[760px] text-redup">{docType.description}</p>
+                <div className="print-only hidden border-b border-garis pb-3">
+                    <p className="text-[11px] font-semibold tracking-wider text-redup uppercase">PT Kebaikan Alam Indonesia · ARAMU</p>
+                    <p className="text-[13px] text-redup">Dokumen Resmi ERP</p>
                 </div>
 
-                <DocActions actions={actions} />
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                        <Link
+                            href={docType.indexUrl}
+                            className="no-print inline-flex min-h-[44px] items-center gap-1 font-semibold text-hutan-500 underline-offset-[3px] hover:text-hutan hover:underline md:min-h-0"
+                        >
+                            <ChevronLeft className="size-4" aria-hidden="true" />
+                            Kembali ke {docType.label}
+                        </Link>
+                        <p className="eyebrow mt-3">{docType.label}</p>
+                        <div className="mt-1 flex flex-wrap items-center gap-3">
+                            <h1 className="font-mono text-[22px] font-bold">{doc.no}</h1>
+                            <DocStatusBadge status={doc.status} />
+                        </div>
+                        <p className="mt-1.5 max-w-[760px] text-redup">{docType.description}</p>
+                    </div>
+                    <Button type="button" className="no-print mt-3" onClick={() => window.print()}>
+                        <Printer className="size-4" aria-hidden="true" />
+                        Cetak
+                    </Button>
+                </div>
+
+                <div className="no-print">
+                    <DocActions actions={actions} />
+                </div>
 
                 <div className="flex flex-wrap items-start gap-5">
                     <div className="flex min-w-0 flex-[3_1_560px] flex-col gap-4">
@@ -92,7 +106,7 @@ export default function DocumentShow({ docType, document: doc, actions, flow, im
                         )}
                     </div>
 
-                    <aside className="flex min-w-0 flex-[2_1_360px] flex-col gap-4">
+                    <aside className="no-print flex min-w-0 flex-[2_1_360px] flex-col gap-4">
                         <LinkedDocs steps={flow} />
                         <LedgerImpact {...impact} />
                         <AuditTrail entries={audit} />

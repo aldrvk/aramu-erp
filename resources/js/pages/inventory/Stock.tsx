@@ -7,8 +7,10 @@ import { KpiStrip } from '@/components/erp/KpiStrip';
 import { PageHeader } from '@/components/erp/PageHeader';
 import { Segmented } from '@/components/erp/Segmented';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Label, Select } from '@/components/ui/input';
 import { AppLayout } from '@/layouts/AppLayout';
+import { downloadCsv } from '@/lib/csv';
 import { NONE, date, qty, rupiah } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { Tile } from '@/types';
@@ -60,6 +62,20 @@ export default function Stock({
                     eyebrow="Gudang"
                     title="Stok & Bets"
                     description="Saldo per item, gudang, dan bets, dengan kolom FEFO dan kartu stok per item."
+                    actions={
+                        <Button
+                            type="button"
+                            onClick={() =>
+                                downloadCsv(
+                                    'stok-bets.csv',
+                                    ['Item', 'Gudang', 'Bets', 'Kedaluwarsa', 'Qty', 'Satuan', 'Nilai', 'FEFO', 'Status'],
+                                    rows.map((b) => [b.item, b.warehouse, b.batch, b.expiry ?? '-', b.qty, b.unit, b.value, b.fefoRank ?? '-', STATE[b.state].label]),
+                                )
+                            }
+                        >
+                            Ekspor CSV
+                        </Button>
+                    }
                 />
                 <KpiStrip tiles={tiles} />
                 <div className="flex flex-wrap items-center justify-between gap-3">

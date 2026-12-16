@@ -90,3 +90,20 @@
         animation-duration: 0s !important;
     }
 }
+
+@media print {
+    aside,
+    header,
+    .no-print {
+        display: none !important;
+    }
+    body,
+    main {
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+    .print-only {
+        display: block !important;
+    }
+}

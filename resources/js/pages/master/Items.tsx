@@ -11,12 +11,24 @@ import { FieldError, Input, Label, Select } from '@/components/ui/input';
 import { AppLayout } from '@/layouts/AppLayout';
 
 type ProductLine = { key: string; name: string; count: number };
-type Product = { id: number; code: string; name: string; line: string; lineKey: string; pack: string; shelfLife: string; active: boolean; selling_price: string | null };
+type Product = {
+    id: number;
+    code: string;
+    name: string;
+    line: string;
+    lineKey: string;
+    pack: string;
+    shelfLife: string;
+    active: boolean;
+    selling_price: string | null;
+    min_stock?: string;
+};
 type Uom = { id: number; code: string; name: string };
 type Warehouse = { id: number; code: string; name: string; is_active: boolean };
 type Party = { id: number; code: string; name: string; phone: string | null; is_active: boolean };
 type Account = { id: number; code: string; name: string; account_type: string; is_active: boolean };
-type Tab = 'items' | 'suppliers' | 'customers' | 'warehouses' | 'accounts';
+type Conversion = { id: number; from_code: string; to_code: string; factor: string };
+type Tab = 'items' | 'suppliers' | 'customers' | 'warehouses' | 'accounts' | 'conversions';
 
 export default function Items({
     lines,
@@ -27,6 +39,7 @@ export default function Items({
     suppliers = [],
     customers = [],
     accounts = [],
+    conversions = [],
 }: {
     lines: ProductLine[];
     products: Product[];
@@ -36,9 +49,11 @@ export default function Items({
     suppliers?: Party[];
     customers?: Party[];
     accounts?: Account[];
+    conversions?: Conversion[];
 }) {
     const [tab, setTab] = useState<Tab>('items');
     const [filter, setFilter] = useState('all');
+    const [editingItem, setEditingItem] = useState<Product | null>(null);
     const rows = products.filter((p) => filter === 'all' || p.lineKey === filter);
 
     const itemForm = useForm({
@@ -52,9 +67,27 @@ export default function Items({
         selling_price: '0',
     });
 
+    const editForm = useForm({ name: '', selling_price: '0', min_stock: '0', is_active: true });
+
     const addItem = (e: FormEvent) => {
         e.preventDefault();
         itemForm.post('/items', { onSuccess: () => itemForm.reset('code', 'name', 'selling_price') });
+    };
+
+    const startEditItem = (p: Product) => {
+        setEditingItem(p);
+        editForm.setData({
+            name: p.name,
+            selling_price: p.selling_price ?? '0',
+            min_stock: p.min_stock ?? '0',
+            is_active: p.active,
+        });
+    };
+
+    const saveEditItem = (e: FormEvent) => {
+        e.preventDefault();
+        if (!editingItem) return;
+        editForm.put(`/items/${editingItem.id}`, { onSuccess: () => setEditingItem(null) });
     };
 
     return (
@@ -76,12 +109,53 @@ export default function Items({
                         { value: 'customers', label: `Pelanggan (${customers.length})` },
                         { value: 'warehouses', label: `Gudang (${warehouses.length})` },
                         { value: 'accounts', label: `Akun (${accounts.length})` },
+                        { value: 'conversions', label: `Konversi (${conversions.length})` },
                     ]}
                 />
 
                 {tab === 'items' && (
                     <>
-                        {canManage && (
+                        {canManage && editingItem && (
+                            <Card>
+                                <CardTitle>Ubah item {editingItem.code}</CardTitle>
+                                <form onSubmit={saveEditItem} className="grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] items-end gap-3">
+                                    <div className="flex flex-col gap-1">
+                                        <Label htmlFor="edit-item-name">Nama</Label>
+                                        <Input id="edit-item-name" required value={editForm.data.name} onChange={(e) => editForm.setData('name', e.target.value)} />
+                                    </div>
+                                    <div className="flex flex-col gap-1">
+                                        <Label htmlFor="edit-item-price">Harga jual</Label>
+                                        <Input
+                                            id="edit-item-price"
+                                            type="number"
+                                            min="0"
+                                            value={editForm.data.selling_price}
+                                            onChange={(e) => editForm.setData('selling_price', e.target.value)}
+                                        />
+                                    </div>
+                                    <div className="flex flex-col gap-1">
+                                        <Label htmlFor="edit-item-min">Stok minimum</Label>
+                                        <Input
+                                            id="edit-item-min"
+                                            type="number"
+                                            min="0"
+                                            step="any"
+                                            value={editForm.data.min_stock}
+                                            onChange={(e) => editForm.setData('min_stock', e.target.value)}
+                                        />
+                                    </div>
+                                    <div className="flex gap-2">
+                                        <Button type="submit" variant="primary" disabled={editForm.processing}>
+                                            Simpan
+                                        </Button>
+                                        <Button type="button" onClick={() => setEditingItem(null)}>
+                                            Batal
+                                        </Button>
+                                    </div>
+                                </form>
+                            </Card>
+                        )}
+                        {canManage && !editingItem && (
                             <Card>
                                 <CardTitle>Tambah item baru</CardTitle>
                                 <form onSubmit={addItem} className="grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] items-end gap-3">
@@ -163,18 +237,24 @@ export default function Items({
                                               header: 'Aksi',
                                               align: 'right' as const,
                                               cell: (p: Product) => (
-                                                  <Button
-                                                      type="button"
-                                                      onClick={() =>
-                                                          router.put(`/items/${p.id}`, {
-                                                              name: p.name,
-                                                              selling_price: p.selling_price ?? 0,
-                                                              is_active: !p.active,
-                                                          })
-                                                      }
-                                                  >
-                                                      {p.active ? 'Nonaktifkan' : 'Aktifkan'}
-                                                  </Button>
+                                                  <div className="flex justify-end gap-2">
+                                                      <Button type="button" onClick={() => startEditItem(p)}>
+                                                          Ubah
+                                                      </Button>
+                                                      <Button
+                                                          type="button"
+                                                          onClick={() =>
+                                                              router.put(`/items/${p.id}`, {
+                                                                  name: p.name,
+                                                                  selling_price: p.selling_price ?? 0,
+                                                                  min_stock: p.min_stock ?? 0,
+                                                                  is_active: !p.active,
+                                                              })
+                                                          }
+                                                      >
+                                                          {p.active ? 'Nonaktifkan' : 'Aktifkan'}
+                                                      </Button>
+                                                  </div>
                                               ),
                                           },
                                       ]
@@ -188,13 +268,17 @@ export default function Items({
                 {tab === 'customers' && <PartyTab title="pelanggan" baseUrl="/master/customers" rows={customers} canManage={canManage} />}
                 {tab === 'warehouses' && <WarehouseTab rows={warehouses} canManage={canManage} />}
                 {tab === 'accounts' && <AccountTab rows={accounts} canManage={canManage} />}
+                {tab === 'conversions' && <ConversionTab uoms={uoms} rows={conversions} canManage={canManage} />}
             </div>
         </AppLayout>
     );
 }
 
 function PartyTab({ title, baseUrl, rows, canManage }: { title: string; baseUrl: string; rows: Party[]; canManage: boolean }) {
+    const [editing, setEditing] = useState<Party | null>(null);
     const form = useForm({ code: '', name: '', phone: '' });
+    const editForm = useForm({ name: '', phone: '', is_active: true });
+
     const submit = (e: FormEvent) => {
         e.preventDefault();
         form.post(baseUrl, { onSuccess: () => form.reset() });
@@ -202,7 +286,36 @@ function PartyTab({ title, baseUrl, rows, canManage }: { title: string; baseUrl:
 
     return (
         <div className="flex flex-col gap-4">
-            {canManage && (
+            {canManage && editing && (
+                <Card>
+                    <CardTitle>Ubah {title} {editing.code}</CardTitle>
+                    <form
+                        onSubmit={(e) => {
+                            e.preventDefault();
+                            editForm.put(`${baseUrl}/${editing.id}`, { onSuccess: () => setEditing(null) });
+                        }}
+                        className="grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] items-end gap-3"
+                    >
+                        <div className="flex flex-col gap-1">
+                            <Label htmlFor={`edit-${title}-name`}>Nama</Label>
+                            <Input id={`edit-${title}-name`} required value={editForm.data.name} onChange={(e) => editForm.setData('name', e.target.value)} />
+                        </div>
+                        <div className="flex flex-col gap-1">
+                            <Label htmlFor={`edit-${title}-phone`}>Telepon</Label>
+                            <Input id={`edit-${title}-phone`} value={editForm.data.phone} onChange={(e) => editForm.setData('phone', e.target.value)} />
+                        </div>
+                        <div className="flex gap-2">
+                            <Button type="submit" variant="primary" disabled={editForm.processing}>
+                                Simpan
+                            </Button>
+                            <Button type="button" onClick={() => setEditing(null)}>
+                                Batal
+                            </Button>
+                        </div>
+                    </form>
+                </Card>
+            )}
+            {canManage && !editing && (
                 <Card>
                     <CardTitle>Tambah {title}</CardTitle>
                     <form onSubmit={submit} className="grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] items-end gap-3">
@@ -238,9 +351,20 @@ function PartyTab({ title, baseUrl, rows, canManage }: { title: string; baseUrl:
                                   header: 'Aksi',
                                   align: 'right' as const,
                                   cell: (r: Party) => (
-                                      <Button type="button" onClick={() => router.put(`${baseUrl}/${r.id}`, { name: r.name, phone: r.phone, is_active: !r.is_active })}>
-                                          {r.is_active ? 'Nonaktifkan' : 'Aktifkan'}
-                                      </Button>
+                                      <div className="flex justify-end gap-2">
+                                          <Button
+                                              type="button"
+                                              onClick={() => {
+                                                  setEditing(r);
+                                                  editForm.setData({ name: r.name, phone: r.phone ?? '', is_active: r.is_active });
+                                              }}
+                                          >
+                                              Ubah
+                                          </Button>
+                                          <Button type="button" onClick={() => router.put(`${baseUrl}/${r.id}`, { name: r.name, phone: r.phone, is_active: !r.is_active })}>
+                                              {r.is_active ? 'Nonaktifkan' : 'Aktifkan'}
+                                          </Button>
+                                      </div>
                                   ),
                               },
                           ]
@@ -362,6 +486,65 @@ function AccountTab({ rows, canManage }: { rows: Account[]; canManage: boolean }
                               },
                           ]
                         : []),
+                ]}
+            />
+        </div>
+    );
+}
+
+function ConversionTab({ uoms, rows, canManage }: { uoms: Uom[]; rows: Conversion[]; canManage: boolean }) {
+    const form = useForm({ from_uom_id: uoms[0]?.id ?? 0, to_uom_id: uoms[1]?.id ?? uoms[0]?.id ?? 0, factor: '1' });
+
+    return (
+        <div className="flex flex-col gap-4">
+            {canManage && uoms.length > 1 && (
+                <Card>
+                    <CardTitle>Tambah konversi satuan</CardTitle>
+                    <form
+                        onSubmit={(e) => {
+                            e.preventDefault();
+                            form.post('/master/conversions');
+                        }}
+                        className="grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] items-end gap-3"
+                    >
+                        <div className="flex flex-col gap-1">
+                            <Label htmlFor="conv-from">Dari satuan</Label>
+                            <Select id="conv-from" value={form.data.from_uom_id} onChange={(e) => form.setData('from_uom_id', Number(e.target.value))}>
+                                {uoms.map((u) => (
+                                    <option key={u.id} value={u.id}>
+                                        {u.code} — {u.name}
+                                    </option>
+                                ))}
+                            </Select>
+                        </div>
+                        <div className="flex flex-col gap-1">
+                            <Label htmlFor="conv-to">Ke satuan</Label>
+                            <Select id="conv-to" value={form.data.to_uom_id} onChange={(e) => form.setData('to_uom_id', Number(e.target.value))}>
+                                {uoms.map((u) => (
+                                    <option key={u.id} value={u.id}>
+                                        {u.code} — {u.name}
+                                    </option>
+                                ))}
+                            </Select>
+                        </div>
+                        <div className="flex flex-col gap-1">
+                            <Label htmlFor="conv-factor">Faktor kali</Label>
+                            <Input id="conv-factor" type="number" min="0.0001" step="any" required value={form.data.factor} onChange={(e) => form.setData('factor', e.target.value)} />
+                        </div>
+                        <Button type="submit" variant="primary" disabled={form.processing}>
+                            Simpan konversi
+                        </Button>
+                    </form>
+                </Card>
+            )}
+            <DataTable
+                rows={rows}
+                rowKey={(r) => String(r.id)}
+                empty="Belum ada aturan konversi satuan."
+                columns={[
+                    { header: 'Dari', cell: (r) => <span className="code">{r.from_code}</span> },
+                    { header: 'Ke', cell: (r) => <span className="code">{r.to_code}</span> },
+                    { header: 'Faktor', align: 'right', cell: (r) => `1 ${r.from_code} = ${Number(r.factor)} ${r.to_code}` },
                 ]}
             />
         </div>
