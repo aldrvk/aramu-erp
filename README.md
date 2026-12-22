@@ -77,6 +77,3 @@ npm run build
 
 - `docs/business-rules.md` — aturan bisnis, siklus dokumen, stok/FEFO/karantina, jurnal, dan PPN
 - `docs/rbac.md` — matriks hak akses 8 peran
-- `docs/design-system.md` — sistem visual v2
-- `docs/progress.md` — status progres & skenario demo langkah demi langkah
-- `docs/qa-report.md` — laporan hasil QA akhir (P8)
