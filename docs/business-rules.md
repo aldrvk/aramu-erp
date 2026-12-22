@@ -1,6 +1,6 @@
 # Aturan bisnis ERP ARAMU
 
-Diturunkan dari Blueprint Teknis ERP ARAMU dan sudah diperagakan di `docs/prototype/Main.v2.dc.html`. Fungsi JS yang disebut di bawah ada di bagian `<script>` file itu. Fungsi itu hanya contoh perilaku. Implementasi sebenarnya ditulis di Laravel, tepatnya di Action dan Kernel.
+Diturunkan dari Blueprint Teknis ERP ARAMU. Fungsi JS yang disebut di bawah ada di bagian `<script>` file itu. Fungsi itu hanya contoh perilaku. Implementasi sebenarnya ditulis di Laravel, tepatnya di Action dan Kernel.
 
 ## 1. Alur dokumen
 
