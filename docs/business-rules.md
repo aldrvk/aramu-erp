@@ -1,6 +1,6 @@
 # Aturan bisnis ERP ARAMU
 
-Diturunkan dari Blueprint Teknis ERP ARAMU. Fungsi JS yang disebut di bawah ada di bagian `<script>` file itu. Fungsi itu hanya contoh perilaku. Implementasi sebenarnya ditulis di Laravel, tepatnya di Action dan Kernel.
+Dokumen ini menjelaskan aturan yang dijalankan aplikasi. Kodenya ada di `app/Kernel` dan di Action tiap modul.
 
 ## 1. Alur dokumen
 
@@ -70,7 +70,7 @@ BoM → Perintah Produksi. BoM adalah resep, bukan pesanan, jadi tidak punya sis
 Surat Jalan → Faktur, Penerimaan Barang → Tagihan, Perintah Produksi → Hasil Produksi, Hasil Produksi → Pemeriksaan QC. Turunan baru ditolak selama sudah ada turunan yang tidak dibatalkan.
 
 Penolakan:
-- Aksi yang tidak sesuai status ditolak. Di prototipe, ini fungsi `act()` dengan pemeriksaan `needStatus`.
+- Aksi yang tidak sesuai status ditolak.
 - Cancel ditolak jika masih ada dokumen turunan yang final.
 - Cancel juga ditolak jika stok dari dokumen itu sudah terpakai, karena pembatalan akan membuat stok negatif.
 
@@ -78,8 +78,8 @@ Penolakan:
 
 - Saldo dihitung dari `stock_ledger_entries`. `stock_balances` hanya cache yang diperbarui dalam transaksi yang sama dan memakai `lockForUpdate`.
 - Stok negatif ditolak saat submit.
-- **FEFO:** barang keluar dari bets dengan kedaluwarsa terdekat. Bets karantina dilewati. Lihat fungsi `fefo()`.
-- **Karantina:** bets barang jadi dari Hasil Produksi berstatus karantina sampai Pemeriksaan QC bets itu difinalkan. Surat Jalan tidak boleh memakai bets karantina. Lihat fungsi `quarantine()`.
+- **FEFO:** barang keluar dari bets dengan kedaluwarsa terdekat. Bets karantina dilewati.
+- **Karantina:** bets barang jadi dari Hasil Produksi berstatus karantina sampai Pemeriksaan QC bets itu difinalkan. Surat Jalan tidak boleh memakai bets karantina.
 - **Hasil QC:** Pemeriksaan QC yang difinalkan dengan hasil lolos mengubah bets menjadi tersedia. Hasil gagal mengubah bets menjadi ditolak. Bets ditolak tetap tercatat di stok, dilewati FEFO, dan tidak bisa dikirim. Bets itu dikeluarkan lewat Penyesuaian Stok. Pembatalan Pemeriksaan QC mengembalikan bets ke karantina.
 - Tanggal kedaluwarsa bets = tanggal produksi + masa simpan lini. RTD 1 tahun, Brew 2 tahun, Tisane 3 tahun, Travel Size 2 tahun, Pasta 3 tahun.
 - Valuasi persediaan memakai moving average per item dan gudang.
@@ -109,7 +109,7 @@ Setiap voucher wajib seimbang, yaitu total debit = total kredit. Neraca saldo, l
 - **PPN:** harga di sistem tidak termasuk PPN.
   - Rumusnya: PPN = 12% x DPP nilai lain, dengan DPP nilai lain = 11/12 x harga jual.
   - Hasilnya setara 11% dari DPP.
-  - Fungsi `ppn()` di prototipe: `round(v * 12/100 * 11/12)`.
+  - Rumus pembulatannya: `round(v * 12/100 * 11/12)`.
 - Penomoran seri dibuat secara atomik. Formatnya `PO-2026-00001`, `GRN-`, `PINV-`, `PAY-`, `BOM-`, `WO-`, `PE-`, `QC-`, `SO-`, `DN-`, `INV-`, `RCV-`, dan `ADJ-`.
 - Biaya tenaga kerja dan overhead produksi berada di luar lingkup awal.
 

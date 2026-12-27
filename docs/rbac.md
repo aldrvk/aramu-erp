@@ -2,7 +2,7 @@
 
 Sumber kebenaran: `config/aramu_permissions.php`. Tabel di bawah dibuat dari file itu, jadi kalau ada perbedaan, yang benar adalah file config.
 
-Status: rancangan awal dari Blueprint Teknis. Nama jabatan dan siapa menyetujui apa masih menunggu validasi dari mitra.
+Status: rancangan tim. Nama jabatan dan alur persetujuan belum divalidasi oleh perusahaan.
 
 ## Kode izin
 

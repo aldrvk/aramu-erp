@@ -1,9 +1,8 @@
 <?php
 
 // Matriks hak akses ERP ARAMU.
-// Sumber: prototipe per peran (docs/prototype/Main.dc.html), diturunkan dari Blueprint Teknis.
 // Ini satu-satunya sumber kebenaran untuk RBAC. Ubah di sini, lalu jalankan ulang RolePermissionSeeder.
-// Status: rancangan awal, nama jabatan menunggu validasi mitra.
+// Status: rancangan awal, nama jabatan belum divalidasi oleh perusahaan.
 
 return [
 

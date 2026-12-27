@@ -31,7 +31,7 @@ import { cn } from '@/lib/utils';
 
 import { Wordmark } from './Logo';
 
-// Pemetaan ikon dari docs/design-system.md bagian 5. Kuncinya jenis dokumen atau halaman di config.
+// Pemetaan ikon menu. Kuncinya jenis dokumen atau halaman di config.
 const ICONS: Record<string, LucideIcon> = {
     purchase_order: FileText,
     goods_receipt: PackageCheck,
