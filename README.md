@@ -2,6 +2,20 @@
 
 ERP web kustom untuk **PT Kebaikan Alam Indonesia** (merek ARAMU, minuman botanikal). Proyek ini adalah tugas besar mata kuliah **Enterprise Software Development**, TI USU. Seluruh data di aplikasi adalah **data simulasi** untuk keperluan demo dan pengujian lokal.
 
+## Pembagian Kerja
+
+**Aldrik Noel Sianipar**
+- Sales Order, Surat Jalan, Faktur Penjualan, dan Penerimaan Kas
+- Purchase Order dengan persetujuan Manajer
+- Buku stok, buku besar, siklus dokumen, dan aturan akses dokumen
+- Login dan tabel data master
+
+**Leondo Admiral Purba**
+- Penerimaan Barang, Tagihan Pemasok, dan Pembayaran Pemasok
+- Produksi, QC, dan Penyesuaian Stok
+- Laporan, beranda, retur, dan perencanaan kebutuhan bahan
+- Pengelolaan pengguna dan item, serta log audit
+
 ## Stack Teknologi
 
 - **Backend:** Laravel (modular monolith), PHP >= 8.4, Laravel Fortify, `spatie/laravel-permission`
